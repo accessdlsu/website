@@ -14,27 +14,27 @@
     "typecheck": "npm run cf-typegen && tsc --noEmit"
   },
   "dependencies": {
-    "framer-motion": "^13.2.0",
-    "lucide-react": "^1.43.0",
-    "next": "^16.3.4",
+    "framer-motion": "^15.0.2",
+    "lucide-react": "^1.89.0",
+    "next": "^16.5.1",
     "next-auth": "^5.0.0-beta.32",
     "pdf-lib": "^1.17",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20260908.1",
-    "@opennextjs/cloudflare": "^1.20.6",
-    "@tailwindcss/postcss": "^4.3.3",
+    "@cloudflare/workers-types": "^5.20261209.1",
+    "@opennextjs/cloudflare": "^1.20.20",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^24.13.3",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^16.3.4",
-    "glob": "^13.0.6",
-    "tailwindcss": "^4.3.3",
+    "eslint-config-next": "^16.5.1",
+    "glob": "^15.0.3",
+    "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
-    "wrangler": "^4.129.1"
+    "wrangler": "^4.173.0"
   },
   "browserslist": [
     "defaults",

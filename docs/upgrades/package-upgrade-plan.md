@@ -1,6 +1,6 @@
 # Package Upgrade Plan
 
-**Status: Phases 0–5 EXECUTED 2026-09-08. Phase 6 executed 2026-09-08 (see table).** Now on: next 16.3.4, react 19.2.8, eslint-config-next 16.3.4 (native flat config, FlatCompat removed), next-auth 5.0.0-beta.32, framer-motion 13.2.0, lucide-react 1.43.0 (footer brand icons → inline SVGs), tailwind 4.3.3, wrangler 4.129.1, @opennextjs/cloudflare 1.20.6, @cloudflare/workers-types 5.20260908.1, @types/node ^24, **typescript 6.0.3** (7-ready; see Phase 6), glob 13. `middleware.ts` → `src/proxy.ts` done; `npm run typecheck` (cf-typegen + tsc --noEmit) added — Next 16 no longer typechecks during build. `workers-types@5` pulled in early (wrangler 4.129 peer) — fallout fixed via `getDB()` helper + explicit `res.json()` casts. Incremental cache = static-assets (no R2/KV binding); staging has its own D1 (`access_dlsu_db_staging`). `env.d.ts` is generated + gitignored.
+**Status: Phases 0–5 EXECUTED 2026-09-08. Phase 6 executed 2026-09-08 (see table).** Now on: next 16.5.1, react/react-dom 19.3.1, eslint-config-next 16.5.1 (native flat config, FlatCompat removed), next-auth 5.0.0-beta.32, framer-motion 15.0.2, lucide-react 1.89.0 (footer brand icons → inline SVGs), tailwindcss/@tailwindcss/postcss 4.3.5, wrangler 4.173.0, @opennextjs/cloudflare 1.20.20, @cloudflare/workers-types 5.20261209.1, @types/react 19.3.3 / @types/react-dom 19.3.0, @types/node 24.13.3, **typescript 6.0.3** (7-ready; see Phase 6), glob 15.0.3. Held on purpose: eslint 9.39.5 (v10 still blocked by eslint-plugin-react), typescript 6.0.3 (v7 still blocked by typescript-eslint), @types/node 24.13.3 (matches Node 24 CI runtime), next-auth 5.0.0-beta.32 (latest v5 beta), pdf-lib 1.17.1 (latest). `middleware.ts` → `src/proxy.ts` done; `npm run typecheck` (cf-typegen + tsc --noEmit) added — Next 16 no longer typechecks during build. `workers-types@5` pulled in early (wrangler peer) — fallout fixed via `getDB()` helper + explicit `res.json()` casts. Incremental cache = static-assets (no R2/KV binding); staging has its own D1 (`access_dlsu_db_staging`). `env.d.ts` is generated + gitignored.
 
 **Phase 6 outcome:**
 - `typescript@7` — **DONE**, empirically verified: native `tsc --noEmit` passes (error-probe confirmed it really typechecks), Turbopack build passes, opennextjs build (internal tsc) passes. Caveat: editor tooling — the workspace `typescript` package no longer ships the JS tsserver, so "use workspace TypeScript version" in editors won't work; editors should use their bundled TS 5/6 or the tsgo LSP.
@@ -8,8 +8,9 @@
 - `@cloudflare/workers-types@5` — DONE (pulled in early by wrangler peer).
 - `glob@13` — DONE (sitemap script verified).
 - `next-auth` v5 stable — still beta-only; stay on beta.
+- `@opennextjs/cloudflare` 1.20.20 (re-checked 2026-12-10) — already the latest 1.x; official docs have no 1.x migration guide. MUST-level setup was already satisfied; only the `compatibility_date` bump, the `global_fetch_strictly_public` flag, and `enableCacheInterception` were aligned.
 
-Last verified: 2026-09-08 (versions from `npm outdated` on this date).
+Last verified: 2026-12-10.
 
 ## Version matrix
 
@@ -22,8 +23,8 @@ Last verified: 2026-09-08 (versions from `npm outdated` on this date).
 | `framer-motion` | 12.23.24 | 13.2.0 | Low here | Only used in `src/app/template.tsx` (+ dead `page-transition.tsx`); v13 breaking change only affects Emotion/Styled Components users |
 | `lucide-react` | 0.545.0 | 1.43.0 | Medium (major) | Brand icons removed in v1 — footer uses 4 of them |
 | `tailwindcss` / `@tailwindcss/postcss` | 4.1.14 | 4.3.3 | Low (minor) | |
-| `wrangler` | 4.58.0 | 4.129.1 | Low (minor) | |
-| `@opennextjs/cloudflare` | 1.14.8 | 1.20.6 | Low (minor) | 1.15+ supports Next 16; 1.19 fixes CVE-2026-23869 (min Next 15.5.15 / 16.2.3) |
+| `wrangler` | 4.173.0 | 4.173.0 | Low (minor) | |
+| `@opennextjs/cloudflare` | 1.20.20 | 1.20.20 | Low (minor) | Latest 1.x; 1.15+ supports Next 16; 1.19 fixes CVE-2026-23869 (min Next 15.5.15 / 16.2.3) |
 | `@cloudflare/workers-types` | 4.20260109.0 | 5.20260908.1 | Medium (major) | v5 exposes only latest runtime types (CF changelog 2026-07-03) |
 | `typescript` | 5.9.3 | 7.0.2 | Hold | TS 7 is the native (Go) compiler; wait until Next/opennextjs officially support it. TS 6.x is the bridge release |
 | `eslint` | 9.37.0 | 10.10.0 | Hold | v10 drops `.eslintrc`, Node <20.19; wait for `eslint-config-next` to declare v10 peer support |
