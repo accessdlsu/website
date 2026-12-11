@@ -12,7 +12,7 @@ Everything must work on the **free plan**. The numbers that actually bind this c
 | **CPU time** | **10 ms/request** | **Biggest free-plan risk**: `/api/resources/download` builds PDFs with `pdf-lib` — document generation typically blows past 10 ms CPU. Pre-generate PDFs at build time (wrangler `build.command` or CI step) into `.open-next/assets` and serve as static files; the route then only streams bytes. Fallback: generate-once-cache-in-R2 and accept the first-request cost |
 | D1 rows written | 100k/day | Click counting (`UPDATE ... clicks + 1` per redirect) burns writes 1:1 with traffic — batch (see load-handling.md) |
 | D1 rows read | 5M/day | Comfortable; prepared statements + indexes already limit row scans |
-| KV writes | **1k/day** | **Do not use the KV incremental cache** — ISR revalidation writes would exhaust it and silently degrade cache freshness. This is the decisive reason to wire the **R2** incremental cache (R2 free: 10 GB, Class A writes ~1M/month, Class B reads 10M/month) |
+| KV writes | **1k/day** | **Do not use the KV incremental cache** — ISR revalidation writes would exhaust it and silently degrade cache freshness. Final choice: the static-assets incremental cache (no writes). R2 is the only viable external cache if ISR/revalidation is ever added (R2 free: 10 GB, Class A writes ~1M/month, Class B reads 10M/month) |
 | R2 | 10 GB storage | Incremental cache is tiny; fine |
 | Subrequests | 50/request | All routes use 1–3; fine |
 | Simultaneous connections | 6 | D1 batch() also helps here |
@@ -26,9 +26,9 @@ Enforcement habit: after any wrangler.jsonc or route change, `npm run preview` (
 
 ## Current architecture
 
-- Next.js 15 App Router compiled by `@opennextjs/cloudflare` into `.open-next/worker.js`, deployed via wrangler (`wrangler.jsonc`).
+- Next.js 16 App Router compiled by `@opennextjs/cloudflare` into `.open-next/worker.js`, deployed via wrangler (`wrangler.jsonc`).
 - D1 binding `DB` (`access_dlsu_db`) accessed through `await getCloudflareContext()` → `env.DB`.
-- `open-next.config.ts` wires the **R2 incremental cache** override.
+- `open-next.config.ts` wires the **static-assets incremental cache** override (read-only, served from the `ASSETS` binding; R2 is only a future option if ISR/revalidation is ever added).
 - `scripts/generate-sitemap.mjs` runs as the wrangler `build.command`.
 - `initOpenNextCloudflareForDev()` in `next.config.ts` provides bindings locally — never remove.
 
@@ -56,7 +56,7 @@ Current queries are all one-shot `.prepare().bind().first()/run()` — correct s
 
 ### 4. Static assets & headers
 
-- All static UI is served from Workers Static Assets (`.open-next/assets`) — this is the fast path, keep pages mostly static where possible (currently true: most pages are static/ISR, only API routes + `[slug]` are dynamic).
+- All static UI is served from Workers Static Assets (`.open-next/assets`) — this is the fast path, keep pages mostly static where possible (currently true: pages are fully prerendered with no ISR/revalidation; only API routes + `[slug]` are dynamic).
 - Long-lived immutable headers are automatic for hashed assets; if adding custom headers, use `_headers` in `public/` rather than Worker middleware for cacheable routes (middleware currently runs on everything — see next item).
 
 ### 5. Middleware runs on all routes
@@ -76,7 +76,7 @@ Current queries are all one-shot `.prepare().bind().first()/run()` — correct s
 - **Limits**: https://developers.cloudflare.com/workers/platform/limits/ — CPU time (free: 10 ms/request, paid: 30 s), 128 MB isolate memory, 50 subrequests/request (free) / 1000 (paid), 6 simultaneous open connections. This site's routes are far below these, but the resources download route (PDF generation with `pdf-lib`) is the heaviest CPU consumer — keep an eye on CPU limits there.
 - **Smart Placement**: https://developers.cloudflare.com/workers/configuration/placement/ — runs the Worker near the origin data. Only relevant if D1 moves away from the current single location; D1 placement follows the Worker config. Check `/d1/configuration/data-location/`.
 - **Observability**: already enabled (`wrangler.jsonc` `observability.logs`). Use `wrangler tail` + the dashboard when investigating latency.
-- **Compatibility date**: currently `2025-09-01`. Bump periodically to pick up runtime perf improvements; test with `npm run preview` first.
+- **Compatibility date**: currently `2026-12-08` (`wrangler.jsonc`). Bump periodically to pick up runtime perf improvements; test with `npm run preview` first.
 
 ## D1-specific (docs: https://developers.cloudflare.com/d1/best-practices/)
 
