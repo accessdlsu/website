@@ -21,7 +21,8 @@ async function generateSitemap() {
       return path === '' ? '/' : path;
     })
     // Filter out dynamic route templates like /app/blog/[slug]/page.tsx
-    .filter((path) => !path.includes('[') && !path.includes('('));
+    // and the hidden /playground pages (UI showcase + migration explorer)
+    .filter((path) => !path.includes('[') && !path.includes('(') && !path.startsWith('/playground'));
 
   // Combine all URLs
   const allUrls = staticUrls;

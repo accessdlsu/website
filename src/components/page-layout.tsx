@@ -7,12 +7,13 @@ import { ReactNode } from 'react';
 
 interface PageLayoutProps {
   children: ReactNode;
+  hideNavbar?: boolean;
 }
 
-export default function PageLayout({ children }: PageLayoutProps) {
+export default function PageLayout({ children, hideNavbar = false }: PageLayoutProps) {
   return (
     <>
-      <Header />
+      {!hideNavbar && <Header />}
       {children}
       <Footer />
       <ScrollToTopButton />
