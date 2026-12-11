@@ -5,6 +5,8 @@ initOpenNextCloudflareForDev();
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  // Allow HMR/dev resources when the dev server is opened via this machine's network address.
+  allowedDevOrigins: ['100.85.1.19'],
   images: {
     remotePatterns: [
       {
