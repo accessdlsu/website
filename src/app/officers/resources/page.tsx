@@ -25,7 +25,7 @@ export default async function ResourceManagementPage() {
   }
 
   return (
-    <main className="pt-32 pb-20 px-6 max-w-7xl mx-auto">
+    <main className="pt-40 pb-20 md:pt-28 px-6 max-w-7xl mx-auto">
       <PageHeader
         title="Resource Management"
         description="Manage and organize ACCESS learning resources."

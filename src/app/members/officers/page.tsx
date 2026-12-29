@@ -1,21 +1,17 @@
-"use client";
-
-import PageHeader from "@/components/ui/page-header";
-import Placeholder from "@/components/ui/placeholder";
+import { ComingSoonStage } from "@/components/site/ComingSoonStage";
 
 export default function OfficersPage() {
   return (
-    <main className="pt-32 pb-20 px-6 max-w-7xl mx-auto">
-      <PageHeader
-        title="Officers"
-        description="Meet the ACCESS leadership team."
-      >
-        <Placeholder
-          icon="Users"
-          title="Leadership Team"
-          message="Our officers page is being updated. Soon you'll be able to meet our dedicated team of student leaders who work hard to make ACCESS great."
-        />
-      </PageHeader>
-    </main>
+    <ComingSoonStage
+      variant="officers"
+      title="Officers"
+      description="Meet the ACCESS leadership team."
+      emptyTitle="Officer directory coming soon"
+      emptyDescription="The current officer roster is not available on this page yet. The 21st executive board and committee credits are documented in the archives."
+      primaryHref="/about-us/21st-archives#credits"
+      primaryLabel="21st executive board"
+      secondaryHref="/about-us"
+      secondaryLabel="About ACCESS"
+    />
   );
 }

@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { getDB } from '@/lib/db';
+import { PageHeader } from '@/components/ui/page-header';
 import LinkShortenerClient from './LinkShortenerClient';
 
 export default async function LinkShortenerPage() {
@@ -22,23 +23,19 @@ export default async function LinkShortenerPage() {
   }
 
   return (
-    <main className="pt-32 pb-20 px-6 max-w-7xl mx-auto">
-      <section className="course-card relative overflow-hidden p-10 md:p-14 mb-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-green-500/10 via-transparent to-emerald-500/10 pointer-events-none" />
-        <div className="relative text-center space-y-6">
-          <div className="inline-flex items-center rounded-full border border-green-500/20 bg-green-500/10 px-4 py-1 text-sm font-semibold text-green-700 dark:text-green-300" style={{ fontFamily: 'var(--font-manrope)' }}>
+    <main className="min-h-screen bg-[#0e1914] pt-40 pb-20 md:pt-28 px-6 text-[#edf8e6]">
+      <div className="max-w-5xl mx-auto">
+        <PageHeader
+          title="Link Shortener"
+          description="Create and manage shortened links for ACCESS resources and events."
+        >
+          <span className="inline-flex items-center border-2 border-[#48654c] bg-[#18281f] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#b3ed79] [font-family:var(--font-pixel,monospace)]">
             Officer Tools
-          </div>
-          <h1 className="text-5xl md:text-6xl font-bold text-zinc-950 dark:text-white" style={{ fontFamily: 'var(--font-poppins)' }}>
-            Link Shortener
-          </h1>
-          <p className="text-xl text-zinc-700 dark:text-gray-300 max-w-3xl mx-auto" style={{ fontFamily: 'var(--font-manrope)' }}>
-            Create and manage shortened links for ACCESS resources and events.
-          </p>
-        </div>
-      </section>
+          </span>
+        </PageHeader>
 
         <LinkShortenerClient />
+      </div>
     </main>
   );
 }

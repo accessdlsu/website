@@ -1,21 +1,17 @@
-"use client";
-
-import PageHeader from "@/components/ui/page-header";
-import Placeholder from "@/components/ui/placeholder";
+import { ComingSoonStage } from "@/components/site/ComingSoonStage";
 
 export default function CompetitionsPage() {
   return (
-    <main className="pt-32 pb-20 px-6 max-w-7xl mx-auto">
-      <PageHeader
-        title="Competitions"
-        description="Test your skills in hackathons and coding challenges."
-      >
-        <Placeholder
-          icon="Award"
-          title="Competition Events"
-          message="Stay tuned for upcoming hackathons, coding challenges, and engineering competitions. Get ready to showcase your skills!"
-        />
-      </PageHeader>
-    </main>
+    <ComingSoonStage
+      variant="competitions"
+      title="Competitions"
+      description="Engineering contests, hackathons, and representation across the region."
+      emptyTitle="Competitions coming soon"
+      emptyDescription="No active competition listings are posted here yet. View past delegations and involvement in the 21st archives."
+      primaryHref="/about-us/21st-archives#icpep-ncr"
+      primaryLabel="ICpEP archives"
+      secondaryHref="/"
+      secondaryLabel="Return home"
+    />
   );
 }

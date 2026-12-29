@@ -1,21 +1,17 @@
-"use client";
-
-import PageHeader from "@/components/ui/page-header";
-import Placeholder from "@/components/ui/placeholder";
+import { ComingSoonStage } from "@/components/site/ComingSoonStage";
 
 export default function PastEventsPage() {
   return (
-    <main className="pt-32 pb-20 px-6 max-w-7xl mx-auto">
-      <PageHeader
-        title="Past Events"
-        description="Explore our archive of successful events and activities."
-      >
-        <Placeholder
-          icon="History"
-          title="Event Archive"
-          message="Our past events archive is currently being compiled. Check back soon to explore our history of workshops, competitions, and networking events."
-        />
-      </PageHeader>
-    </main>
+    <ComingSoonStage
+      variant="past-events"
+      title="Past Events"
+      description="Browse highlights from previous ACCESS activities and gatherings."
+      emptyTitle="Past events index coming soon"
+      emptyDescription="Individual event listings are not published here yet. You can view documented 21st year highlights in the archives."
+      primaryHref="/about-us/21st-archives"
+      primaryLabel="Open 21st archives"
+      secondaryHref="/"
+      secondaryLabel="Return home"
+    />
   );
 }

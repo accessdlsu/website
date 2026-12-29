@@ -1,21 +1,17 @@
-"use client";
+import { ComingSoonStage } from "@/components/site/ComingSoonStage";
 
-import PageHeader from "@/components/ui/page-header";
-import Placeholder from "@/components/ui/placeholder";
-
-export default function DirectoryPage() {
+export default function MembersDirectoryPage() {
   return (
-    <main className="pt-32 pb-20 px-6 max-w-7xl mx-auto">
-      <PageHeader
-        title="Member Directory"
-        description="Connect with fellow ACCESS members."
-      >
-        <Placeholder
-          icon="UserCheck"
-          title="Member Directory"
-          message="Our member directory is being developed. Soon you'll be able to discover and connect with fellow ACCESS members, view profiles, and build your professional network."
-        />
-      </PageHeader>
-    </main>
+    <ComingSoonStage
+      variant="members"
+      title="Members"
+      description="Connect with the ACCESS DLSU community."
+      emptyTitle="Member directory coming soon"
+      emptyDescription="The member directory is not available on this page yet. Visit the 21st archives to view officer credits and community milestones."
+      primaryHref="/about-us/21st-archives#credits"
+      primaryLabel="21st credits"
+      secondaryHref="/"
+      secondaryLabel="Return home"
+    />
   );
 }

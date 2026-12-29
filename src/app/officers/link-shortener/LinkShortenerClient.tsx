@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { Plus, Rocket } from 'lucide-react';
+import { Plus, Rocket, Trash2, X } from 'lucide-react';
+import { BlockBg, BTN_BASE, BTN_SIZE, BTN_VARIANT } from '@/components/ui/ButtonPlate';
+import s from './LinkShortener.module.css';
 
 type LinkItem = {
   id: number;
@@ -41,16 +43,19 @@ export default function LinkShortenerClient() {
     })();
   }, []);
 
-  async function handleCreate(e: React.FormEvent) {
+  async function handleCreate(e: React.FormEvent): Promise<boolean> {
     e.preventDefault();
     setError(null);
-    if (!url) return setError('Please enter a URL');
+    if (!url) {
+      setError('Please enter a URL');
+      return false;
+    }
     setLoading(true);
     try {
       const res = await fetch('/api/link-shortener', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ target_url: url, slug: alias || undefined, expires_at: expiresAt || null })
+        body: JSON.stringify({ target_url: url, slug: alias || undefined, expires_at: expiresAt || null }),
       });
 
       const body = (await res.json()) as { error?: string };
@@ -59,72 +64,120 @@ export default function LinkShortenerClient() {
       setUrl('');
       setAlias('');
       setExpiresAt(null);
-      fetchLinks();
+      await fetchLinks();
+      return true;
     } catch (err) {
       const e = err as Error | { message?: string } | undefined;
       setError(e?.message || 'Unknown error');
+      return false;
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div>
-      <div className="flex justify-center mt-8">
+    <div className={s.wrapper}>
+      <div className={s.actions}>
         <button
-          onClick={() => setIsModalOpen(true)}
-          className="resource-button px-4 py-2 text-white font-medium flex items-center gap-2"
+          type="button"
+          onClick={() => {
+            setError(null);
+            setIsModalOpen(true);
+          }}
+          className={`${BTN_BASE} ${BTN_VARIANT.primary} ${BTN_SIZE.default}`}
         >
-          <Plus className="w-4 h-4" aria-hidden />
+          <BlockBg tone="primary" />
+          <Plus aria-hidden />
           <span>New Short Link</span>
         </button>
       </div>
 
-      {/* Modal */}
       {isModalOpen && (
-        <div className="modal-overlay">
-          <div className="modal-backdrop" onClick={() => setIsModalOpen(false)} aria-hidden />
-          <div className="modal-panel glass-card-3d">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-medium text-zinc-950 dark:text-white">New Short Link</h3>
-              <button onClick={() => setIsModalOpen(false)} className="text-zinc-500 hover:text-zinc-950 dark:text-gray-400 dark:hover:text-white" aria-label="Close">×</button>
+        <div
+          className={s.overlay}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="new-short-link-title"
+        >
+          <div className={s.backdrop} onClick={() => setIsModalOpen(false)} aria-hidden />
+          <div className={s.dialog}>
+            <div className={s.dialogHead}>
+              <h3 id="new-short-link-title">New Short Link</h3>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className={s.closeBtn}
+                aria-label="Close"
+              >
+                <X className="h-4 w-4" aria-hidden />
+              </button>
             </div>
-            <form onSubmit={async (e) => { await handleCreate(e); setIsModalOpen(false); }} className="space-y-4">
-              <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium text-zinc-700 dark:text-gray-300 text-left">Destination URL</label>
-                <input
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                  type="url"
-                  placeholder="https://example.com/very-long-url"
-                  className="input-3d w-full placeholder:text-zinc-400 dark:placeholder:text-gray-400"
-                />
+            <form
+              onSubmit={async (e) => {
+                const ok = await handleCreate(e);
+                if (ok) setIsModalOpen(false);
+              }}
+              className={s.form}
+            >
+              <div className={s.field} data-error={Boolean(error && !url)}>
+                <label htmlFor="link-destination">Destination URL</label>
+                <div className={s.socket}>
+                  <span className={s.tag} aria-hidden>URL</span>
+                  <input
+                    id="link-destination"
+                    value={url}
+                    onChange={(e) => setUrl(e.target.value)}
+                    type="url"
+                    placeholder="https://example.com/very-long-url"
+                  />
+                </div>
               </div>
-              <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium text-zinc-700 dark:text-gray-300 text-left">Short Link</label>
-                <input
-                  value={alias}
-                  onChange={(e) => setAlias(e.target.value)}
-                  type="text"
-                  placeholder="my-link"
-                  className="input-3d w-full placeholder:text-zinc-400 dark:placeholder:text-gray-400"
-                />
+              <div className={s.field}>
+                <label htmlFor="link-alias">Short Link</label>
+                <div className={s.socket}>
+                  <span className={s.tag} aria-hidden>SLUG</span>
+                  <input
+                    id="link-alias"
+                    value={alias}
+                    onChange={(e) => setAlias(e.target.value)}
+                    type="text"
+                    placeholder="my-link"
+                  />
+                </div>
               </div>
-              <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium text-zinc-700 dark:text-gray-300 text-left">Expires at (optional)</label>
-                <input
-                  value={expiresAt ?? ''}
-                  onChange={(e) => setExpiresAt(e.target.value || null)}
-                  type="datetime-local"
-                  className="input-3d w-full placeholder:text-zinc-400 dark:placeholder:text-gray-400"
-                />
+              <div className={s.field}>
+                <label htmlFor="link-expires">Expires at (optional)</label>
+                <div className={s.socket}>
+                  <span className={s.tag} aria-hidden>EXP</span>
+                  <input
+                    id="link-expires"
+                    value={expiresAt ?? ''}
+                    onChange={(e) => setExpiresAt(e.target.value || null)}
+                    type="datetime-local"
+                  />
+                </div>
               </div>
-              <div className="modal-actions justify-end">
-                {error && <p className="text-red-400 text-sm mr-4">{error}</p>}
-                <button type="button" onClick={() => setIsModalOpen(false)} className="px-3 py-1.5 text-sm text-zinc-700 dark:text-gray-300 bg-transparent rounded-md hover:bg-zinc-950/5 dark:hover:bg-white/5">Cancel</button>
-                <button disabled={loading} className="resource-button px-4 py-2 text-white font-medium flex items-center gap-2 text-sm">
-                  <Rocket className="w-4 h-4" aria-hidden />
-                  {loading ? 'Confirming…' : 'Confirm'}
+              {error && (
+                <p className={s.alert} role="alert">
+                  {error}
+                </p>
+              )}
+              <div className={s.formActions}>
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className={`${BTN_BASE} ${BTN_VARIANT.outline} ${BTN_SIZE.sm}`}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className={`${BTN_BASE} ${BTN_VARIANT.primary} ${BTN_SIZE.sm}`}
+                >
+                  <BlockBg tone="primary" />
+                  <Rocket aria-hidden />
+                  <span>{loading ? 'Confirming…' : 'Confirm'}</span>
                 </button>
               </div>
             </form>
@@ -132,40 +185,63 @@ export default function LinkShortenerClient() {
         </div>
       )}
 
-      <div className="course-card p-12 rounded-2xl mt-6">
-        <div className="text-left space-y-6">
-          <div>
-            <h2 className="text-2xl font-semibold text-zinc-950 dark:text-white mb-4">Create Short Link</h2>
-          </div>
+      <section className={s.panel}>
+        <div className={s.panelHead}>
+          <h2>Recent Links</h2>
+          <span className={s.count}>{links.length}</span>
+        </div>
 
-          </div>
+        {error && !isModalOpen && (
+          <p className={s.alert} role="alert">
+            {error}
+          </p>
+        )}
 
-        <div className="border-t border-zinc-200 dark:border-gray-600 pt-6">
-          <h2 className="text-2xl font-semibold text-zinc-950 dark:text-white mb-4">Recent Links</h2>
-          <div className="space-y-3">
-            {links.length === 0 && <p className="text-zinc-600 dark:text-gray-400">No links yet.</p>}
+        {links.length === 0 ? (
+          <div className={s.vault}>
+            <h3>No links yet</h3>
+            <p>Create a short link to route ACCESS resources and events through a clean slug.</p>
+          </div>
+        ) : (
+          <div className={s.rows}>
             {links.map((l) => (
-              <div key={l.id} className="course-card p-4 rounded-lg">
-                <div className="flex justify-between items-center">
-                  <div>
-                    <p className="text-zinc-950 dark:text-white font-medium">{typeof window !== 'undefined' ? `${window.location.host}/${l.slug}` : l.slug}</p>
-                    <p className="text-zinc-600 dark:text-gray-400 text-sm">→ {l.target_url}</p>
-                    {l.expires_at && <p className="text-xs text-amber-700 dark:text-yellow-300">Expires: {new Date(l.expires_at).toLocaleString()}</p>}
-                  </div>
-                  <div className="text-right">
-                    <p className="text-zinc-600 dark:text-gray-400 text-sm">Clicks: {l.clicks}</p>
-                    <button onClick={async () => {
+              <div key={l.id} className={s.row}>
+                <div className={s.rowMeta}>
+                  <p className={s.slug}>
+                    {typeof window !== 'undefined' ? `${window.location.host}/${l.slug}` : l.slug}
+                  </p>
+                  <p className={s.target}>→ {l.target_url}</p>
+                  {l.expires_at && (
+                    <p className={s.expiry}>
+                      Expires: {new Date(l.expires_at).toLocaleString()}
+                    </p>
+                  )}
+                </div>
+                <div className={s.rowActions}>
+                  <span className={s.clicks}>{l.clicks} clicks</span>
+                  <button
+                    type="button"
+                    onClick={async () => {
                       if (!confirm('Delete this link?')) return;
-                      await fetch('/api/link-shortener', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: l.id }) });
+                      await fetch('/api/link-shortener', {
+                        method: 'DELETE',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id: l.id }),
+                      });
                       fetchLinks();
-                    }} className="text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 text-sm">Delete</button>
-                  </div>
+                    }}
+                    className={`${BTN_BASE} ${BTN_VARIANT.destructive} ${BTN_SIZE.sm}`}
+                  >
+                    <BlockBg tone="destructive" />
+                    <Trash2 aria-hidden />
+                    <span>Delete</span>
+                  </button>
                 </div>
               </div>
             ))}
           </div>
-        </div>
-      </div>
+        )}
+      </section>
     </div>
   );
 }

@@ -1,21 +1,17 @@
-"use client";
-
-import PageHeader from "@/components/ui/page-header";
-import Placeholder from "@/components/ui/placeholder";
+import { ComingSoonStage } from "@/components/site/ComingSoonStage";
 
 export default function ProjectsPage() {
   return (
-    <main className="pt-32 pb-20 px-6 max-w-7xl mx-auto">
-      <PageHeader
-        title="Project Gallery"
-        description="Explore past projects and get inspiration for your own work."
-      >
-        <Placeholder
-          icon="FolderOpen"
-          title="Project Showcase"
-          message="Our project gallery is under construction. Soon you'll be able to explore student projects, capstone works, and innovative solutions developed by ACCESS members."
-        />
-      </PageHeader>
-    </main>
+    <ComingSoonStage
+      variant="projects"
+      title="Project Gallery"
+      description="Explore past projects and get inspiration for your own work."
+      emptyTitle="Project gallery coming soon"
+      emptyDescription="Project and capstone features are not available on this page yet. Academic resources remain available to browse."
+      primaryHref="/academics/resources"
+      primaryLabel="Browse resources"
+      secondaryHref="/about-us/21st-archives"
+      secondaryLabel="21st archives"
+    />
   );
 }

@@ -1,21 +1,17 @@
-"use client";
-
-import PageHeader from "@/components/ui/page-header";
-import Placeholder from "@/components/ui/placeholder";
+import { ComingSoonStage } from "@/components/site/ComingSoonStage";
 
 export default function AlumniPage() {
   return (
-    <main className="pt-32 pb-20 px-6 max-w-7xl mx-auto">
-      <PageHeader
-        title="Alumni Network"
-        description="Connect with ACCESS alumni around the world."
-      >
-        <Placeholder
-          icon="Network"
-          title="Alumni Community"
-          message="Our alumni network platform is under development. Soon you'll be able to connect with successful graduates, explore career paths, and build professional relationships."
-        />
-      </PageHeader>
-    </main>
+    <ComingSoonStage
+      variant="alumni"
+      title="Alumni Network"
+      description="Stay connected with ACCESS graduates across industries and regions."
+      emptyTitle="Alumni network coming soon"
+      emptyDescription="The alumni directory and network listings are not available on this page yet. Learn more about ACCESS history on the About page."
+      primaryHref="/about-us"
+      primaryLabel="About ACCESS"
+      secondaryHref="/about-us/21st-archives"
+      secondaryLabel="21st archives"
+    />
   );
 }

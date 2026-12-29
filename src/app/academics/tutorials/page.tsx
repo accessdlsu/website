@@ -1,21 +1,17 @@
-"use client";
-
-import PageHeader from "@/components/ui/page-header";
-import Placeholder from "@/components/ui/placeholder";
+import { ComingSoonStage } from "@/components/site/ComingSoonStage";
 
 export default function TutorialsPage() {
   return (
-    <main className="pt-32 pb-20 px-6 max-w-7xl mx-auto">
-      <PageHeader
-        title="Tutorials"
-        description="Step-by-step guides on programming languages and tools."
-      >
-        <Placeholder
-          icon="Video"
-          title="Learning Resources"
-          message="Our comprehensive tutorial library is in development. Soon you'll have access to guides covering programming, development tools, and engineering concepts."
-        />
-      </PageHeader>
-    </main>
+    <ComingSoonStage
+      variant="tutorials"
+      title="Tutorials"
+      description="Guides and walkthroughs built for Computer Engineering students."
+      emptyTitle="Tutorials coming soon"
+      emptyDescription="Tutorial playlists and walkthroughs are not available on this page yet. Reviewers and notes remain available in Academic Resources."
+      primaryHref="/academics/resources"
+      primaryLabel="Browse resources"
+      secondaryHref="/about-us/21st-archives#informative-materials"
+      secondaryLabel="Info materials"
+    />
   );
 }

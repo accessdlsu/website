@@ -1,21 +1,17 @@
-"use client";
-
-import PageHeader from "@/components/ui/page-header";
-import Placeholder from "@/components/ui/placeholder";
+import { ComingSoonStage } from "@/components/site/ComingSoonStage";
 
 export default function WorkshopsPage() {
   return (
-    <main className="pt-32 pb-20 px-6 max-w-7xl mx-auto">
-      <PageHeader
-        title="Workshops"
-        description="Hands-on learning sessions covering the latest technologies."
-      >
-        <Placeholder
-          icon="Wrench"
-          title="Workshop Schedule"
-          message="Our workshop schedule is being finalized. Check back soon for hands-on learning sessions on programming, engineering, and professional development."
-        />
-      </PageHeader>
-    </main>
+    <ComingSoonStage
+      variant="workshops"
+      title="Workshops"
+      description="Hands-on technical sessions covering hardware, software, and engineering practice."
+      emptyTitle="Workshops coming soon"
+      emptyDescription="No workshop sessions are listed on this page yet. Explore our academic resources while upcoming sessions are prepared."
+      primaryHref="/academics/resources"
+      primaryLabel="Academic resources"
+      secondaryHref="/about-us/21st-archives#seminars"
+      secondaryLabel="Past seminars"
+    />
   );
 }

@@ -1,21 +1,17 @@
-"use client";
-
-import PageHeader from "@/components/ui/page-header";
-import Placeholder from "@/components/ui/placeholder";
+import { ComingSoonStage } from "@/components/site/ComingSoonStage";
 
 export default function UpcomingEventsPage() {
   return (
-    <main className="pt-32 pb-20 px-6 max-w-7xl mx-auto">
-      <PageHeader
-        title="Upcoming Events"
-        description="Check out our upcoming workshops, seminars, and networking events."
-      >
-        <Placeholder
-          icon="CalendarDays"
-          title="Stay Tuned"
-          message="Our upcoming events calendar is being prepared. Check back soon for workshops, competitions, and networking opportunities."
-        />
-      </PageHeader>
-    </main>
+    <ComingSoonStage
+      variant="upcoming-events"
+      title="Upcoming Events"
+      description="Check out our upcoming workshops, seminars, and networking events."
+      emptyTitle="No upcoming events listed"
+      emptyDescription="There are no upcoming event listings on this page yet. Check the 21st archives for recent highlights."
+      primaryHref="/about-us/21st-archives"
+      primaryLabel="21st archives"
+      secondaryHref="/"
+      secondaryLabel="Return home"
+    />
   );
 }

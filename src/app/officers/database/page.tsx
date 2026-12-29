@@ -25,7 +25,7 @@ export default async function DatabasePage() {
   }
 
   return (
-    <main className="pt-32 pb-20 px-6 max-w-7xl mx-auto">
+    <main className="pt-40 pb-20 md:pt-28 px-6 max-w-7xl mx-auto">
       <PageHeader
         title="Database Center"
         description="Manage and analyze ACCESS organization data."
