@@ -1,0 +1,29 @@
+.search {
+  display: flex;
+  align-items: center;
+  min-height: 50px;
+  max-width: 44rem;
+  margin: 0 auto 20px;
+  background: #101d19;
+  color: #b8ee79;
+  font: 500 15px var(--font-interx), sans-serif;
+  box-shadow: inset 0 -3px #35543b, -3px 0 #24372e, 3px 0 #24372e, 0 -3px #24372e, 0 3px #07110c;
+}
+.search:focus-within { box-shadow: inset 0 -3px currentColor, 0 0 0 2px #64894e; }
+.search[data-empty="true"] { color: #ffbd72; }
+.search > svg { margin: 0 12px; flex: none; }
+.search input {
+  min-width: 0; flex: 1; height: 46px; outline: none; color: white;
+  background: transparent; border: none; padding: 0; caret-color: #9fec74;
+}
+.search input::placeholder { color: #b4c5b7; }
+.search input::-webkit-search-cancel-button { display: none; }
+.search output { padding: 8px; background: #ffffff0d; margin: 0 8px; font: 10px var(--font-pixel); }
+.search button { width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; }
+.search button:is(:hover,:focus-visible) { background: #5c2727; color: #fff3c6; }
+@media (prefers-reduced-motion: no-preference) {
+  .search:focus-within > svg { animation: inspect 480ms steps(6); }
+  .search button svg { transition: rotate 180ms steps(4); }
+  .search button:hover svg { rotate: 90deg; }
+}
+@keyframes inspect { 35% { translate: 3px -3px; } 70% { translate: -2px 1px; } }

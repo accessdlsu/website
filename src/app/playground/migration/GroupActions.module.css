@@ -1,0 +1,89 @@
+.specimen {
+  display: grid;
+  gap: 20px;
+  color: #f7f6e4;
+  font: 500 14px/1.5 var(--font-interx), sans-serif;
+}
+.featureGrid, .referenceGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+.module, .referencePanel, .previewPanel { min-width: 0; }
+.module {
+  background: #17281e;
+  box-shadow: inset 0 0 0 2px #355540, 0 4px #070e09;
+}
+.module:nth-child(2) { background: #1d2030; box-shadow: inset 0 0 0 2px #454964, 0 4px #080914; }
+.moduleHeader, .panelHeader, .readout, .commandLine, .actionStatus, .zoomTelemetry {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.moduleHeader, .readout, .panelHeader { justify-content: space-between; }
+.moduleHeader, .readoutLabel, .panelMeta, .referenceLabel, .actionStatus, .zoomTelemetry {
+  color: #bdcdbd;
+  font: 600 12px/1.5 ui-monospace, monospace;
+}
+.moduleHeader { background: #0004; color: #ffda85; padding: 8px 14px; }
+.moduleBody { padding: 16px; }
+.controlLabel, .readoutValue, .panelTitle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font: 9px/1.8 var(--font-pixel), monospace;
+}
+.controlHint { margin: 6px 0 16px; font-size: 13px; color: #d0d8d3; }
+.controlLabel svg, .readout svg, .commandLine svg { width: 18px; height: 18px; color: #ffda85; }
+.readout, .commandLine {
+  min-height: 42px;
+  margin-top: 16px;
+  background: #080f0e;
+  padding: 8px 10px;
+  color: #bcf987;
+}
+.commandLine { color: #cabaff; overflow-wrap: anywhere; }
+.specimen button:focus-visible { outline: 2px solid #ffd26b; outline-offset: 2px; }
+.hardwareGroup, .rangeGroup, .previewControls { max-width: 100%; }
+.hardwareGroup > button, .rangeGroup > button,
+.commandButton > button, .downloadButton > button {
+  font: 9px/1.6 var(--font-pixel), monospace;
+  padding-inline: clamp(6px, 1vw, 14px);
+  min-height: 42px;
+  color: #fff9df;
+  background: #39433f;
+  border-radius: 0;
+  box-shadow: inset 0 3px #fff2, inset 0 -4px #0005;
+}
+.module button > span[aria-hidden="true"], .referenceCard button > span[aria-hidden="true"] { display: none; }
+.hardwareGroup > button { flex-direction: column; gap: 5px; }
+.hardwareGroup > button::after {
+  content: "";
+  width: 14px;
+  height: 3px;
+  background: #18271b;
+}
+.hardwareGroup > button[aria-pressed="true"]::after { background: #caff69; box-shadow: 0 0 7px #aff355; }
+.hardwareGroup > button[aria-pressed="true"], .rangeGroup > button[aria-pressed="true"] { background: #336825; }
+.commandButton > button { background: #594494; }
+.downloadButton > button { background: #236658; }
+.specimen button:enabled:hover { filter: brightness(1.2); }
+.referenceCard { min-width: 0; }
+.referenceLabel { margin-bottom: 8px; }
+.previewPanel { border-top: 1px dashed #35473b; padding-top: 16px; }
+.previewControls { margin-top: 12px; flex-wrap: wrap; }
+.previewControls button { color: #fff5cb; }
+.zoomGroup { background: #273636; }
+.zoomValue { min-width: 58px; }
+.fitButton { min-width: 42px; }
+.zoomTelemetry { margin-top: 8px; }
+.zoomTelemetry strong { color: #ffda85; }
+.statusMark { width: 8px; height: 8px; background: #b3fb60; }
+.actionStatus { color: #b3fb60; }
+@media (prefers-reduced-motion: no-preference) {
+  .commandLine::after { content: ""; width: 8px; height: 14px; background: currentColor; }
+  .commandRow:focus-within + .commandLine::after { animation: cursor 700ms steps(2) 3; }
+  .hardwareGroup button::after { transition: background-color 180ms steps(3); }
+}
+@keyframes cursor { 50% { opacity: 0; } }

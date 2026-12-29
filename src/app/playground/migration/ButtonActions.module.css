@@ -1,0 +1,113 @@
+.board {
+  display: grid;
+  gap: 18px;
+  color: #f7f6e4;
+  font: 500 14px/1.5 var(--font-interx), sans-serif;
+}
+.legend {
+  display: block;
+  font: 600 11px/1.5 ui-monospace, monospace;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #b5c4b7;
+}
+.variants {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,155px),1fr));
+  gap: 18px;
+}
+.variants .key { width: 100%; min-height: 48px; margin-top: 8px; }
+.line, .register, .console {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.line { border-top: 1px dashed #35473b; padding-top: 18px; }
+.line > .legend:first-child { min-width: 90px; }
+.board :is(.key, .pad, .dip) {
+  border-radius: 0;
+  border: 0;
+  text-transform: none;
+  letter-spacing: normal;
+  font: 400 9px/1.55 var(--font-pixel), monospace;
+  color: #fffce8;
+  background: var(--face, #303b38);
+  box-shadow: inset 0 3px #ffffff30, inset 0 -4px #0004,
+    0 -2px #070e09, 2px 0 #070e09, -2px 0 #070e09, 0 4px #070e09;
+  text-shadow: 0 2px #0006;
+}
+.key > span[aria-hidden] { display: none; }
+.board .primary { --face: #39741f url("../../../components/site/terrain.svg") center bottom / auto 100% repeat-x; }
+.board .secondary {
+  --face: repeating-linear-gradient(90deg,#f1c274 0 4px,transparent 4px 9px) bottom / 100% 4px no-repeat,
+    linear-gradient(#364778, #253156);
+}
+.board .outline {
+  background: #101c18;
+  box-shadow: inset 0 0 0 2px #738c7e;
+  color: #ccf9da;
+}
+.board .outline:is(:hover,:focus-visible) { box-shadow: inset 0 0 0 2px #8bdf54; }
+.board .ghost { background: transparent; box-shadow: none; color: #dacbff; }
+.board .ghost[aria-pressed="true"] { background: #413458; }
+.board .destructive { --face: #902d24 url("../../../components/site/lava.svg") center bottom / auto 12px repeat-x; }
+.board .link { color: #c5ed97; font: 600 13px ui-monospace, monospace; letter-spacing: 0; }
+.board .link::before { content: "./"; color: #92ab85; }
+.board .dip { padding-inline: 12px; background: #24302f; }
+.switch {
+  display: inline-block;
+  width: 12px;
+  height: 20px;
+  background: linear-gradient(#f6f3d9 0 0) center bottom 2px / 8px 8px no-repeat #0d1214;
+}
+.dip[aria-pressed="true"] .switch { background-position: center top 2px; background-color: #3d811c; }
+.board .dip[aria-pressed="true"] { color: #c6ff8b; }
+.console, .register {
+  justify-content: space-between;
+  padding: 12px;
+  background: #081910;
+  border: 2px solid #3e5942;
+  font: 600 13px/1.5 ui-monospace, monospace;
+  color: #bbf381;
+}
+.console span:last-child { color: #ffdc85; }
+.register output { font: 16px var(--font-pixel), monospace; }
+.bits { display: grid; grid-template-columns: repeat(8,1fr); flex: 1; min-width: min(100%,224px); }
+.bits button {
+  min-height: 44px;
+  cursor: pointer;
+  color: #bdcab8;
+  background: #172a20;
+  border: 1px solid #081910;
+}
+.bits button::before {
+  display: block;
+  content: "";
+  width: 10px;
+  height: 8px;
+  margin: 0 auto 5px;
+  background: #45584c;
+}
+.bits button[aria-pressed="true"]::before { background: #b3fb60; box-shadow: 0 0 8px #94e54580; }
+.board .pad { --face: #334440; }
+.board .pad:first-of-type { --face: #386626; }
+.board .pad:nth-of-type(2) { --face: #80372f; }
+.board .pad:last-of-type { --face: #514179; }
+.board :is(button,a):focus-visible { outline: 2px solid #ffd26b; outline-offset: 4px; }
+.board :is(.key,.pad,.dip):enabled:hover { filter: brightness(1.18); }
+.board :is(.key,.pad,.dip):enabled:active { translate: 0 2px; }
+.board .key:disabled:not([aria-busy]) { opacity: .55; }
+@keyframes start { 45% { translate: 3px 0; } }
+@keyframes flash { 40% { color: #8dfbff; filter: drop-shadow(0 0 4px #73edff); } }
+@keyframes compile { 50% { scale: .55 1; } }
+@keyframes sneak { 50% { translate: 0 -4px; opacity: .5; } }
+@keyframes burn { 50% { scale: 1 1.3; color: #ffd04a; } }
+@media (prefers-reduced-motion: no-preference) {
+  .primary:enabled:is(:hover,:focus-visible) svg { animation: start 300ms steps(4); }
+  .secondary:enabled:is(:hover,:focus-visible) svg { animation: flash 420ms steps(5); }
+  .outline:enabled:is(:hover,:focus-visible) svg { animation: compile 280ms steps(4); }
+  .ghost:enabled:is(:hover,:focus-visible) svg { animation: sneak 400ms steps(5); }
+  .destructive:enabled:is(:hover,:focus-visible) svg { animation: burn 360ms steps(5); }
+  .switch { transition: background-position 120ms steps(3); }
+}

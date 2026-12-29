@@ -13,7 +13,7 @@ import MigrationShowcase from "./MigrationShowcase";
 export const metadata: Metadata = {
   title: "Migration UI Playground — ACCESS DLSU",
   description:
-    "Hidden exploration page: big placeholders for every UI component still to be implemented for the new ACCESS DLSU interface.",
+    "Explore live components for the new ACCESS DLSU interface at working size.",
   robots: { index: false, follow: false },
 };
 

@@ -1,0 +1,109 @@
+.prompts {
+  display: grid;
+  gap: 20px;
+  max-width: 36rem;
+}
+
+.field {
+  --signal: #b8ee79;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  color: #b3c7bb;
+  font: 500 13px/1.45 var(--font-interx), sans-serif;
+}
+
+.field[data-error="true"] { --signal: #ffac86; }
+.field[data-error="true"] > div:last-child { color: var(--signal); }
+
+.field label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #edf8e7;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.field svg {
+  flex: none;
+  color: var(--signal);
+  shape-rendering: crispEdges;
+}
+
+.socket, .editor {
+  display: flex;
+  background: #08110e;
+  color: var(--signal);
+  border: 2px solid #365443;
+  box-shadow: inset 0 3px #040a07, 0 2px #070e0b;
+  clip-path: polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px);
+}
+
+.field[data-error="true"] :is(.socket, .editor) { border-color: #ae674b; }
+.field :is(.socket, .editor):focus-within { border-color: var(--signal); }
+
+.socket {
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+}
+
+.socket span, .footer span:last-child {
+  font: 10px/1.5 var(--font-pixel), monospace;
+  color: var(--signal);
+  white-space: nowrap;
+}
+
+.socket span {
+  padding: 4px 6px;
+  background: #ffffff0c;
+  border-bottom: 2px solid;
+}
+
+.socket input, .editor textarea {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: #efffea;
+  caret-color: var(--signal);
+  padding: 0;
+}
+
+.socket input { height: 46px; font: 500 16px var(--font-interx), sans-serif; }
+.socket input::placeholder { color: #94aa9e; }
+
+.editor > div, .editor textarea {
+  padding: 10px;
+  font: 14px/24px ui-monospace, Consolas, monospace;
+  white-space: pre;
+}
+
+.editor > div {
+  contain: size;
+  flex: none; width: calc(3ch + 21px);
+  overflow: hidden;
+  background: #16271e;
+  color: #93bc98;
+  border-right: 1px solid #35513d;
+  user-select: none;
+  text-align: right;
+}
+
+.editor textarea {
+  resize: vertical;
+  min-height: 116px;
+}
+
+.footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .socket, .editor { transition: border-color 120ms steps(3); }
+}

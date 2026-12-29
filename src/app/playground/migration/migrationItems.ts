@@ -1,6 +1,6 @@
-// Inventory of components still to be implemented for the new UI.
-// Consumed by MigrationShowcase — each entry renders as a full-size
-// placeholder block so the component can be explored at real scale.
+// Inventory for the new UI.
+// Consumed by MigrationShowcase — each entry renders as a live specimen
+// so the component can be explored at real scale.
 
 export type CategoryId =
   | "shell"
@@ -20,7 +20,6 @@ export type Visual =
   | "chart"
   | "gallery"
   | "skeleton"
-  | "timeline"
   | "upload"
   | "buttons"
   | "avatars"
@@ -36,69 +35,25 @@ export interface MigrationItem {
   span: "full" | "half";
   visual: Visual;
   purpose: string;
-  props: string[];
-  usedBy: string[];
+  props: readonly string[];
+  usedBy: readonly string[];
   origin: string;
   notes?: string;
 }
 
-export const ITEMS: MigrationItem[] = [
+export const ITEMS = [
   /* ------------------------------------------------ Shell & navigation */
   {
-    name: "AppShell",
+    name: "Navigation experiment",
     category: "shell",
     priority: "P0",
-    minHeight: 560,
+    minHeight: 100,
     span: "full",
     visual: "shell",
-    purpose:
-      "Dashboard frame for member and officer areas: sidebar, topbar, and a scrolling content slot with breadcrumbs baked in.",
-    props: ["sidebar: ReactNode", "topbar: ReactNode", "children", "bleed?: boolean"],
-    usedBy: ["/officers/*", "/members/*"],
-    origin: "New — replaces per-page PageLayout composition",
-    notes:
-      "Public pages keep the template.tsx chrome; the shell only wraps signed-in areas.",
-  },
-  {
-    name: "Navbar / Header",
-    category: "shell",
-    priority: "P0",
-    minHeight: 200,
-    span: "full",
-    visual: "shell",
-    purpose:
-      "Global site header ported into the library: logo, nav links with dropdowns, compressed/focus states, login pill slot, and the mobile menu trigger.",
-    props: ["links: NavItem[]", "compressed?", "activePath?"],
-    usedBy: ["PageLayout (every public page)"],
-    origin: "Port — src/components/header.tsx + ui/navbar",
-    notes:
-      "Collapses to a drawer trigger on small screens and in a foldable compact posture; the login affordance stays thumb-reachable.",
-  },
-  {
-    name: "Sidebar / SideNav",
-    category: "shell",
-    priority: "P0",
-    minHeight: 560,
-    span: "half",
-    visual: "shell",
-    purpose:
-      "Collapsible side navigation with grouped links, active states, and a mobile drawer fallback.",
-    props: ["items: NavGroup[]", "collapsed?: boolean", "footer?: ReactNode"],
-    usedBy: ["officer dashboard", "resources filters"],
-    origin: "New — evolves the header nav config",
-  },
-  {
-    name: "Topbar / PageToolbar",
-    category: "shell",
-    priority: "P1",
-    minHeight: 240,
-    span: "full",
-    visual: "generic",
-    purpose:
-      "Sticky toolbar row inside the shell: page title, breadcrumbs, search trigger, and primary actions.",
-    props: ["title: string", "actions?: ReactNode", "search?: ReactNode"],
-    usedBy: ["all shell pages"],
-    origin: "New",
+    purpose: "Open the AppShell, Navbar / Header, Sidebar / SideNav, Topbar / PageToolbar and mobile navigation experiment.",
+    props: [],
+    usedBy: ["public pages", "officer dashboard", "member pages"],
+    origin: "Navbar playground",
   },
   {
     name: "Hero",
@@ -220,7 +175,7 @@ export const ITEMS: MigrationItem[] = [
     category: "shell",
     priority: "P2",
     minHeight: 380,
-    span: "full",
+    span: "half",
     visual: "form",
     purpose: "Keyboard-first global search (Cmd-K) across resources, members, officers, and pages.",
     props: ["open", "onOpenChange", "sources: SearchSource[]"],
@@ -239,6 +194,19 @@ export const ITEMS: MigrationItem[] = [
     props: ["columns?: FooterColumn[]", "socials?: ReactNode"],
     usedBy: ["every public page"],
     origin: "Port — src/components/footer.tsx",
+  },
+
+  {
+    name: "ElasticScroll",
+    category: "shell",
+    priority: "P2",
+    minHeight: 240,
+    span: "full",
+    visual: "generic",
+    purpose: "Elastic overscroll at both ends of a vertical list or horizontal rail without replacing native scrolling.",
+    props: ["axis?: vertical|horizontal", "label", "children"],
+    usedBy: ["resource lists", "archive rails"],
+    origin: "New",
   },
 
   /* ------------------------------------------------ Forms & inputs */
@@ -284,13 +252,25 @@ export const ITEMS: MigrationItem[] = [
     category: "forms",
     priority: "P1",
     minHeight: 340,
-    span: "full",
+    span: "half",
     visual: "form",
     purpose: "Type-to-search picker with async suggestions — built for choosing officers/members by email.",
     props: ["fetcher: (q) => Promise<Option[]>", "onSelect", "renderOption?"],
     usedBy: ["officer management", "member lookup"],
     origin: "New",
     notes: "Backed by existing /api/officers/check-style lookups.",
+  },
+  {
+    name: "DateField",
+    category: "forms",
+    priority: "P1",
+    minHeight: 160,
+    span: "half",
+    visual: "calendar",
+    purpose: "Open a calendar from a compact field to choose, change or clear an event date.",
+    props: ["selected", "onSelect"],
+    usedBy: ["event scheduling", "archive filters"],
+    origin: "New",
   },
   {
     name: "CheckboxGroup",
@@ -329,6 +309,18 @@ export const ITEMS: MigrationItem[] = [
     origin: "New",
   },
   {
+    name: "Switch (standalone)",
+    category: "forms",
+    priority: "P2",
+    minHeight: 160,
+    span: "half",
+    visual: "generic",
+    purpose: "Compact horizontal and vertical switches for toolbars and inline controls.",
+    props: ["checked", "onCheckedChange", "label", "vertical?", "standalone"],
+    usedBy: ["toolbars", "settings"],
+    origin: "New",
+  },
+  {
     name: "Slider",
     category: "forms",
     priority: "P2",
@@ -338,6 +330,18 @@ export const ITEMS: MigrationItem[] = [
     purpose: "Range input for numeric filters (year ranges, score ranges) in resources and analytics.",
     props: ["min", "max", "value", "onChange"],
     usedBy: ["resources filters", "analytics"],
+    origin: "New",
+  },
+  {
+    name: "TagInput",
+    category: "forms",
+    priority: "P2",
+    minHeight: 260,
+    span: "half",
+    visual: "generic",
+    purpose: "Multi-select chip input for course codes and tags on resources and projects.",
+    props: ["values", "onChange", "suggestions?"],
+    usedBy: ["resources tagging", "project gallery"],
     origin: "New",
   },
   {
@@ -357,7 +361,7 @@ export const ITEMS: MigrationItem[] = [
     category: "forms",
     priority: "P0",
     minHeight: 380,
-    span: "full",
+    span: "half",
     visual: "upload",
     purpose:
       "Drag-and-drop upload zone with progress, type/size validation, and error list — officers upload reviewer files here.",
@@ -365,18 +369,6 @@ export const ITEMS: MigrationItem[] = [
     usedBy: ["officer resources upload"],
     origin: "New",
     notes: "Must respect free-plan request limits; chunk or direct-to-Drive flow decides size caps.",
-  },
-  {
-    name: "TagInput",
-    category: "forms",
-    priority: "P2",
-    minHeight: 260,
-    span: "full",
-    visual: "generic",
-    purpose: "Multi-select chip input for course codes and tags on resources and projects.",
-    props: ["values", "onChange", "suggestions?"],
-    usedBy: ["resources tagging", "project gallery"],
-    origin: "New",
   },
 
   /* ------------------------------------------------ Data display */
@@ -402,8 +394,8 @@ export const ITEMS: MigrationItem[] = [
     span: "full",
     visual: "table",
     purpose:
-      "Sortable, selectable, paginated table with row actions — the workhorse for officer and member management.",
-    props: ["columns", "data", "sort?", "selection?", "onRowAction?"],
+      "Sortable data table with search, configurable filters, inline action buttons and a menu for more actions.",
+    props: ["columns", "data", "caption", "identify", "searchText", "filters", "actions"],
     usedBy: ["/officers/* lists", "/members/directory"],
     origin: "New — no table component exists today",
     notes: "Paginate server-side (D1 free plan); never ship whole tables to the client.",
@@ -415,10 +407,34 @@ export const ITEMS: MigrationItem[] = [
     minHeight: 260,
     span: "half",
     visual: "avatars",
-    purpose: "Google-profile image with initials fallback, plus stacked groups for officer rosters.",
-    props: ["src?", "name", "size?", "children? (group)"],
+    purpose: "Google-profile image with initials fallback and an optional fan-out stack for officer rosters.",
+    props: ["src?", "name", "size?", "children? (group)", "fanOut?"],
     usedBy: ["directory", "officers", "header user menu"],
     origin: "Port — header inline profile <Image> (lh3.googleusercontent.com)",
+  },
+  {
+    name: "Odometer",
+    category: "data",
+    priority: "P2",
+    minHeight: 180,
+    span: "half",
+    visual: "generic",
+    purpose: "Roll the digits when a count changes while exposing only the final value to screen readers.",
+    props: ["value", "className?"],
+    usedBy: ["member totals", "resource analytics"],
+    origin: "New",
+  },
+  {
+    name: "TextDecode",
+    category: "data",
+    priority: "P2",
+    minHeight: 180,
+    span: "half",
+    visual: "generic",
+    purpose: "Decode a short status label left to right, with the final text available throughout.",
+    props: ["text", "className?"],
+    usedBy: ["resource sync status"],
+    origin: "New",
   },
   {
     name: "Badge / StatusTag",
@@ -447,25 +463,13 @@ export const ITEMS: MigrationItem[] = [
     notes: "Keep rendering cheap: 10 ms CPU/request on the free plan — precompute aggregates in D1 queries.",
   },
   {
-    name: "Timeline",
-    category: "data",
-    priority: "P2",
-    minHeight: 440,
-    span: "full",
-    visual: "timeline",
-    purpose: "Vertical history timeline for the 21st archives and the About page history section.",
-    props: ["events: { date, title, body }[]"],
-    usedBy: ["/about-us/21st-archives", "/about-us"],
-    origin: "New",
-  },
-  {
     name: "ProjectCard",
     category: "data",
     priority: "P1",
     minHeight: 420,
     span: "full",
     visual: "gallery",
-    purpose: "Gallery card for student projects: cover image, title, stack tags, and authors.",
+    purpose: "Gallery card for student projects: main and compact cartridges with reverse event details, stack tags, and authors.",
     props: ["image", "title", "tags", "authors", "href"],
     usedBy: ["/academics/projects"],
     origin: "New — sibling of FeatureCard",
@@ -475,13 +479,25 @@ export const ITEMS: MigrationItem[] = [
     category: "data",
     priority: "P0",
     minHeight: 340,
-    span: "half",
+    span: "full",
     visual: "generic",
     purpose:
-      "Drive-file card with type icon, size, course code, and download/lock states — replaces the raw course-card + resource-button pairing.",
+      "Course cards with quiz downloads and a flip side for past academic years and exams.",
     props: ["file: GroupedFile", "locked?", "onDownload"],
     usedBy: ["/academics/resources"],
     origin: "Rework — .course-card + .resource-button globals",
+  },
+  {
+    name: "KeyValueList",
+    category: "data",
+    priority: "P2",
+    minHeight: 300,
+    span: "half",
+    visual: "generic",
+    purpose: "Label/value definition rows for profile details, link metadata, and settings summaries.",
+    props: ["items: { label, value }[]"],
+    usedBy: ["profiles", "link details"],
+    origin: "New",
   },
   {
     name: "Skeleton set",
@@ -495,18 +511,6 @@ export const ITEMS: MigrationItem[] = [
     props: ["variant: text|card|table", "count?"],
     usedBy: ["resources loading", "officer lists"],
     origin: "New — complements inline LoadingProgress",
-  },
-  {
-    name: "KeyValueList",
-    category: "data",
-    priority: "P2",
-    minHeight: 300,
-    span: "half",
-    visual: "generic",
-    purpose: "Label/value definition rows for profile details, link metadata, and settings summaries.",
-    props: ["items: { label, value }[]"],
-    usedBy: ["profiles", "link details"],
-    origin: "New",
   },
 
   /* ------------------------------------------------ Overlays */
@@ -647,8 +651,8 @@ export const ITEMS: MigrationItem[] = [
     span: "full",
     visual: "generic",
     purpose:
-      "Stacked toasts with actions and manual dismiss, replacing the single-message Notification hook.",
-    props: ["toasts: { id, type, message, action? }[]", "dismiss(id)"],
+      "Dismissible notifications with synchronized timers and an expandable toast stack.",
+    props: ["stacked? (viewport)", "toasts", "dismiss(id)"],
     usedBy: ["everywhere Notification is used today"],
     origin: "Rework — Notification + useNotification",
   },
@@ -663,6 +667,18 @@ export const ITEMS: MigrationItem[] = [
     props: ["tone", "title?", "children", "action?"],
     usedBy: ["resources errors", "form summaries"],
     origin: "Rework — AuthWarning inline usage",
+  },
+  {
+    name: "EmptyStateCard",
+    category: "feedback",
+    priority: "P1",
+    minHeight: 320,
+    span: "half",
+    visual: "generic",
+    purpose: "Show when a resource filter returns no results and give readers a way back to the full list.",
+    props: ["title", "description?", "icon?", "count?", "actionLabel?", "onAction?"],
+    usedBy: ["resources filters", "members directory", "officer tables"],
+    origin: "Rework — components/ui/empty-state",
   },
   {
     name: "ErrorState",
@@ -681,7 +697,7 @@ export const ITEMS: MigrationItem[] = [
     category: "feedback",
     priority: "P2",
     minHeight: 340,
-    span: "half",
+    span: "full",
     visual: "generic",
     purpose: "Branded 404 with home/explore actions, replacing the default Next.js not-found page.",
     props: ["requestedPath?"],
@@ -689,7 +705,70 @@ export const ITEMS: MigrationItem[] = [
     origin: "New — replaces default /_not-found",
   },
 
+  {
+    name: "AuthLockNotice",
+    category: "feedback",
+    priority: "P1",
+    minHeight: 200,
+    span: "full",
+    visual: "generic",
+    purpose:
+      "Sign-in gate notice for member and officer routes, replacing AuthWarning's card look.",
+    props: ["title?", "description?", "actionLabel?", "onAction?"],
+    usedBy: ["/members/* gates", "/officers/* gates"],
+    origin: "Rework — AuthWarning",
+  },
+  {
+    name: "ProgressBar",
+    category: "feedback",
+    priority: "P1",
+    minHeight: 200,
+    span: "half",
+    visual: "generic",
+    purpose:
+      "Upload/download progress, including the unknown-total case the current UI has no answer for.",
+    props: ["value? (omit for indeterminate)", "label?"],
+    usedBy: ["resources upload", "PDF export"],
+    origin: "New",
+  },
+  {
+    name: "BarSpinner",
+    category: "feedback",
+    priority: "P2",
+    minHeight: 180,
+    span: "half",
+    visual: "generic",
+    purpose: "Compact inline busy indicator for rows, buttons and headers.",
+    props: ["label?", "className?"],
+    usedBy: ["table row loading", "inline fetches"],
+    origin: "New",
+  },
+
   /* ------------------------------------------------ Actions */
+  {
+    name: "ThemeToggle",
+    category: "actions",
+    priority: "P1",
+    minHeight: 140,
+    span: "half",
+    visual: "buttons",
+    purpose: "Switch between light and dark with a circular wipe from the toggle.",
+    props: ["className?"],
+    usedBy: ["playground header", "appearance controls"],
+    origin: "New",
+  },
+  {
+    name: "DragLift",
+    category: "actions",
+    priority: "P2",
+    minHeight: 240,
+    span: "half",
+    visual: "generic",
+    purpose: "Lift a draggable resource preview and let it settle back without changing its position in the list.",
+    props: ["label", "children", "className?"],
+    usedBy: ["resource previews"],
+    origin: "New",
+  },
   {
     name: "Button",
     category: "actions",
@@ -708,7 +787,7 @@ export const ITEMS: MigrationItem[] = [
     category: "actions",
     priority: "P1",
     minHeight: 220,
-    span: "half",
+    span: "full",
     visual: "buttons",
     purpose: "Square icon-only button with tooltip slot, for toolbars and table cells.",
     props: ["icon", "label (aria)", "tooltip?", "tone?"],
@@ -720,11 +799,13 @@ export const ITEMS: MigrationItem[] = [
     category: "actions",
     priority: "P2",
     minHeight: 240,
-    span: "half",
+    span: "full",
     visual: "buttons",
     purpose: "Grouped and split actions — e.g. Download ▾ with format choices on resources.",
     props: ["actions: ButtonProps[]", "primaryIndex?"],
     usedBy: ["resources downloads", "exports"],
     origin: "New",
   },
-];
+] as const satisfies readonly MigrationItem[];
+
+export type MigrationItemName = (typeof ITEMS)[number]["name"];

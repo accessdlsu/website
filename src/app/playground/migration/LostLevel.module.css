@@ -1,0 +1,110 @@
+.level {
+  color: #fff5d9;
+  background: #171626;
+  font: 10px/1.6 var(--font-pixel), monospace;
+  box-shadow: 0 4px #070b0a;
+  container-type: inline-size;
+}
+.level button { cursor: pointer; min-height: 44px; }
+.level :is(button,a):focus-visible { outline: 2px solid #ffdb65; outline-offset: 3px; }
+.hud, .caption, .level nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 6px 18px;
+  gap: 8px 20px;
+}
+.hud { color: #ffdc85; font-size: 9px; }
+.hud button { margin-left: auto; color: #b4f4e5; }
+.score { display: flex; align-items: center; gap: 7px; }
+.score::before, .coin {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: url("../../../components/site/pickups.svg") -16px 0;
+}
+.scene {
+  position: relative;
+  overflow: hidden;
+  height: 236px;
+  text-align: center;
+  background: url("../../../components/site/cavern.svg") top center repeat-x,
+    url("../../../components/site/lava.svg") bottom center repeat-x,
+    radial-gradient(ellipse at 50% 120%, #b63b27, transparent 63%),
+    linear-gradient(#110f23, #432144);
+}
+.level[data-page="true"] .scene { height: clamp(280px, 40svh, 440px); }
+.scene strong {
+  position: absolute;
+  inset: 18% 0 auto;
+  font: 400 clamp(38px, 12cqi, 64px)/1 var(--font-pixel), monospace;
+  color: #ffcb61;
+  text-shadow: 0 5px #bd462c, 0 10px #471f2c;
+}
+.platforms {
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  position: absolute;
+  inset: auto 0 30px;
+}
+.rock {
+  position: relative;
+  width: 68%;
+  justify-self: center;
+  height: 26px;
+  background: url("../../../components/site/bedrock.svg") bottom center, #39303e;
+  border-top: 4px solid #d09057;
+  box-shadow: 0 4px #201826;
+}
+.coin { position: absolute; left: 50%; translate: -50% 0; bottom: 40px; }
+.portal {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  translate: -50% 0;
+  width: min(56px, 15cqi);
+  height: 65px;
+  background: #18162e;
+  border: 6px solid #806d93;
+  border-bottom: none;
+  box-shadow: inset 0 0 0 3px #493568;
+}
+.portal[data-open="true"] {
+  border-color: #a0f9e8;
+  background: repeating-linear-gradient(135deg,#5148bc 0 6px,#8264ec 6px 12px);
+  box-shadow: 0 0 20px #6edcffaa;
+}
+.player { position: absolute; bottom: 25px; translate: -50% 0; }
+.player svg { width: clamp(34px, 10cqi, 54px); height: auto; }
+.monster {
+  position: absolute;
+  bottom: 6px; left: 39%;
+  width: 24px; height: 21px;
+  background: url("../../../components/site/magma.svg") center / contain;
+}
+.caption { padding-top: 20px; justify-content: space-between; }
+.caption > div { flex: 1 1 255px; }
+.caption h4 { font-size: 13px; color: #ffdc85; }
+.caption p, .level nav { color: #e4dbee; font: 500 14px/1.5 var(--font-interx), sans-serif; }
+.caption p { margin-top: 6px; overflow-wrap: anywhere; }
+.play {
+  padding: 12px 16px;
+  background: #396c23;
+  box-shadow: inset 0 3px #a0ce75, inset 0 -4px #21401e, 0 4px #0b0d12;
+}
+.play:active { translate: 0 3px; }
+.level nav a { display: inline-flex; align-items: center; min-height: 42px; color: #a9e7cc; }
+.level nav a:hover, .hud button:hover { text-decoration: underline; }
+.level[data-won="true"] strong { color: #adffdd; text-shadow: 0 5px #286f71; }
+@media (prefers-reduced-motion: no-preference) {
+  .player { transition: left 420ms linear; }
+  .jump { animation: leap 420ms steps(10); }
+  .coin { animation: spin 2.6s steps(5) infinite; }
+  .monster { animation: bob 3s steps(6) infinite; }
+  .portal[data-open="true"] { animation: warp 900ms steps(6) infinite; }
+}
+@keyframes leap { 45% { translate: 0 -58px; } }
+@keyframes spin { 45% { scale: .25 1; } 65% { scale: 1; } }
+@keyframes bob { 0%, 75%, 100% { translate: 0 12px; } 88% { translate: 0 -30px; } }
+@keyframes warp { to { background-position: 17px 0; } }

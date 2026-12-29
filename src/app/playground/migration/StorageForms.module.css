@@ -1,0 +1,193 @@
+.storage {
+  width: min(100%, 560px);
+  min-width: 0;
+  color: #bad0bc;
+  font: 13px/1.5 var(--font-interx), sans-serif;
+}
+
+.storage :is(.drive, .chips) > div:first-of-type > span:first-child,
+.storage [role="status"] {
+  color: #b8ed84;
+  font: 10px/1.6 var(--font-pixel), monospace;
+}
+
+.storage [role="status"] {
+  margin-top: 10px;
+}
+
+.storage [role="group"] {
+  background: #09120e;
+  border-radius: 2px;
+  padding: 12px;
+  box-shadow: inset 0 0 0 2px #38573e, inset 0 5px #050b07;
+}
+
+.storage button:focus-visible,
+.chips [role="group"]:focus-within {
+  outline: 2px solid #e9ca69;
+  outline-offset: 2px;
+}
+
+.storage :is(p, [class*="text-zinc-5"], [class*="text-zinc-6"]) {
+  color: #a7bea9;
+}
+
+.drive [role="group"] > button {
+  height: auto;
+  min-height: 148px;
+  padding: 12px 6px;
+  background: repeating-linear-gradient(#12251a 0 3px, #14291c 3px 4px);
+  border: 2px dashed #588354;
+  border-radius: 0;
+}
+
+.drive [role="group"] > button:is(:hover, :focus-visible),
+.drive [role="group"] > button:has(~ :global(.fup-armed)) {
+  border-color: #bbf576;
+  background: #1c3922;
+}
+
+.drive [role="group"] > button > svg {
+  display: none;
+}
+
+/* Disk with a sliding shutter, ruled label and illuminated drive slot. */
+.drive [role="group"] > button::before {
+  content: "";
+  position: static;
+  width: 84px;
+  height: 66px;
+  flex: none;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 22' shape-rendering='crispEdges'%3E%3Cpath fill='%23060d09' d='M6 0h14v1h1v1h1v11h5v1h1v7h-1v1H1v-1H0v-7h1v-1h5z'/%3E%3Cpath fill='%2376af45' d='M7 1h12v1h1v1h1v13H7z'/%3E%3Cpath fill='%23c2f585' d='M7 1h2v1H8v12H7z'/%3E%3Cpath fill='%23284031' d='M9 1h10v6H9zM9 9h10v7H9z'/%3E%3Cpath fill='%23b8d1bd' d='M11 1h7v5h-7z'/%3E%3Cpath fill='%2313231b' d='M15 2h2v3h-2z'/%3E%3Cpath fill='%23f1ebc5' d='M10 10h8v6h-8z'/%3E%3Cpath fill='%23e5ac43' d='M10 10h8v2h-8z'/%3E%3Cpath fill='%23758b76' d='M11 13h6v1h-6z'/%3E%3Cpath fill='%23557462' d='M1 15h26v6H1z'/%3E%3Cpath fill='%23a2b89d' d='M1 14h5v1H1zM22 14h5v1h-5zM1 15h26v1H1z'/%3E%3Cpath fill='%2307100c' d='M3 16h22v2H3zM20 19h5v1h-5z'/%3E%3Cpath fill='%23c2ff65' d='M3 19h3v1H3z'/%3E%3C/svg%3E");
+}
+
+.chips [role="group"] ul {
+  max-width: 100%;
+  gap: 14px 8px;
+  margin-block: 5px;
+}
+
+.chips [role="group"] li,
+.chips [role="group"] + div > button {
+  max-width: 100%;
+  padding-left: 10px;
+  clip-path: none;
+  animation: none;
+  background: linear-gradient(#294936, #14271b);
+  border: 2px solid #63865b;
+  box-shadow: inset 0 2px #416548, 2px 3px #020805;
+}
+
+.chips li::before,
+.chips li::after,
+.chips [role="group"] + div > button::before,
+.chips [role="group"] + div > button::after {
+  content: "";
+  position: absolute;
+  inset: -6px 6px auto;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, #dfbd6a 0 3px, #896c37 3px 4px, transparent 4px 8px);
+}
+
+.chips li::after,
+.chips [role="group"] + div > button::after {
+  top: auto;
+  bottom: -6px;
+}
+
+.chips li > span[aria-hidden] {
+  inset: 5px auto auto 4px;
+  width: 4px;
+  height: 4px;
+  background: #c2ff79;
+}
+
+.chips li > span + span {
+  min-width: 0;
+  align-self: center;
+  color: #edffdb;
+  font-size: 13px;
+}
+
+.chips [role="group"] { gap: 12px; }
+
+.chips input {
+  --socket: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23dfbd6a' d='M4 0h2v3H4zm3 0h2v3H7zm3 0h2v3h-2zM4 13h2v3H4zm3 0h2v3H7zm3 0h2v3h-2z'/%3E%3Cpath fill='%2379aa89' d='M1 2h14v12H1z'/%3E%3Cpath fill='%23132620' d='M3 4h10v8H3z'/%3E%3Cpath fill='%23c4ff93' d='M7 5h2v2h2v2H9v2H7V9H5V7h2z'/%3E%3C/svg%3E");
+  flex: 1 1 174px;
+  min-width: min(100%, 174px);
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 10px 8px 44px;
+  border: 2px dashed #537a64;
+  background: var(--socket) 10px center / 24px 24px no-repeat, #0d211b;
+  box-shadow: inset 0 3px #060f0c;
+  color: #e5ffca;
+  caret-color: #c4ff93;
+  font: 600 16px/1.3 monospace;
+}
+.chips input::placeholder {
+  color: #b8d6c0;
+  font: 9px/1.5 var(--font-pixel), monospace;
+  opacity: 1;
+}
+.chips input:hover { border-color: #8cb58a; }
+.chips input:focus {
+  border-color: #b5ef7c;
+  background-color: #132f23;
+}
+.chips input:not(:placeholder-shown) {
+  border-style: solid;
+  padding-right: 42px;
+  background-image: var(--socket), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 11'%3E%3Cpath fill='%236d582a' d='M0 0h14v11H0z'/%3E%3Cpath fill='%23ffdc80' d='M0 0h14v9H0z'/%3E%3Cpath fill='%23392c1c' d='M10 2h2v4H5v2H4V7H3V6H2V5h1V4h1V3h1v2h5z'/%3E%3C/svg%3E");
+  background-position: 10px center, right 9px center;
+  background-size: 24px 24px, 24px 19px;
+}
+.chips input[aria-invalid="true"] { border-color: #ff917c; }
+@media (prefers-reduced-motion: no-preference) {
+  .chips input { transition: background-position 140ms steps(3), border-color 140ms; }
+  .chips input:focus:placeholder-shown { background-position: 14px center; }
+}
+
+.chips [role="group"] + div {
+  gap: 14px 10px;
+  padding-block: 8px;
+}
+
+.chips [role="group"] + div > span {
+  font: 8px/1.5 var(--font-pixel), monospace;
+  color: #e6c87c;
+}
+
+.chips [role="group"] + div > button {
+  position: relative;
+  padding-inline: 26px 10px;
+  color: #fff2c4;
+  font: 700 13px var(--font-interx), sans-serif;
+  border-color: #a98a4f;
+  background:
+    linear-gradient(#ffda83 0 0) 8px center / 10px 2px no-repeat,
+    linear-gradient(#ffda83 0 0) 12px center / 2px 10px no-repeat,
+    linear-gradient(#443820, #282115);
+  box-shadow: inset 0 2px #69552e, 2px 3px #020805;
+  cursor: pointer;
+}
+
+.chips [role="group"] + div > button:is(:hover, :focus-visible) {
+  border-color: #b8ed84;
+  box-shadow: inset 0 2px #416548, inset 0 0 0 40px #45954033, 2px 3px #020805;
+}
+
+.chips [role="group"] + div > button:active { translate: 0 2px; }
+
+.storage li button:hover {
+  background: #582723;
+  color: #ffcbc3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storage :global(.fup-cell),
+  .storage button {
+    transition: none;
+    animation: none;
+  }
+}

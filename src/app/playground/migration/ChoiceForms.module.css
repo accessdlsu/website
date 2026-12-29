@@ -1,0 +1,222 @@
+.board {
+  width: min(100%, 420px);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #f2f5de;
+  font: 600 14px/1.3 var(--font-interx), sans-serif;
+}
+
+.board legend {
+  width: 100%;
+  padding: 0 0 6px;
+}
+
+.board legend span,
+.row b {
+  color: #b4f472;
+  font: 10px/1.6 var(--font-pixel), monospace;
+}
+
+.board legend span {
+  float: right;
+  color: #ffce73;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(6px, 2vw, 12px);
+  margin-top: 5px;
+  padding: 7px 10px;
+  background: #16241c;
+  border-left: 3px solid #395344;
+  cursor: pointer;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.row:has(:checked) {
+  background: #203620;
+  border-color: #a7ee65;
+}
+
+.row:hover {
+  background: #294035;
+}
+
+.row small {
+  display: block;
+  margin-top: 2px;
+  color: #bacbbc;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.row svg {
+  box-sizing: content-box;
+  width: 32px;
+  padding: 3px;
+  background: #0b140e;
+  box-shadow: inset 0 0 0 2px #405544;
+}
+
+.row input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  color-scheme: dark;
+  accent-color: #a7ee65;
+  cursor: pointer;
+}
+
+.row:has(:focus-visible),
+.mixer input:focus-visible {
+  outline: 2px solid #ffda82;
+  outline-offset: 2px;
+}
+
+.row b {
+  min-width: 5ch;
+  color: #adc1ac;
+  text-align: right;
+}
+
+.row:has(:checked) b {
+  color: #b4f472;
+}
+
+.dial {
+  position: relative;
+  height: 24px;
+  margin: 3px 0 8px;
+  border-block: 2px solid #395344;
+  background:
+    repeating-linear-gradient(90deg, #95b18b 0 2px, transparent 2px 10%) left bottom / 100% 14px no-repeat,
+    repeating-linear-gradient(90deg, #56735a 0 1px, transparent 1px 2%) left bottom / 100% 7px no-repeat,
+    #09120c;
+}
+
+.dial i {
+  position: absolute;
+  inset-block: 0;
+  width: 3px;
+  background: #ffba55;
+  box-shadow: 0 0 8px #ffac4477;
+  transition: left 160ms ease-out;
+}
+
+.dial i::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  width: 9px;
+  height: 5px;
+  background: inherit;
+}
+
+.level {
+  display: flex;
+  align-items: end;
+  gap: 3px;
+  height: 46px;
+  margin-bottom: 14px;
+}
+
+.level svg {
+  width: 32px;
+  margin-right: 5px;
+}
+
+.level i {
+  flex: 1;
+  background: #2c4234;
+  border-top: 3px solid #506953;
+}
+
+.level i[data-lit="true"] {
+  background: #70ae40;
+  border-color: #ceff8c;
+  box-shadow: inset 0 -5px #437a34;
+}
+
+.mixer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.mixer span {
+  padding: 5px 7px;
+  background: #080f0a;
+  color: #ffda82;
+  box-shadow: inset 0 2px #030804, 0 1px #425a46;
+  font: 12px/1.2 var(--font-pixel), monospace;
+}
+
+.mixer input {
+  --cap: linear-gradient(90deg,
+    #edac39 20%, #97591e 20% 28%, #ffe292 28% 36%, #edac39 36% 45%,
+    #432909 45% 55%, #edac39 55% 64%, #97591e 64% 72%, #ffe292 72% 80%, #edac39 80%);
+  --bevel: inset 0 3px #fff1aa, inset 0 -4px #a6621b, 0 0 0 2px #090d08, 0 4px #060b07;
+  grid-column: 1 / -1;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(#030704 2px, #080f0b 2px 8px, #405845 8px) center / 100% 10px no-repeat;
+  cursor: ew-resize;
+}
+
+.mixer input::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 30px;
+  background: var(--cap);
+  box-shadow: var(--bevel);
+}
+
+.mixer input::-moz-range-thumb {
+  width: 26px;
+  height: 30px;
+  border: 0;
+  border-radius: 0;
+  background: var(--cap);
+  box-shadow: var(--bevel);
+}
+
+.scale {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-inline: 13px;
+  padding-top: 13px;
+  background:
+    repeating-linear-gradient(90deg, #afd493 0 2px, transparent 2px 25%) top / 100% 9px no-repeat,
+    repeating-linear-gradient(90deg, #64866d 0 1px, transparent 1px 5%) top / 100% 5px no-repeat,
+    linear-gradient(#afd493, #afd493) right top / 2px 9px no-repeat;
+  color: #b4cdb8;
+  font-size: 11px;
+  text-align: center;
+}
+
+.scale span:first-child {
+  text-align: left;
+}
+
+.scale span:last-child {
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dial i {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,7 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { Dispatch, ReactElement, ReactNode, SetStateAction } from "react";
+import type {
+  Dispatch,
+  ReactElement,
+  ReactNode,
+  SetStateAction,
+} from "react";
 import {
   Bell,
   FormInput,
@@ -15,14 +20,17 @@ import {
   Upload,
   ArrowRight,
   ArrowUpRight,
+  Bookmark,
   Check,
   ChevronDown,
   Download,
   Loader2,
+  Pin,
   Minus,
   Plus,
   Save,
   Search,
+  Sparkles,
   Trash2,
   ZoomIn,
   ZoomOut,
@@ -34,16 +42,26 @@ import {
 import { PageHeader } from "@/components/ui/page-header";
 import { Text } from "@/components/ui/text";
 import { Button } from "@/components/ui/button";
-import { SearchInput } from "@/components/ui/search-input";
+import { PixelSearch } from "./PixelSearch";
 import { FilterGroup, type FilterOption } from "@/components/ui/filter-group";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ThemeToggle } from "@accessdlsu/ui";
 
+import {
+  BlockBg,
+  BTN_BASE,
+  BTN_SIZE,
+  BTN_VARIANT,
+  Rivets,
+} from "@/components/ui/ButtonPlate";
 import {
   ITEMS,
   type CategoryId,
   type MigrationItem,
   type Visual,
 } from "./migrationItems";
+import { ClientOnly, KIT_SPECIMENS, PENDING_EXPORT_NOTE } from "./kitSpecimens";
+import { ParticleLogo } from "./ParticleLogo";
 
 /* ------------------------------------------------------------------ */
 /* Categories                                                          */
@@ -73,7 +91,9 @@ const CATEGORY_LABELS: Record<CategoryId, string> = Object.fromEntries(
  * Items that already have a working ACCESS/ui implementation. These render
  * live, straight on the page — no dashed placeholder card, no spec table.
  */
-const SPECIMENS: Record<string, () => ReactElement> = {
+// Specimens drawn with the site's CURRENT components. They stay registered for
+// the entries the kit does not cover yet; anything the kit ships wins below.
+const LEGACY_SPECIMENS: Record<string, () => ReactElement> = {
   Button: ButtonSpecimen,
   IconButton: IconButtonSpecimen,
   "ButtonGroup / SplitButton": ButtonGroupSpecimen,
@@ -81,13 +101,33 @@ const SPECIMENS: Record<string, () => ReactElement> = {
   "Text / Typography": TypeSpecimen,
 };
 
+// The real components, straight from @accessdlsu/ui. The kit's specimen wins
+// whenever both exist — the bench should show the target, not today's site.
+const SPECIMENS: Record<string, (() => ReactElement) | null> = {
+  ...LEGACY_SPECIMENS,
+  ...KIT_SPECIMENS,
+};
+
+const PREVIEW_COPY: Record<string, string> = {
+  shell: "Explore page layouts, switch device sizes, or use Ctrl / ⌘ + K to open the command palette.",
+  forms: "Try the controls, pick a date, or stage a file. Files and form entries stay in this playground.",
+  data: "Edit the intro screen, explore the course catalog, or tap the animated text. All examples use demo data.",
+  actions: "Try the controls, flip a bit, or run a simulated build. The hardware examples run locally in this playground.",
+  feedback: "Stack a notification, reconnect a dropped link, or try a keycard. All examples use simulated data.",
+  auth: "Try a demo sign-in, switch roles, or explore a member profile. Your account stays unchanged.",
+  overlays: "Inspect a reviewer, publish a module, or try the file controls. Changes stay in this demo.",
+};
+
 function LiveSpecimen({ item }: { item: MigrationItem }) {
   const Icon = CATEGORY_ICONS[item.category];
   const Specimen = SPECIMENS[item.name];
+  const fromKit = Boolean(KIT_SPECIMENS[item.name]);
+  const pixelPreview = Boolean(PREVIEW_COPY[item.category]);
+  if (!Specimen) return null;
   return (
     <section
       aria-label={item.name}
-      className={`flex flex-col gap-3 ${item.span === "full" ? "md:col-span-2" : ""}`}
+      className={`flex min-w-0 flex-col gap-3 ${item.span === "full" ? "md:col-span-2" : ""}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex items-center gap-2.5">
@@ -95,15 +135,30 @@ function LiveSpecimen({ item }: { item: MigrationItem }) {
             <Icon className="h-3.5 w-3.5 text-green-400" aria-hidden />
           </span>
           <h3
-            className="text-lg font-bold leading-none text-white"
+            className="text-lg font-bold leading-none text-zinc-950 dark:text-white"
             style={{ fontFamily: "var(--font-poppins)" }}
           >
             {item.name}
           </h3>
         </div>
+        <span
+          className={`rounded-full border px-2.5 py-1 font-mono text-[11px] font-semibold ${
+            fromKit
+              ? "border-green-700/30 bg-green-500/15 text-green-900 dark:border-green-400/40 dark:text-green-300"
+              : "border-zinc-900/15 bg-zinc-950/5 text-zinc-700 dark:border-white/20 dark:bg-white/10 dark:text-zinc-300"
+          }`}
+          style={{ lineHeight: "16px" }}
+        >
+          {pixelPreview ? "8-BIT PREVIEW" : fromKit ? "LIVE · @accessdlsu/ui" : "CURRENT UI"}
+        </span>
       </div>
-      <div className="rounded-xl border border-white/15 bg-white/[0.02] p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
-        <Specimen />
+      <div className={pixelPreview ? "min-w-0 flex-1 border-2 border-[#34483d] bg-[#101914] p-4 shadow-[0_4px_0_#09100b,inset_0_3px_#23352a] sm:p-5" : "rounded-xl border border-zinc-900/15 bg-[#101210] p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] dark:border-white/15 dark:bg-white/[0.02]"}>
+        {/* Specimens that mount overlays (sheet, dialog, palette, popover) portal
+            into document.body, which the server cannot render — hydrate them
+            client-side only so the bench does not trip a hydration mismatch. */}
+        <ClientOnly>
+          <Specimen />
+        </ClientOnly>
       </div>
     </section>
   );
@@ -290,26 +345,6 @@ function VisualArt({ type }: { type: Visual }) {
             <div className="h-20 rounded bg-white/15" />
             <div className="h-20 rounded bg-white/10" />
           </div>
-        </div>
-      );
-    case "timeline":
-      return (
-        <div className="relative space-y-5 pl-8">
-          <div
-            aria-hidden
-            className="absolute bottom-1 left-2 top-1 w-px bg-white/20"
-          />
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="relative">
-              <div
-                aria-hidden
-                className="absolute -left-[26px] top-1 h-3.5 w-3.5 rounded-full bg-[#4e8d1f]/70"
-              />
-              <Sk className="mb-2 h-3 w-24" />
-              <Sk className="h-4 w-1/2 bg-white/20" />
-              <Sk className="h-3 w-5/6" />
-            </div>
-          ))}
         </div>
       );
     case "upload":
@@ -548,7 +583,7 @@ function ColorsShowcase() {
   ];
 
   const toggleClass =
-    "rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 aria-pressed:bg-green-600 aria-pressed:border-green-500";
+    "rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white fb-tap hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 aria-pressed:bg-green-600 aria-pressed:border-green-500";
 
   const valueOf = (swatch: Swatch) => (mode === "dark" ? swatch.dark : swatch.light);
 
@@ -678,7 +713,7 @@ function ColorsShowcase() {
                 key={color.name}
                 type="button"
                 onClick={() => void copyColor(valueOf(color), color.name)}
-                className="rounded-xl border-2 border-white/40 bg-black/40 p-3 text-left transition hover:border-white/60"
+                className="rounded-xl border-2 border-white/40 bg-black/40 p-3 text-left fb-tap hover:border-white/60"
               >
                 <span
                   className="block h-20 overflow-hidden rounded-lg border border-white/20"
@@ -849,7 +884,7 @@ function DialogSpecimen() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-md border border-[#4e8d1f] bg-[#4e8d1f] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#3d7018]"
+        className="rounded-md border border-[#4e8d1f] bg-[#4e8d1f] px-4 py-2 text-sm font-semibold text-white fb-tap hover:bg-[#3d7018]"
       >
         Open dialog
       </button>
@@ -871,7 +906,7 @@ function DialogSpecimen() {
             type="button"
             aria-label="Close dialog"
             onClick={() => setOpen(false)}
-            className="absolute right-0 top-0 inline-flex h-8 w-8 items-center justify-center rounded-sm opacity-70 transition hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5fa526]"
+            className="absolute right-0 top-0 inline-flex h-8 w-8 items-center justify-center rounded-sm fb-tap opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5fa526]"
           >
             <X className="h-4 w-4" aria-hidden />
           </button>
@@ -885,14 +920,14 @@ function DialogSpecimen() {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="rounded-md border border-white/20 px-4 py-2 text-sm font-semibold text-zinc-200 transition hover:bg-white/10"
+              className="rounded-md border border-white/20 px-4 py-2 text-sm font-semibold text-zinc-200 fb-tap hover:bg-white/10"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="rounded-md border border-[#4e8d1f] bg-[#4e8d1f] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#3d7018]"
+              className="rounded-md border border-[#4e8d1f] bg-[#4e8d1f] px-4 py-2 text-sm font-semibold text-white fb-tap hover:bg-[#3d7018]"
             >
               Confirm
             </button>
@@ -901,101 +936,7 @@ function DialogSpecimen() {
       </dialog>
     </div>
   );
-}const BLOCK_STEP = 18;
-
-const BLOCK_TONES = {
-  primary: {
-    block: "bg-[#4e8d1f] shadow-[0_0_0_1.5px_#4e8d1f]",
-    plate:
-      "bg-[#1c2b10] [background-image:radial-gradient(rgba(163,230,53,0.24)_1px,transparent_1px)] [background-size:6px_6px]",
-  },
-  secondary: {
-    block: "bg-zinc-800 shadow-[0_0_0_1.5px_#27272a]",
-    plate:
-      "bg-zinc-950 [background-image:radial-gradient(rgba(255,255,255,0.18)_1px,transparent_1px)] [background-size:6px_6px]",
-  },
-  destructive: {
-    block: "bg-[#b23a2e] shadow-[0_0_0_1.5px_#b23a2e]",
-    plate:
-      "bg-[#2b0f0c] [background-image:radial-gradient(rgba(224,108,96,0.28)_1px,transparent_1px)] [background-size:6px_6px]",
-  },
-} as const;
-
-function BlockBg({
-  tone,
-  overlay,
-  overlayActive = false,
-  fallOnHover = true,
-}: {
-  tone: keyof typeof BLOCK_TONES;
-  overlay?: keyof typeof BLOCK_TONES;
-  overlayActive?: boolean;
-  fallOnHover?: boolean;
-}) {
-  const base = BLOCK_TONES[tone];
-  return (
-    <>
-      <span
-        aria-hidden
-        className={`pointer-events-none absolute inset-0 -z-10 rounded-[4px] ${base.plate}`}
-      />
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 grid grid-cols-6 grid-rows-2 overflow-hidden rounded-[4px]"
-      >
-        {Array.from({ length: 12 }, (_, i) => (
-          <span
-            key={i}
-            style={{ transitionDelay: `${i * BLOCK_STEP}ms` }}
-            className={`block h-full w-full -m-px transition-all duration-300 ease-out ${
-              fallOnHover
-                ? "motion-safe:group-hover:translate-y-[160%] motion-safe:group-hover:opacity-0"
-                : ""
-            } ${base.block}`}
-          />
-        ))}
-      </span>
-      {overlay ? (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10 grid grid-cols-6 grid-rows-2 overflow-hidden rounded-[4px]"
-        >
-          {Array.from({ length: 12 }, (_, i) => (
-            <span
-              key={i}
-              style={{
-                transitionDelay: `${(overlayActive ? i : 11 - i) * BLOCK_STEP}ms`,
-              }}
-              className={`block h-full w-full -m-px transition-all duration-[320ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-                overlayActive
-                  ? "translate-y-0 opacity-100"
-                  : "translate-y-full opacity-0"
-              } ${BLOCK_TONES[overlay].block}`}
-            />
-          ))}
-        </span>
-      ) : null}
-    </>
-  );
-}
-const BTN_BASE =
-  "group isolate relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[4px] border font-semibold uppercase tracking-[0.14em] [font-family:var(--font-sg)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5fa526] disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0";
-
-const BTN_VARIANT = {
-  primary: "border-transparent text-white",
-  secondary: "border-transparent text-zinc-100",
-  outline: "border-white/20 bg-transparent text-zinc-100 hover:bg-white/10",
-  ghost: "border-transparent text-zinc-100 hover:bg-white/10",
-  destructive: "border-transparent text-white",
-} as const;
-
-const BTN_SIZE = {
-  sm: "h-8 px-3 text-[10px]",
-  default: "h-10 px-5 text-[11px]",
-  lg: "h-11 px-6 text-xs",
-} as const;
-
-// Nested controls highlight inward. The outer tray keeps the flat neutral wash
+}// Nested controls highlight inward. The outer tray keeps the flat neutral wash
 // that fills the whole cell; a control inside a control draws a brand-green
 // hairline on its own inner edge with almost no fill. Same language, different
 // distance — the ring says depth, the wash says row.
@@ -1013,21 +954,6 @@ const NEST_SEG =
 const NEST_SEG_CHANGED =
   "border-transparent bg-[#4e8d1f]/20 text-white outline outline-1 -outline-offset-2 outline-[#5fa526]/75 hover:bg-[#4e8d1f]/30 hover:outline-[#5fa526]";
 
-function Rivets() {
-  return (
-    <>
-      <span
-        aria-hidden
-        className="pointer-events-none absolute left-[3px] top-[3px] size-[3px] bg-current opacity-40"
-      />
-      <span
-        aria-hidden
-        className="pointer-events-none absolute bottom-[3px] right-[3px] size-[3px] bg-current opacity-40"
-      />
-    </>
-  );
-}
-
 // Text-only link in the same technical language as the filled buttons: no
 // bullet, no frame — just the label with an arrow-up-right glyph that steps
 // out of the line, and a hairline rule that draws in from the left on hover
@@ -1037,7 +963,7 @@ function LinkButton({ children }: { children: ReactNode }) {
   return (
     <button
       type="button"
-      className="group relative -mx-[3px] inline-flex h-auto items-center gap-[6px] rounded-[2px] px-[3px] py-[6px] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8fb573] transition-colors hover:text-[#a8cf8b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5fa526] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
+      className="group relative -mx-[3px] inline-flex h-auto items-center gap-[6px] rounded-[2px] px-[3px] py-[6px] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8fb573] fb-tap hover:text-[#a8cf8b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5fa526] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
     >
       <span className="relative -mb-[5px] pb-[5px] [background-image:linear-gradient(currentColor,currentColor)] [background-position:left_bottom] [background-repeat:no-repeat] [background-size:0%_1px] transition-[background-size] duration-200 ease-out group-hover:[background-size:100%_1px] group-focus-visible:[background-size:100%_1px]">
         {children}
@@ -1051,6 +977,9 @@ function LinkButton({ children }: { children: ReactNode }) {
 }
 
 function ButtonSpecimen() {
+  const [pinned, setPinned] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [saved, setSaved] = useState(false);
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
@@ -1172,6 +1101,42 @@ function ButtonSpecimen() {
         >
           Disabled
         </button>
+      </div>
+      {/* Press and toggle are states, not decorations: a click drops the label
+          1px and slams the block grid back into place, and aria-pressed keeps
+          the toggle legible after the pointer leaves. */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
+        <button
+          type="button"
+          aria-pressed={pinned}
+          onClick={() => setPinned((v) => !v)}
+          className={`${BTN_BASE} ${BTN_SIZE.default} ${BTN_VARIANT.primary}`}
+        >
+          <BlockBg tone="primary" />
+          <Pin aria-hidden />
+          {pinned ? "Pinned" : "Pin to top"}
+          <Rivets />
+        </button>
+        <button
+          type="button"
+          aria-pressed={muted}
+          onClick={() => setMuted((v) => !v)}
+          className={`${BTN_BASE} ${BTN_SIZE.default} ${BTN_VARIANT.outline}`}
+        >
+          {muted ? "Muted" : "Mute"}
+        </button>
+        <button
+          type="button"
+          aria-pressed={saved}
+          onClick={() => setSaved((v) => !v)}
+          className={`${BTN_BASE} ${BTN_SIZE.default} ${BTN_VARIANT.ghost}`}
+        >
+          <Bookmark aria-hidden />
+          {saved ? "Saved" : "Save"}
+        </button>
+        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-600">
+          press · aria-pressed
+        </span>
       </div>
     </div>
   );
@@ -1617,6 +1582,14 @@ const PRIORITY_STYLES: Record<MigrationItem["priority"], string> = {
 };
 
 function MigrationPlaceholder({ item }: { item: MigrationItem }) {
+  if (SPECIMENS[item.name] === null) {
+    return (
+      <section className={item.span === "full" ? "md:col-span-2" : undefined}>
+        <h3 className="mb-3 text-lg font-bold text-zinc-950 dark:text-white">{item.name}</h3>
+        <div aria-hidden className="h-32 rounded-xl border border-dashed border-zinc-900/20 dark:border-white/20" />
+      </section>
+    );
+  }
   if (SPECIMENS[item.name]) {
     return <LiveSpecimen item={item} />;
   }
@@ -1664,13 +1637,17 @@ function MigrationPlaceholder({ item }: { item: MigrationItem }) {
             className="rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-1 font-mono text-[11px] font-semibold text-amber-300"
             style={{ lineHeight: "16px" }}
           >
-            TO IMPLEMENT
+            BUILT · NOT EXPORTED
           </span>
         </div>
       </header>
 
       <Text variant="body" className="max-w-2xl">
         {item.purpose}
+      </Text>
+
+      <Text variant="body" className="max-w-2xl text-amber-200/90">
+        {PENDING_EXPORT_NOTE}
       </Text>
 
       <div className="min-h-[130px] flex-1 overflow-visible">
@@ -1759,20 +1736,22 @@ function MigrationPlaceholder({ item }: { item: MigrationItem }) {
 function CategoryBlock({
   item,
   showHeading,
-  count,
+  shipped,
+  pending,
 }: {
   item: MigrationItem;
   showHeading: boolean;
-  count: number;
+  shipped: number;
+  pending: number;
 }) {
   return (
     <>
       {showHeading && (
         <div className="flex items-baseline gap-4 pt-6 md:col-span-2">
           <Text variant="h3">{CATEGORY_LABELS[item.category]}</Text>
-          {count > 0 && (
-            <Text variant="caption">{count} to implement</Text>
-          )}
+          <Text variant="caption">
+            {shipped} shipped{pending > 0 ? ` · ${pending} pending` : ""}
+          </Text>
         </div>
       )}
       <MigrationPlaceholder item={item} />
@@ -1786,7 +1765,9 @@ function CategoryBlock({
 export default function MigrationShowcase() {
   const [query, setQuery] = usePersistedState("migration.query", "");
   const [category, setCategory] = usePersistedState("migration.category", "all");
-  const [view, setView] = usePersistedState<"components" | "typography" | "colors">("migration.view", "components");
+  const [view, setView] = usePersistedState<
+    "components" | "typography" | "colors" | "particles"
+  >("migration.view", "components");
 
   const needle = query.trim().toLowerCase();
   const filtered = ITEMS.filter((item) => {
@@ -1805,16 +1786,17 @@ export default function MigrationShowcase() {
     return haystack.includes(needle);
   });
 
-
   return (
     <div className="min-h-screen">
       <main className="mx-auto max-w-7xl px-6 pt-10 pb-20">
         <div className="space-y-14">
-          <section aria-label="Introduction" className="space-y-8">
-
+          <section aria-label="Introduction" className="space-y-4">
+            <div className="flex justify-end">
+              <ThemeToggle className="bg-[#101210] text-zinc-100" />
+            </div>
             <PageHeader
               title="New UI Migration"
-              description="Full-size placeholders for the new ACCESS interface. Each spec lists props and consumers; components live in ACCESS/ui (@accessdlsu/ui)."
+              description="Explore the ACCESS component library and try the latest interactive prototypes."
             />
           </section>
           {/* Explorer controls */}
@@ -1824,13 +1806,17 @@ export default function MigrationShowcase() {
                 { id: "components", label: "Components", icon: LayoutGrid },
                 { id: "typography", label: "Typography", icon: Type },
                 { id: "colors", label: "Page Colors", icon: Palette },
+                { id: "particles", label: "Particle Logo", icon: Sparkles },
               ]}
               selectedId={view}
-              onSelect={(id) => setView(id as "components" | "typography" | "colors")}
+              onSelect={(id) =>
+                setView(id as "components" | "typography" | "colors" | "particles")
+              }
             />
             {view === "components" && (
               <>
-            <SearchInput
+            <PixelSearch
+              count={filtered.length}
               value={query}
               onChange={setQuery}
               placeholder="Search components, props, pages…"
@@ -1847,28 +1833,28 @@ export default function MigrationShowcase() {
           {/* Placeholders */}
           {view === "components" && (
           <section
-            aria-label="Components to implement"
+            aria-label="Component bench"
             className="space-y-6"
           >
-            <Text variant="h2">Components to implement</Text>
+            <div className="space-y-1">
+              <Text variant="h2">{category === "actions" ? "Actions lab" : CATEGORY_DEFS.find(item => item.id === category)?.label ?? "Component bench"}</Text>
+              <Text variant="body">{PREVIEW_COPY[category] ?? "Explore the components and try their controls."}</Text>
+            </div>
             {filtered.length === 0 ? (
               <EmptyState message="No migration components match that search. Try a different name, page, or prop." />
             ) : (
-              <div className="grid gap-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 {filtered.map((item, index) => {
                   const showHeading =
                     index === 0 || filtered[index - 1].category !== item.category;
+                  const inCategory = ITEMS.filter((i) => i.category === item.category);
                   return (
                     <CategoryBlock
                       key={item.name}
                       item={item}
                       showHeading={showHeading}
-                      count={
-                        filtered.filter(
-                          (i) =>
-                            i.category === item.category && !SPECIMENS[i.name],
-                        ).length
-                      }
+                      shipped={inCategory.filter((i) => SPECIMENS[i.name]).length}
+                      pending={inCategory.filter((i) => !SPECIMENS[i.name]).length}
                     />
                   );
                 })}
@@ -1886,6 +1872,13 @@ export default function MigrationShowcase() {
           {view === "colors" && (
           <section aria-label="Page colors" className="space-y-6">
             <ColorsShowcase />
+          </section>
+          )}
+
+          {view === "particles" && (
+          <section aria-label="Particle logo" className="space-y-6">
+            <Text variant="h2">Particle Logo</Text>
+            <ParticleLogo />
           </section>
           )}
 
