@@ -1,22 +1,18 @@
-'use client';
+"use client";
 
-import Header from "./header";
-import { Footer } from "./footer";
-import ScrollToTopButton from "./scroll-to-top-button";
-import { ReactNode } from 'react';
+import { ReactNode } from "react";
+import { AntipodeTunnel } from "@/components/site/AntipodeTunnel";
+import { SecretCredit } from "@/components/site/SecretCredit";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteNavbar } from "@/components/site/SiteNavbar";
 
-interface PageLayoutProps {
-  children: ReactNode;
-  hideNavbar?: boolean;
-}
-
-export default function PageLayout({ children, hideNavbar = false }: PageLayoutProps) {
+export default function PageLayout({ children, hideNavbar = false }: { children: ReactNode; hideNavbar?: boolean }) {
   return (
-    <>
-      {!hideNavbar && <Header />}
-      {children}
-      <Footer />
-      <ScrollToTopButton />
-    </>
+    <SecretCredit>
+      {!hideNavbar && <SiteNavbar />}
+      <div data-site-content>{children}</div>
+      <SiteFooter />
+      <AntipodeTunnel />
+    </SecretCredit>
   );
 }

@@ -1,0 +1,122 @@
+.potato {
+  display: block;
+  width: 112px;
+  height: 100px;
+  flex: none;
+  overflow: visible;
+  image-rendering: pixelated;
+}
+
+.potato svg {
+  display: block;
+  width: 112px;
+  height: 100px;
+  overflow: visible;
+}
+
+.body,
+.armLeft,
+.armRight,
+.footLeft,
+.footRight,
+.sparkle {
+  transform-box: view-box;
+}
+
+.body {
+  transform-origin: 56px 78px;
+}
+
+.armLeft {
+  transform-origin: 29px 43px;
+}
+
+.armRight {
+  transform-origin: 83px 43px;
+}
+
+.footLeft {
+  transform-origin: 38px 83px;
+}
+
+.footRight {
+  transform-origin: 74px 83px;
+}
+
+.sparkle {
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .body {
+    animation: bob 760ms steps(3, end) infinite;
+  }
+
+  .armLeft {
+    animation: waveLeft 760ms steps(4, end) infinite;
+  }
+
+  .armRight {
+    animation: waveRight 760ms steps(4, end) 120ms infinite;
+  }
+
+  .footLeft {
+    animation: stepLeft 760ms steps(4, end) infinite;
+  }
+
+  .footRight {
+    animation: stepRight 760ms steps(4, end) infinite;
+  }
+
+  .sparkleOne,
+  .sparkleThree {
+    animation: twinkle 1.32s steps(3, end) infinite;
+  }
+
+  .sparkleTwo,
+  .sparkleFour {
+    animation: twinkle 1.32s steps(3, end) 660ms infinite;
+  }
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(1px); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes waveLeft {
+  0%, 100% { transform: rotate(7deg); }
+  50% { transform: rotate(-13deg); }
+}
+
+@keyframes waveRight {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(13deg); }
+}
+
+@keyframes stepLeft {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-3px, -2px); }
+}
+
+@keyframes stepRight {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(3px, 1px); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: .25; transform: scale(.65); }
+  35% { opacity: 1; transform: scale(1.15); }
+  70% { opacity: .45; transform: scale(.8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body,
+  .armLeft,
+  .armRight,
+  .footLeft,
+  .footRight,
+  .sparkle {
+    animation: none;
+  }
+}

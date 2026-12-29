@@ -1,6 +1,8 @@
 "use client";
 
-import { PageHeaderProps } from "./types";
+import type { PageHeaderProps } from "./types";
+import { HeadingMark, inter } from "./HeadingMark";
+import s from "./headings.module.css";
 
 export function PageHeader({
   title,
@@ -10,25 +12,15 @@ export function PageHeader({
   centered = true,
 }: PageHeaderProps) {
   return (
-    <div
-      className={`space-y-6 ${centered ? "text-center" : ""} ${className}`}
-    >
-      <h1
-        className="text-5xl font-bold text-zinc-950 dark:text-white"
-        style={{ fontFamily: "var(--font-poppins)" }}
-      >
-        {title}
-      </h1>
-      {description && (
-        <p
-          className={`text-xl text-zinc-600 dark:text-gray-300 ${
-            centered ? "max-w-3xl mx-auto" : ""
-          }`}
-          style={{ fontFamily: "var(--font-manrope)" }}
-        >
-          {description}
-        </p>
-      )}
+    <div className={`space-y-6 ${centered ? "text-center" : ""} ${className}`}>
+      <div className={`${inter.variable} ${s.page}`} data-centered={centered}>
+        <HeadingMark />
+        <div className={s.copy}>
+          <span aria-hidden="true" className={s.label}>ACCESS</span>
+          <h1 className={s.title}>{title}</h1>
+          {description && <p className={s.description}>{description}</p>}
+        </div>
+      </div>
       {children}
     </div>
   );

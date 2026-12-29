@@ -13,7 +13,7 @@ export function Notification({ message, type, onClose }: NotificationProps) {
       <span>{message}</span>
       <button
         onClick={onClose}
-        className="notification-close-btn"
+        className="notification-close-btn transition-transform duration-100 touch-manipulation [-webkit-tap-highlight-color:transparent] motion-safe:active:scale-90 [@media(hover:none)]:motion-safe:active:scale-[0.85]"
         aria-label="Close notification"
       >
         ×

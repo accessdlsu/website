@@ -1,0 +1,218 @@
+.page {
+  --accent: #8fdb70;
+  --accent-soft: rgba(143, 219, 112, 0.1);
+  --surface: #0c0f14;
+  --well: #090b10;
+  --edge: #2f3842;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 68% 420px at 50% 0, var(--accent-soft), transparent 74%),
+    linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px) 0 0 / 32px 32px,
+    #0a0c10;
+  color: #f1f5f9;
+  font-family: var(--font-manrope), sans-serif;
+}
+
+.page[data-variant="upcoming-events"] {
+  --accent: #5eead4;
+  --accent-soft: rgba(94, 234, 212, 0.09);
+  --edge: #264946;
+}
+.page[data-variant="past-events"] {
+  --accent: #fbbf24;
+  --accent-soft: rgba(251, 191, 36, 0.09);
+  --edge: #4e3f24;
+}
+.page[data-variant="workshops"] {
+  --accent: #4ade80;
+  --accent-soft: rgba(74, 222, 128, 0.09);
+  --edge: #264935;
+}
+.page[data-variant="competitions"] {
+  --accent: #facc15;
+  --accent-soft: rgba(250, 204, 21, 0.09);
+  --edge: #524720;
+}
+.page[data-variant="tutorials"] {
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.09);
+  --edge: #234257;
+}
+.page[data-variant="projects"] {
+  --accent: #c084fc;
+  --accent-soft: rgba(192, 132, 252, 0.09);
+  --edge: #432f57;
+}
+.page[data-variant="mentorship"] {
+  --accent: #fb7185;
+  --accent-soft: rgba(251, 113, 133, 0.09);
+  --edge: #542d37;
+}
+.page[data-variant="members"] {
+  --accent: #a3e635;
+  --accent-soft: rgba(163, 230, 53, 0.09);
+  --edge: #384a22;
+}
+.page[data-variant="officers"] {
+  --accent: #60a5fa;
+  --accent-soft: rgba(96, 165, 250, 0.09);
+  --edge: #273e5c;
+}
+.page[data-variant="alumni"] {
+  --accent: #a5b4fc;
+  --accent-soft: rgba(165, 180, 252, 0.09);
+  --edge: #313759;
+}
+
+.inner {
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: 10rem 1.5rem 5rem;
+}
+
+@media (min-width: 768px) {
+  .inner {
+    padding-top: 7rem;
+  }
+}
+
+.stage {
+  margin: 2rem auto 0;
+  max-width: 40rem;
+  border: 2px solid var(--edge);
+  border-top: 4px solid var(--accent);
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 4px),
+    var(--surface);
+  box-shadow: 6px 6px 0 #050608, inset 0 2px #1c222a;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--well);
+  border-bottom: 2px solid var(--edge);
+  color: var(--accent);
+  font: 9px/1.4 var(--font-pixel), monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.statusDot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+.body {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 36px 24px 32px;
+  text-align: center;
+}
+
+.emblem {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  background: var(--well);
+  border: 2px solid var(--edge);
+  box-shadow: inset 0 0 0 3px #050608, 0 4px #050608;
+  color: var(--accent);
+}
+
+.body h2 {
+  margin: 4px 0 0;
+  color: #f8fafc;
+  font: 13px/1.55 var(--font-pixel), monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.body p {
+  margin: 0;
+  max-width: 44ch;
+  color: #a1a1aa;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.primaryKey,
+.secondaryKey {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  text-decoration: none;
+  color: #fffce8;
+  font: 400 9px/1.5 var(--font-pixel), monospace;
+  text-shadow: 0 2px #0006;
+  box-shadow:
+    inset 0 3px #ffffff30,
+    inset 0 -4px #0004,
+    0 -2px #070e09,
+    2px 0 #070e09,
+    -2px 0 #070e09,
+    0 4px #070e09;
+  transition: filter 120ms steps(2, end), translate 100ms steps(2, end);
+}
+
+.primaryKey {
+  background: #39741f url("./terrain.svg") center bottom / auto 100% repeat-x;
+}
+
+.secondaryKey {
+  background:
+    repeating-linear-gradient(90deg, #f1c274 0 4px, transparent 4px 9px) bottom / 100% 4px no-repeat,
+    linear-gradient(#364778, #253156);
+}
+
+.primaryKey:hover,
+.secondaryKey:hover {
+  filter: brightness(1.18);
+}
+
+.primaryKey:active,
+.secondaryKey:active {
+  translate: 0 2px;
+}
+
+.primaryKey:focus-visible,
+.secondaryKey:focus-visible {
+  outline: 2px solid #ffd26b;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .emblem svg {
+    animation: bob 2.8s steps(2) infinite alternate;
+  }
+}
+
+@keyframes bob {
+  to {
+    transform: translateY(-3px);
+  }
+}

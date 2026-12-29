@@ -32,7 +32,7 @@ export const NavbarDropdownTrigger = ({
         className={`navbar-dropdown ${isActive ? "navbar-dropdown-active" : ""} ${isFocusMode && !isActive ? "navbar-item-hidden" : ""}`}
     >
         <button
-            className="navbar-dropdown-trigger hover:underline"
+            className="navbar-dropdown-trigger transition-transform duration-150 touch-manipulation [-webkit-tap-highlight-color:transparent] motion-safe:active:scale-[0.97] [@media(hover:none)]:motion-safe:active:scale-[0.94] hover:underline"
             onClick={(e) => {
                 e.stopPropagation();
                 toggleDropdown(item.id);

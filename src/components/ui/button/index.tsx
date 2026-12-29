@@ -17,7 +17,7 @@ export function Button({
   return (
     <Link
       href={href}
-      className={`px-8 py-4 rounded-full transition-all font-semibold text-lg hover:scale-105 ${variantClasses[variant]} ${className}`}
+      className={`px-8 py-4 rounded-full transition-all font-semibold text-lg hover:scale-105 active:scale-95 [@media(hover:none)]:active:scale-90 touch-manipulation [-webkit-tap-highlight-color:transparent] ${variantClasses[variant]} ${className}`}
     >
       {children}
     </Link>

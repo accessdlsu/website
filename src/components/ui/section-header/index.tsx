@@ -1,17 +1,16 @@
 "use client";
 
-import { SectionHeaderProps } from "./types";
+import type { SectionHeaderProps } from "./types";
+import { HeadingMark, inter } from "../page-header/HeadingMark";
+import s from "../page-header/headings.module.css";
 
 export function SectionHeader({ title, className = "" }: SectionHeaderProps) {
   return (
-    <h2
-      className={`text-4xl md:text-5xl font-bold text-zinc-950 dark:text-white text-center mb-16 ${className}`}
-      style={{ fontFamily: "var(--font-poppins)" }}
-    >
-      {title}
+    <h2 className={`${inter.variable} ${s.section} text-center ${className}`}>
+      <HeadingMark ticket />
+      <span className={s.title}>{title}</span>
     </h2>
   );
 }
 
 export default SectionHeader;
-

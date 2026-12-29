@@ -1,0 +1,123 @@
+.emblem {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  height: 48px;
+  background: #21191599;
+  clip-path: polygon(4px 0,44px 0,44px 4px,100% 4px,100% 44px,44px 44px,44px 100%,4px 100%,4px 44px,0 44px,0 4px,4px 4px);
+}
+
+.profile {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 16px 10px 12px;
+  text-align: center;
+  background: url("./bedrock.svg") repeat-x center 56px,
+    linear-gradient(#173629, #30654b 76px, #241d19 76px);
+  box-shadow: inset 0 3px #201814, 0 2px #916538;
+}
+
+.portrait {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  background: #24382b;
+  border: 4px solid #ffcb61;
+  box-shadow: 0 -3px #fff3ad, 3px 0 #ab6225, -3px 0 #ffdf88, 0 4px #ab6225;
+}
+
+.portrait :is(img, svg) { width: 100%; height: 100%; border-radius: 0; }
+
+.action {
+  cursor: pointer;
+  min-height: 48px;
+  color: #fff8df;
+  background: #963b2b;
+  text-shadow: 0 2px #572017;
+  box-shadow: inset 0 3px #f98758, inset 0 -4px #672117,
+    0 -2px #241511, 2px 0 #241511, -2px 0 #241511, 0 4px #241511;
+}
+
+.action:is(:hover, :focus-visible) { background: #b14229; }
+.door { transform-origin: 3px 8px; }
+.action:is(:hover, :focus-visible, :active) .door { transform: scaleX(.33); }
+.arrow { transform: translateX(-2px); }
+.action:is(:hover, :focus-visible, :active) .arrow { transform: translateX(0); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .door, .arrow { transition: transform 180ms steps(4); }
+  .action:active { translate: 0 2px; }
+}
+
+.google {
+  container-type: inline-size;
+  padding: 12px 8px 15px;
+  cursor: pointer;
+  color: #202124;
+  font-size: 10px;
+  background: white;
+  box-shadow: inset 0 -4px #ced4dc,
+    0 -3px #301d14, 3px 0 #301d14, -3px 0 #301d14, 0 5px #301d14;
+}
+
+.google::before, .google::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 15px;
+  background: #526071;
+  clip-path: polygon(0 0,33% 0,33% 20%,66% 20%,66% 40%,100% 40%,100% 60%,66% 60%,66% 80%,33% 80%,33% 100%,0 100%);
+  transform: translateX(-6px);
+}
+
+.google::after { scale: -1 1; }
+
+@container (width < 264px) {
+  .google::before, .google::after { display: none; }
+}
+
+.google:is(:hover, :focus-visible) {
+  outline-color: #fff19b;
+  outline-offset: 6px;
+}
+
+.google:is(:hover, :focus-visible)::before,
+.google:is(:hover, :focus-visible)::after {
+  background: #4285f4;
+  transform: translateX(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .google::before, .google::after {
+    transition: transform 120ms steps(3);
+  }
+
+  .google:active { translate: 0 3px; }
+}
+
+.badge {
+  position: absolute;
+  right: 1px;
+  bottom: 2px;
+  pointer-events: none;
+}
+
+.trigger[aria-expanded="true"] {
+  animation: bump 180ms steps(3) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trigger svg g {
+    transition: transform 160ms steps(4);
+  }
+}
+
+@keyframes bump {
+  50% { transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger, .trigger > span { animation: none !important; }
+}

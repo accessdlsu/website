@@ -1,0 +1,112 @@
+.page, .section {
+  container-type: inline-size;
+  min-width: 0;
+  color: light-dark(#142c20, #eef6e8);
+  font-family: var(--font-interx), sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.page {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.copy {
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+
+.page[data-centered="true"] {
+  flex-direction: column;
+  gap: 12px;
+}
+
+.page[data-centered="true"] .copy {
+  flex: none;
+  max-width: 100%;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: light-dark(#32651f, #b5ef80);
+  font: 10px/1.6 var(--font-pixel), monospace;
+  letter-spacing: .05em;
+}
+
+.label::after, .page[data-centered="true"] .label::before {
+  content: "";
+  width: 21px;
+  height: 5px;
+  background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 8px);
+}
+
+.title {
+  display: block;
+  font-size: clamp(1.625rem, 5cqi, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.copy .title { margin-top: 5px; }
+
+.description {
+  margin-top: 9px;
+  color: light-dark(#44594c, #b1c6b8);
+  font-size: clamp(1rem, 2cqi, 1.125rem);
+  font-weight: 500;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.page[data-centered="true"] .description {
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
+.mark svg {
+  filter: drop-shadow(0 3px light-dark(#22432b30, #060e0c));
+}
+
+.console { width: clamp(48px, 10cqi, 72px); }
+
+@layer components {
+  .section { margin-bottom: 4rem; }
+}
+
+.section .title {
+  margin-top: 12px;
+  font-size: clamp(1.375rem, 4cqi, 1.875rem);
+}
+
+.ticket {
+  width: clamp(40px, 8cqi, 56px);
+  rotate: -8deg;
+}
+
+.section .mark {
+  gap: 14px;
+  color: light-dark(#91601e, #ffda84);
+}
+
+.section .mark::before, .section .mark::after {
+  content: "";
+  width: min(16cqi, 72px);
+  height: 8px;
+  background: linear-gradient(currentColor 0 0) right center / 8px 8px no-repeat,
+    repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 8px) left center / 100% 2px no-repeat;
+}
+
+.section .mark::after { transform: scaleX(-1); }

@@ -1,12 +1,31 @@
 @import "tailwindcss";
+/* The design system lives one directory up (ACCESS/ui). Tailwind v4 compiles
+   classes from the sources it is pointed at, so the kit's utilities exist here
+   without duplicating the components into this repo. */
+@source "../../../ui/src";
+
+@custom-variant dark {
+    &:where([data-theme="dark"], [data-theme="dark"] *) {
+        @slot;
+    }
+    @media (prefers-color-scheme: dark) {
+        &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+            @slot;
+        }
+    }
+}
 
 :root {
     --background: #ffffff;
     --foreground: #171717;
-    color-scheme: light;
+    color-scheme: light dark;
 }
 
 @theme inline {
+    /* kit vocabulary: display / sans / pixel (see ACCESS/ui fonts.css) */
+    --font-display: var(--font-poppins);
+    --font-interx: var(--font-manrope);
+    --font-pixel: var(--font-press-start);
     --font-sans: var(--font-manrope);
     --font-mono:
         ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
@@ -14,10 +33,80 @@
 }
 
 @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme]) {
         --background: #0a0a0a;
         --foreground: #ededed;
-        color-scheme: dark;
+    }
+}
+
+:root[data-theme="dark"] {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+    color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+}
+
+/* Keep native scrolling and use the system controls in forced-colors mode. */
+@media (forced-colors: none) {
+    :root {
+        --scroll-rail: #102219;
+        --scroll-grip: #214524;
+        --scroll-thumb: #91cb55;
+    }
+
+    /* Non-auto scrollbar-color would override the pixel thumb in Chromium. */
+    @supports selector(::-webkit-scrollbar) {
+        ::-webkit-scrollbar {
+            width: 14px;
+            height: 14px;
+            background: var(--scroll-rail);
+        }
+
+        ::-webkit-scrollbar-corner,
+        ::-webkit-scrollbar-track {
+            background-color: var(--scroll-rail);
+            box-shadow: inset 0 0 0 2px #08150e;
+        }
+
+        ::-webkit-scrollbar-track:vertical {
+            background-image: repeating-linear-gradient(#28432d 0 2px, transparent 2px 8px);
+        }
+
+        ::-webkit-scrollbar-track:horizontal {
+            background-image: repeating-linear-gradient(90deg, #28432d 0 2px, transparent 2px 8px);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            border: 2px solid #08150e;
+            border-radius: 0;
+            background: var(--scroll-thumb) center no-repeat;
+            box-shadow: inset 2px 2px #d6fa9a, inset -2px -2px #507e33;
+        }
+
+        ::-webkit-scrollbar-thumb:vertical {
+            min-height: 34px;
+            background-image: repeating-linear-gradient(var(--scroll-grip) 0 2px, transparent 2px 4px);
+            background-size: 6px 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:horizontal {
+            min-width: 34px;
+            background-image: repeating-linear-gradient(90deg, var(--scroll-grip) 0 2px, transparent 2px 4px);
+            background-size: 10px 6px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover { background-color: #bcf678; }
+        ::-webkit-scrollbar-thumb:active {
+            background-color: #ffd16d;
+            box-shadow: inset 2px 2px #b5742c, inset -2px -2px #ffedab;
+        }
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+        :root, * { scrollbar-color: var(--scroll-thumb) var(--scroll-rail); }
     }
 }
 
@@ -50,13 +139,18 @@
 }
 
 body {
+    /* kit vocabulary aliases — declared on body because next/font puts the
+       real --font-* variables there, not on :root */
+    --font-display: var(--font-poppins);
+    --font-interx: var(--font-manrope);
+    --font-pixel: var(--font-press-start);
     background: var(--background);
     color: var(--foreground);
     font-family: Arial, Helvetica, sans-serif;
     box-shadow: inset 0 0 200px rgba(0, 0, 0, 0.6);
 }
 
-@media (prefers-color-scheme: light) {
+:where(:root[data-theme="light"], :root:not([data-theme])[data-system-theme="light"]) {
     body {
         box-shadow: inset 0 0 140px rgba(148, 163, 184, 0.18);
     }
@@ -1023,7 +1117,7 @@ body {
 }
 
 /* Light mode overrides for resources glass UI */
-@media (prefers-color-scheme: light) {
+:where(:root[data-theme="light"], :root:not([data-theme])[data-system-theme="light"]) {
     body {
         background:
             radial-gradient(circle at top, rgba(94, 148, 50, 0.08), transparent 32%),
@@ -2634,7 +2728,7 @@ body {
     transform: translateY(-4px) scale(1.02);
 }
 
-@media (prefers-color-scheme: light) {
+:where(:root[data-theme="light"], :root:not([data-theme])[data-system-theme="light"]) {
     .glass-card,
     .glass-card-3d,
     .course-card,
