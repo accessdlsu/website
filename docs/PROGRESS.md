@@ -4,7 +4,32 @@ Keep this updated at the end of every work session. It exists so a future sessio
 
 ---
 
-## Last updated: 2026-09-08
+## Last updated: 2026-12-29
+
+### Migration bench completion (2026-12-29)
+
+- The 56 handoff entries already had live package specimens. Added the missing `EmptyStateCard` entry, using a reviewer-course filter that returns to the results and restores input focus when cleared.
+- TypeScript now checks that every inventory name has a matching package specimen. The mobile grid keeps both page gutters even when a specimen has wide content.
+- Verified 57 live specimens, filter recovery by keyboard, reduced motion, and no page overflow or browser console errors at 390px and 1440px. The local bench rendered despite the known Miniflare startup error; staging and worker bindings were not verified.
+- Restored the full Actions demos with package components: variants, icons, sizes, loading and disabled states, toggles, date range, split download formats, and nested zoom. The shared split menu now supports keyboard selection and returns focus to its trigger. Browser checks passed for keyboard and pointer actions and for the 390px layout.
+- Gave the Actions variants distinct hover motion while keeping the existing palette and geometry. Joined groups now animate a rail on the selected segment, and split menus use a stepped hinge and staggered row slides. Verified the rendered variant transforms, the active segment rail, and split-menu keyboard focus.
+- Added five live motion specimens: `ThemeToggle`, `Odometer`, `TextDecode`, `DragLift`, and `ElasticScroll`. The existing avatar and toast specimens now show fan-out and an expandable stack. The appearance control follows the OS until toggled, then restores the saved setting before paint.
+- Checked the button-origin wipe, numeric roll, text decode, pointer and keyboard lift, avatar fan-out, toast dismissal, and both overscroll axes in Chromium. Also checked emulated touch, reduced motion, and theme persistence at 390px. Physical touch devices and Safari were not checked.
+- Refined three shared components: Outline hover now colors the existing border, the theme wipe has a continuously expanding pixel edge, and `EmptyStateCard` presents a result count alongside recovery copy and action.
+- Added a static, decorative `HalftoneBlob` from the UI kit to the EmptyStateCard result readout. The blob is intentionally unanimated.
+- Removed the two corner dots from the shared buttons. Primary hover now uses a cross-dissolving fill instead of tiles moving across the label; secondary and destructive keep their existing distinct motions.
+- Redesigned all six migration overlays: Dialog, Sheet, ConfirmDialog, DropdownMenu, Tooltip, and Popover. Shared light/dark surfaces and short fades replace noisy plates and wipes. The bench now shows archive records, action feedback, and interactive filters. UI checks are left to the user.
+- Redesigned the package AppShell, Navbar, and Sidebar around a shared archive navigation style. Updated the three live migration specimens with working site links and space for menus. The site's existing public header stays untouched.
+- Cleared those three package implementations and exports for a fresh redesign. Their playground entries are now empty placeholders. Topbar uses its standalone props.
+- Cleared Topbar, Footer, and ElasticScroll from the kit and left their playground slots empty. The website's separate footer remains unchanged.
+- `/playground/navbar` isolates the floating navbar prototype on a plain scrollable page. The three stepped pills use ACCESS green with an original repeating pixel terrain pattern. The public header still uses its original layout.
+- Hover or keyboard focus grows a sprout above the logo, tosses a coin above navigation controls, and shows a sparkle above the account pill. Reduced motion disables the three effects.
+- The playground cycles three original sprite chases along the grass during hover or keyboard focus. Compact layouts use the brand pill. Reduced motion keeps the track hidden.
+- The navbar prototype uses matching pixel panels for login, profile, sign-in errors, desktop sections, and mobile navigation. Desktop triggers support arrow keys, Home, End, and Escape. Account actions still use NextAuth.
+- The navbar pop-ups now have an underground backdrop with soil below the grass header and gold and teal ore along the stone floor.
+- The navbar playground adds a block bump, grass rustle, stepped dropdown reveal, sun and moon, account chest, pixel compression, idle slime, minecart and XP rail, link portal, fireflies, and a 15% chance of a golden runner. The compact bar stays visible during scrolling. Theme and navbar motion controls sit at the bottom of the page.
+
+## Previous sessions
 
 ### Completed this session (2026-09-08, part 2 — nav animation fixes)
 
