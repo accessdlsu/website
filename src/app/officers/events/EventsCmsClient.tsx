@@ -1093,7 +1093,7 @@ export default function EventsCmsClient() {
                   <span className={s.stampDay}>{day}</span>
                 </span>
                 <span className={s.tileInfo}>
-                  <span className={s.tileTitle}>{ev.title}</span>
+                  <span translate="no" className={s.tileTitle}>{ev.title}</span>
                   <span className={s.tileMeta}>
                     <span className={s.statusDot} data-status={ev.status} aria-hidden />
                     {ev.registration_count} RSVPs{moreDates > 0 ? ` · +${moreDates}d` : ""}
@@ -1136,7 +1136,7 @@ export default function EventsCmsClient() {
                 <span className={s.pill}>{selectedEvent.category}</span>
                 <span className={s.pill}>{selectedEvent.registration_mode}</span>
               </div>
-              <h2 className={s.spotTitle}>{selectedEvent.title}</h2>
+              <h2 translate="no" className={s.spotTitle}>{selectedEvent.title}</h2>
               <div className={s.spotMeta}>
                 <span>
                   {(() => {
@@ -1155,7 +1155,7 @@ export default function EventsCmsClient() {
                 <span>{selectedEvent.location || "Venue TBA"}</span>
               </div>
               {selectedEvent.description && (
-                <p className={s.spotDesc}>{selectedEvent.description}</p>
+                <p translate="no" className={s.spotDesc}>{selectedEvent.description}</p>
               )}
               {parseExtraDates(selectedEvent.sub_pubs).length > 0 && (
                 <div className={s.subPubStrip} aria-label="Sub pubs">
@@ -1322,7 +1322,7 @@ export default function EventsCmsClient() {
                       {visibleRoster.map((reg) => (
                         <tr key={reg.id}>
                           <td>
-                            <strong>{reg.name}</strong>
+                            <strong translate="no">{reg.name}</strong>
                             <div style={{ fontSize: 12, color: "#9ab9d6" }}>{reg.email}</div>
                           </td>
                           <td className={s.codeMono}>{reg.ticket_code || "—"}</td>

@@ -1,13 +1,15 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Select } from "@accessdlsu/ui";
+import { CalendarDays, ChevronLeft, ChevronRight, MapPin, PlaneLanding, PlaneTakeoff, Search, RotateCcw } from "lucide-react";
+import { defaults, eventMonths, filterEvents, flightNumber, flightStatus, formatEventDate } from "../filters";
 import { useSession, signIn } from "next-auth/react";
-import pixel from "@/components/site/PixelControls.module.css";
-import { QuestIcon } from "@/components/site/QuestIcon";
 import ui from "./Upcoming.module.css";
 import s from "@/app/officers/OfficerCms.module.css";
 
 export interface PublicEvent {
+  past: number;
   id: number;
   slug: string;
   title: string;
@@ -23,31 +25,51 @@ export interface PublicEvent {
   registration_count: number;
 }
 
+function FlightHeader({ event, title, close, busy }: {
+  event: PublicEvent;
+  title: string;
+  close: () => void;
+  busy?: boolean;
+}) {
+  return (
+    <>
+      <header className={ui.counter}>
+        <h2>
+          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 16 16" shapeRendering="crispEdges">
+            <path fill="currentColor" d="M7 1h2v1h1v4l5 3v2l-5-1v3l2 1v1H4v-1l2-1v-3l-5 1V9l5-3V2h1z"/>
+          </svg>
+          <span>{title}</span>
+        </h2>
+        <button type="button" className={ui.secondary} disabled={busy} onClick={close}>Close</button>
+      </header>
+      <div className={ui.itinerary}>
+        <b translate="no">{flightNumber(event.id)}</b>
+        <strong translate="no">{event.title}</strong>
+        <time dateTime={event.date_start}>{formatEventDate(event.date_start)}</time>
+        <span>{event.location || "Venue TBA"}</span>
+      </div>
+    </>
+  );
+}
+
 function showDialog(dialog: HTMLDialogElement | null) {
   if (!dialog) return;
   dialog.showModal();
   return () => dialog.close();
 }
 
-function formatDate(value: string): string {
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return value;
-  return parsed.toLocaleString("en-PH", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
 
 export default function UpcomingEventsClient({
-  past,
+  initialCategory,
   initialEvents,
   initialRegisteredIds,
 }: {
-  past: boolean;
+  initialCategory: string;
   initialEvents: PublicEvent[];
   initialRegisteredIds: number[];
 }) {
   const { data: session, status } = useSession();
+  const [filters, setFilters] = useState({ ...defaults, category: initialCategory });
   const [events, setEvents] = useState<PublicEvent[]>(initialEvents);
   const [registeredIds, setRegisteredIds] = useState<number[]>(initialRegisteredIds);
   const [activeEvent, setActiveEvent] = useState<PublicEvent | null>(null);
@@ -58,11 +80,13 @@ export default function UpcomingEventsClient({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [ticketInfo, setTicketInfo] = useState<{
-    eventTitle: string;
+    event: PublicEvent;
     ticketCode: string;
     saveUrl?: string;
     reason?: string;
   } | null>(null);
+  const [downloadError, setDownloadError] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [ticketLoadingId, setTicketLoadingId] = useState<number | null>(null);
 
   const [cancelId, setCancelId] = useState<number | null>(null);
@@ -70,6 +94,7 @@ export default function UpcomingEventsClient({
 
   async function openWalletTicket(ev: PublicEvent) {
     setError(null);
+    setDownloadError(false);
     setTicketLoadingId(ev.id);
     try {
       const res = await fetch(`/api/events/${ev.id}/wallet`);
@@ -84,7 +109,7 @@ export default function UpcomingEventsClient({
         throw new Error(data.error || "Could not load ticket");
       }
       setTicketInfo({
-        eventTitle: ev.title,
+        event: ev,
         ticketCode: data.ticketCode,
         saveUrl: data.configured ? data.saveUrl : undefined,
         reason: data.configured ? undefined : data.reason,
@@ -129,13 +154,12 @@ export default function UpcomingEventsClient({
       setRegisteredIds((prev) => [...prev, activeEvent.id]);
       setEvents((prev) =>
         prev.map((ev) =>
-          ev.id === activeEvent.id
-            ? { ...ev, registration_count: ev.registration_count + 1 }
-            : ev
-        )
+          ev.id === activeEvent.id ? { ...ev, registration_count: ev.registration_count + 1 } : ev,
+        ),
       );
       setNotice(`You are registered for ${activeEvent.title}.`);
       setActiveEvent(null);
+      void openWalletTicket(activeEvent);
       setIdNumber("");
       setCourse("");
       setNotes("");
@@ -161,8 +185,8 @@ export default function UpcomingEventsClient({
         prev.map((item) =>
           item.id === ev.id
             ? { ...item, registration_count: Math.max(0, item.registration_count - 1) }
-            : item
-        )
+            : item,
+        ),
       );
       setNotice(`Cancelled registration for ${ev.title}.`);
     } catch (err) {
@@ -172,146 +196,317 @@ export default function UpcomingEventsClient({
     }
   }
 
+  const { upcoming, past: archive } = filterEvents(events, filters, registeredIds);
+  const categories = [...new Set(["workshop", ...events.map((event) => event.category)])].sort();
+  const months = eventMonths(events);
+  const count = upcoming.length + archive.length;
+  const sections = [{ id: "upcoming", label: "Upcoming", items: upcoming }];
+  sections.push({ id: "past", label: "Past", items: archive });
+  function changeCategory(category: string) {
+    const url = new URL(window.location.href);
+    if (category) url.searchParams.set("category", category);
+    else url.searchParams.delete("category");
+    window.history.replaceState(null, "", url);
+    setFilters((prev) => ({ ...prev, category }));
+  }
+
+  function reset() {
+    changeCategory("");
+    setFilters(defaults);
+  }
+
+  const update = (key: keyof typeof defaults) => (value: string) =>
+    setFilters((prev) => ({ ...prev, [key]: value }));
+
   return (
     <div className={ui.schedule}>
-      <div role="status" className={ui.notice}>{notice}</div>
-      {error && !activeEvent && <div role="alert" className={s.errorBanner}>{error}</div>}
-
-      <div className={s.eventGrid}>
-        {events.map((ev) => {
-          const isRegistered = registeredIds.includes(ev.id);
-          const isFull = ev.capacity !== null && ev.registration_count >= ev.capacity;
-          const allowsBuiltin =
-            ev.registration_mode === "builtin" || ev.registration_mode === "both";
-          const allowsExternal =
-            (ev.registration_mode === "external" || ev.registration_mode === "both") &&
-            Boolean(ev.external_registration_url);
-
-          return (
-            <article key={ev.id} className={s.eventCard}>
-              {ev.poster_url && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={ev.poster_url} alt={`${ev.title} poster`} className={s.eventPoster} />
-              )}
-              <div className={s.eventBody}>
-                <span className={s.badge}>{ev.category}</span>
-                <h2>{ev.title}</h2>
-                <div className={s.eventMeta}>
-                  <div><QuestIcon href="/events/upcoming" />{formatDate(ev.date_start)}</div>
-                  <div>{ev.location || "Venue TBA"}</div>
-                  {!past && ev.capacity !== null && (
-                    <div>
-                      Slots: {ev.registration_count} / {ev.capacity}
-                    </div>
-                  )}
-                </div>
-                {ev.description && <p className={s.eventDesc}>{ev.description}</p>}
-
-                {!past && <div className={s.eventFooter}>
-                  {allowsBuiltin &&
-                    (isRegistered ? (
-                      <>
-                        <button
-                          type="button"
-                          className={pixel.primary}
-                          disabled={pending}
-                          onClick={() => void openWalletTicket(ev)}
-                        >
-                          {ticketLoadingId === ev.id ? "Loading..." : "Ticket / Wallet"}
-                        </button>
-                        <button
-                          type="button"
-                          className={pixel.danger}
-                          disabled={pending}
-                          onClick={() => void handleCancel(ev)}
-                        >
-                          {cancelId === ev.id ? "Cancelling…" : "Cancel RSVP"}
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        className={pixel.primary}
-                        disabled={isFull || pending || status === "loading"}
-                        onClick={() => openRegister(ev)}
-                      >
-                        {isFull ? "Full" : status === "loading" ? "Checking account…" : session?.user ? "Register" : "Sign in to register"}
-                      </button>
-                    ))}
-                  {allowsExternal && ev.external_registration_url && (
-                    <a
-                      href={ev.external_registration_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={pixel.secondary}
-                    >
-                      External form ↗
-                    </a>
-                  )}
-                </div>}
-              </div>
-            </article>
-          );
-        })}
+      <nav className={ui.gates} aria-label="Events">
+        <a href="#upcoming"><PlaneTakeoff aria-hidden size={20}/><span>Departures</span> {upcoming.length}</a>
+        <a href="#past"><PlaneLanding aria-hidden size={20}/><span>Arrivals</span> {archive.length}</a>
+        {session?.user && <button aria-pressed={filters.registration === "mine"}
+          onClick={() => update("registration")(filters.registration === "mine" ? "" : "mine")}>My flights</button>}
+      </nav>
+      <div role="search" aria-label="Find events" className={ui.controls}>
+        <label className={ui.search}>
+          <Search aria-hidden size={20} />
+          <input
+            type="search"
+            aria-label="Search events"
+            placeholder="Search events, topics or venues"
+            value={filters.query}
+            onChange={(e) => update("query")(e.target.value)}
+          />
+        </label>
+        <button className={ui.secondary} onClick={reset}>
+          <RotateCcw size={16} aria-hidden />
+          Reset
+        </button>
+        <div className={ui.filters}>
+          <Select
+            label="Category"
+            value={filters.category}
+            onChange={changeCategory}
+            options={[
+              { value: "", label: "All categories" },
+              ...categories.map((value) => ({
+                value,
+                label: value.charAt(0).toUpperCase() + value.slice(1),
+              })),
+            ]}
+          />
+          <Select
+            label="Month"
+            value={filters.month}
+            onChange={update("month")}
+            options={[
+              { value: "", label: "All months" },
+              ...months.map((value) => ({
+                value,
+                label: new Date(value + "-01T00:00:00").toLocaleDateString("en-PH", {
+                  month: "long",
+                  year: "numeric",
+                }),
+              })),
+            ]}
+          />
+          <Select
+            label="Registration"
+            value={filters.registration}
+            onChange={update("registration")}
+            options={[
+              { value: "", label: "All events" },
+              { value: "available", label: "RSVP available" },
+              ...(session?.user ? [{ value: "mine", label: "My flights" }] : []),
+            ]}
+          />
+          <Select
+            label="Sort by"
+            value={filters.sort}
+            onChange={update("sort")}
+            options={[
+              { value: "", label: "Nearest date" },
+              { value: "reverse", label: "Farthest date" },
+              { value: "title", label: "Title A–Z" },
+            ]}
+          />
+        </div>
       </div>
+      <div role="status" className={ui.notice}>
+        {notice}
+      </div>
+      {error && !activeEvent && (
+        <div role="alert" className={s.errorBanner}>
+          {error}
+        </div>
+      )}
+      {!count && events.length > 0 && (
+        <div className={ui.empty}>
+          <h2>No matching events</h2>
+          <button className={ui.primary} onClick={reset}>
+            Clear filters
+          </button>
+        </div>
+      )}
+      {sections.map(({ id, label, items }) => (
+          <section id={id} key={id} className={ui.section}>
+            <div className={ui.heading}>
+              <h2>
+                {id === "upcoming" ? <PlaneTakeoff aria-hidden /> : <PlaneLanding aria-hidden />}
+                <span>{id === "upcoming" ? "Departures" : "Arrivals"}</span>
+                <small>{label}</small>
+              </h2>
+              {id === "past" && items.length > 1 && <div className={ui.arrows}>
+                {[-1, 1].map(direction => (
+                  <button key={direction} aria-label={direction < 0 ? "Previous event" : "Next event"}
+                    onClick={() => {
+                      const belt = document.getElementById("baggage");
+                      const card = belt?.firstElementChild;
+                      if (card) belt?.scrollBy({ left: direction * (card.clientWidth + 20) });
+                    }}>
+                    {direction < 0 ? <ChevronLeft /> : <ChevronRight />}
+                  </button>
+                ))}
+              </div>}
+            </div>
+            {id === "upcoming" ? (
+              <div className={ui.board} key={JSON.stringify(filters)}>
+                <div className={ui.columns}>
+                  <span>Flight</span><span>Event</span><span>Departure</span><span>Gate</span><span>Status</span>
+                </div>
+                {!items.length && <p>{events.some(ev => !ev.past)
+                  ? "No matches in this section." : "No upcoming events listed yet."}</p>}
+                {items.map(ev => (
+                  <a key={ev.id} href={`#flight-${ev.id}`}>
+                    <b translate="no" aria-label={flightNumber(ev.id)}>
+                      {Array.from(flightNumber(ev.id), (letter, index) =>
+                        <span key={index} aria-hidden="true" style={{ animationDelay: index * 55 + "ms" }}>{letter}</span>
+                      )}
+                    </b>
+                    <strong translate="no">{ev.title}</strong>
+                    <time dateTime={ev.date_start}>{formatEventDate(ev.date_start)}</time>
+                    <span>{ev.location || "Venue TBA"}</span>
+                    <em>{flightStatus(ev, registeredIds.includes(ev.id))}</em>
+                  </a>
+                ))}
+              </div>
+            ) : !items.length && (
+              <p>{events.some(ev => ev.past) ? "No matches in this section." : "No past events listed yet."}</p>
+            )}
+            <div id={id === "past" ? "baggage" : undefined} className={id === "past" ? ui.belt : ui.tickets}>
+              {items.map((ev) => {
+                const past = Boolean(ev.past);
+                const isRegistered = registeredIds.includes(ev.id);
+                const isFull = ev.capacity !== null && ev.registration_count >= ev.capacity;
+                const allowsBuiltin = ev.registration_mode === "builtin" || ev.registration_mode === "both";
+                const allowsExternal =
+                  (ev.registration_mode === "external" || ev.registration_mode === "both") &&
+                  Boolean(ev.external_registration_url);
+
+                return (
+                  <article key={ev.id} id={`flight-${ev.id}`} tabIndex={-1} data-category={ev.category} data-past={past}>
+                    <header className={ui.strip}>
+                      <b translate="no">{flightNumber(ev.id)}</b>
+                      <time dateTime={ev.date_start}>
+                        {formatEventDate(ev.date_start, true)}
+                      </time>
+                      <span>{ev.category}</span>
+                    </header>
+                    {ev.poster_url && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={ev.poster_url} alt={`${ev.title} poster`} className={ui.eventPoster} />
+                    )}
+                    <div className={ui.eventBody}>
+                      {isRegistered && <span className={ui.registered}>✓ Registered</span>}
+                      <h3 translate="no">{ev.title}</h3>
+                      <div className={ui.eventMeta}>
+                        <div>
+                          <CalendarDays size={17} aria-hidden />
+                          {formatEventDate(ev.date_start)}
+                          {ev.date_end && " – " + formatEventDate(ev.date_end)}
+                        </div>
+                        <div>
+                          <MapPin size={17} aria-hidden />
+                          {ev.location || "Venue TBA"}
+                        </div>
+                        {!past && allowsBuiltin && ev.capacity !== null && (
+                          <div>
+                            {isFull ? "Fully booked" : ev.capacity - ev.registration_count + " seats left"} ·{" "}
+                            {ev.capacity} total
+                            <progress
+                              className={ui.seats}
+                              aria-label="Reserved seats"
+                              value={ev.registration_count}
+                              max={ev.capacity || 1}
+                            />
+                          </div>
+                        )}
+                      </div>
+                      {ev.description && <p translate="no" className={ui.eventDesc}>{ev.description}</p>}
+
+                      {!past && (allowsBuiltin || allowsExternal) && (
+                        <div className={ui.eventFooter}>
+                          {allowsBuiltin &&
+                            (isRegistered ? (
+                              <>
+                                <button
+                                  type="button"
+                                  className={ui.primary}
+                                  disabled={pending}
+                                  onClick={() => void openWalletTicket(ev)}
+                                >
+                                  {ticketLoadingId === ev.id ? "Loading..." : "Boarding pass"}
+                                </button>
+                                <button
+                                  type="button"
+                                  className={ui.danger}
+                                  disabled={pending}
+                                  onClick={() => void handleCancel(ev)}
+                                >
+                                  {cancelId === ev.id ? "Cancelling…" : "Cancel RSVP"}
+                                </button>
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                className={ui.primary}
+                                disabled={isFull || pending || status === "loading"}
+                                onClick={() => openRegister(ev)}
+                              >
+                                {isFull
+                                  ? "Full"
+                                  : status === "loading"
+                                    ? "Checking account…"
+                                    : session?.user
+                                      ? "Book flight"
+                                      : "Sign in to register"}
+                              </button>
+                            ))}
+                          {allowsExternal && ev.external_registration_url && (
+                            <a
+                              href={ev.external_registration_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={ui.secondary}
+                            >
+                              External form ↗
+                            </a>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        ))}
 
       {ticketInfo && (
         <dialog
           ref={showDialog}
           className={ui.dialog}
           onCancel={() => setTicketInfo(null)}
-          aria-label={`Event ticket for ${ticketInfo.eventTitle}`}
+          aria-label={`Event ticket for ${ticketInfo.event.title}`}
           onClick={(e) => {
             if (e.target === e.currentTarget) setTicketInfo(null);
           }}
         >
-          <div className={s.modal}>
-            <div className={s.modalHeader}>
-              <h2>
-                <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" shapeRendering="crispEdges">
-                  <path fill="#ffce65" d="M1 5h22v5h-2v4h2v5H1v-5h2v-4H1z" />
-                  <path fill="#69461e" d="M15 5h2v3h-2zm0 5h2v4h-2zm0 6h2v3h-2zM6 9h6v2H6zm0 4h4v2H6z" />
-                </svg>
-                Ticket · {ticketInfo.eventTitle}</h2>
-              <button
-                type="button"
-                className={pixel.secondary}
-                onClick={() => setTicketInfo(null)}
-              >
-                Close
-              </button>
-            </div>
-            <p style={{ marginTop: 14, color: "#cbd5cb", fontSize: 15 }}>
+          <div className={ui.pass}>
+            <FlightHeader event={ticketInfo.event} title="Boarding pass" close={() => setTicketInfo(null)} />
+            <p>
               Present this ticket code at the event check-in booth:
             </p>
-            <div
-              style={{
-                marginTop: 10,
-                padding: "16px 18px",
-                background: "#09100c",
-                border: "2px dashed #ffcb47",
-                color: "#ffe8a3",
-                font: "700 20px / 1.2 ui-monospace, monospace",
-                letterSpacing: "0.08em",
-                textAlign: "center",
-              }}
-            >
-              {ticketInfo.ticketCode}
+            <div className={ui.code}>
+              <span translate="no">{ticketInfo.ticketCode}</span>
             </div>
+            <div className={ui.actions}>
+              <button className={ui.primary} disabled={downloading} onClick={async () => {
+                setDownloading(true);
+                setDownloadError(false);
+                try {
+                  const { downloadPass } = await import("./boardingPass");
+                  const name = session?.user?.name ?? "";
+                  await downloadPass(ticketInfo.event, ticketInfo.ticketCode, name.includes("@") ? "" : name);
+                } catch { setDownloadError(true); }
+                finally { setDownloading(false); }
+              }}>Download boarding pass</button>
+            </div>
+            {downloadError && <p role="alert">Download failed. Please try again.</p>}
             {ticketInfo.saveUrl ? (
-              <div className={s.modalActions}>
+              <div className={ui.actions}>
                 <a
                   href={ticketInfo.saveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={pixel.primary}
+                  className={ui.primary}
                 >
                   Add to Google Wallet ↗
                 </a>
               </div>
             ) : (
-              <p style={{ marginTop: 12, color: "#a9bca5", fontSize: 15 }}>
-                {ticketInfo.reason || "Google Wallet saving is not configured yet — officers can scan or enter this code manually."}
+              <p className={ui.walletNote}>
+                {ticketInfo.reason ||
+                  "Google Wallet saving is not configured yet — officers can scan or enter this code manually."}
               </p>
             )}
           </div>
@@ -322,33 +517,28 @@ export default function UpcomingEventsClient({
         <dialog
           ref={showDialog}
           className={ui.dialog}
-          onCancel={(event) => submitting ? event.preventDefault() : setActiveEvent(null)}
+          onCancel={(event) => (submitting ? event.preventDefault() : setActiveEvent(null))}
           aria-label={`Register for ${activeEvent.title}`}
           onClick={(e) => {
             if (!submitting && e.target === e.currentTarget) setActiveEvent(null);
           }}
         >
-          <form className={s.modal} onSubmit={(e) => void handleRegister(e)}>
-            <div className={s.modalHeader}>
-              <h2><QuestIcon href="/events/upcoming" />Register · {activeEvent.title}</h2>
-              <button
-                type="button"
-                className={pixel.secondary}
-                disabled={submitting}
-                onClick={() => setActiveEvent(null)}
-              >
-                Close
-              </button>
-            </div>
+          <form className={ui.booking} onSubmit={(e) => void handleRegister(e)}>
+            <FlightHeader event={activeEvent} title="Register" busy={submitting} close={() => setActiveEvent(null)} />
 
-            {error && <div role="alert" className={s.errorBanner}>{error}</div>}
+            {error && (
+              <div role="alert" className={s.errorBanner}>
+                {error}
+              </div>
+            )}
 
             <fieldset disabled={submitting} className={s.formGrid}>
               <div className={s.field}>
                 <label htmlFor="reg-id">ID Number (optional)</label>
                 <input
-                  id="reg-id" maxLength={30}
-                  className={pixel.input}
+                  id="reg-id"
+                  maxLength={30}
+                  className={ui.input}
                   value={idNumber}
                   onChange={(e) => setIdNumber(e.target.value)}
                   placeholder="12345678"
@@ -358,8 +548,9 @@ export default function UpcomingEventsClient({
               <div className={s.field}>
                 <label htmlFor="reg-course">Course / Batch (optional)</label>
                 <input
-                  id="reg-course" maxLength={100}
-                  className={pixel.input}
+                  id="reg-course"
+                  maxLength={100}
+                  className={ui.input}
                   value={course}
                   onChange={(e) => setCourse(e.target.value)}
                   placeholder="BS CpE"
@@ -369,9 +560,10 @@ export default function UpcomingEventsClient({
               <div className={`${s.field} ${s.fullSpan}`}>
                 <label htmlFor="reg-notes">Notes (optional)</label>
                 <textarea
-                  id="reg-notes" maxLength={2000}
+                  id="reg-notes"
+                  maxLength={2000}
                   rows={3}
-                  className={pixel.input}
+                  className={ui.input}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Dietary restrictions, questions, etc."
@@ -379,16 +571,16 @@ export default function UpcomingEventsClient({
               </div>
             </fieldset>
 
-            <div className={s.modalActions}>
+            <div className={ui.actions}>
               <button
                 type="button"
-                className={pixel.secondary}
+                className={ui.secondary}
                 disabled={submitting}
                 onClick={() => setActiveEvent(null)}
               >
                 Cancel
               </button>
-              <button type="submit" className={pixel.primary} disabled={submitting}>
+              <button type="submit" className={ui.primary} disabled={submitting}>
                 {submitting ? "Submitting…" : "Confirm registration"}
               </button>
             </div>

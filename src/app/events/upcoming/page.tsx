@@ -1,7 +1,5 @@
-import EventList from "../EventList";
-
-export const dynamic = "force-dynamic";
+import { permanentRedirect } from "next/navigation";
 
 export default function Page() {
-  return <EventList view="upcoming" />;
+  permanentRedirect("/events#upcoming");
 }

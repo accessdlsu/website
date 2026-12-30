@@ -1,7 +1,5 @@
-import EventList from "../EventList";
+import { permanentRedirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export default function Page() {
-  return <EventList view="workshops" />;
+export default function WorkshopsPage() {
+  permanentRedirect("/events?category=workshop");
 }
