@@ -1,0 +1,49 @@
+.page {
+  min-height: 100dvh;
+  padding: 8rem clamp(16px,4vw,60px) 9rem;
+  font-family: var(--font-manrope), sans-serif;
+  color: #f4f9ee;
+  background: radial-gradient(#96d8571a 1px, transparent 1px) 0 0 / 16px 16px, #0c1513;
+  color-scheme: dark;
+}
+.wrap { max-width: 1280px; margin-inline: auto; }
+.header, .tools, .filters, .summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.header, .summary { justify-content: space-between; }
+.header span, .card header span {
+  font: 10px/1.7 var(--font-press-start), monospace;
+  color: #b3e87b;
+  text-transform: uppercase;
+}
+.header h1 { margin: 8px 0; font: 800 clamp(2rem,5vw,4rem)/1.16 var(--font-manrope), sans-serif; letter-spacing: -.045em; }
+.wrap > p { color: #c0d3c9; margin-block: 12px 24px; }
+.tools label { display: flex; flex: 1 1 240px; align-items: center; gap: 12px; border: 2px solid #577b67; padding-inline: 14px; background: #09110e; min-width: 0; }
+.tools input { flex: 1; min-width: 0; min-height: 46px; }
+.filters { margin-block: 20px; gap: 8px; }
+.filters button {
+  background: #1d352b;
+  color: #e0f0e6;
+  border: 1px solid #476855;
+  box-shadow: 0 3px #040c08;
+  padding: 6px 14px;
+  font-weight: 750;
+  min-height: 44px;
+  cursor: pointer;
+}
+.filters button:hover { border-color: #befd90; }
+.filters [aria-pressed="true"] { background: #b6ec78; color: #102815; box-shadow: inset 0 -4px #86b850; }
+.summary { color: #c8d9cf; padding-block: 4px 14px; }
+.summary span { color: #ffdb81; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 350px),1fr)); gap: 22px; }
+.card { min-width: 0; border: 2px solid #365445; box-shadow: 0 5px #040907; background: #121815; }
+.card:focus-within { position: relative; z-index: 2; border-color: #a7dc70; }
+.card > header { background: #1c3129; border-bottom: 2px solid #355344; padding: 14px 18px; }
+.card h2 { font-size: 1.15rem; font-weight: 800; overflow-wrap: anywhere; }
+.sample { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; align-content: center; padding: clamp(12px,2vw,24px); min-height: 150px; overflow-wrap: anywhere; }
+.sample > * { min-width: 0; max-width: 100%; }
+.sample [role="listbox"]:global(.sel-panel) { position: static; }
+@media (min-width: 60rem) { .grid:has(> :only-child) { max-width: 860px; } }
