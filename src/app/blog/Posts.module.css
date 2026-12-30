@@ -1,0 +1,50 @@
+.page {
+  --accent: #baf381;
+  --rule: light-dark(#b6ccb6, #395748);
+  min-height: 100dvh;
+  padding: 9rem 22px 6rem;
+  color: light-dark(#16261c, #f0f5ec);
+  background: radial-gradient(#679e4826 1px, transparent 1px) center / 18px 18px,
+    light-dark(#f4f7ed, #0c1513);
+  font: 500 1rem/1.75 var(--font-manrope), sans-serif;
+  overflow-wrap: anywhere;
+}
+.page[data-kind="project"] { --accent: #ffdc86; }
+.page > * { max-width: 48rem; margin: 0 auto 26px; }
+.page header, .back, .card, .empty {
+  background: light-dark(#fffef7, #172a21);
+  padding: clamp(18px, 4vw, 36px);
+  box-shadow: inset 0 4px #ffffff20, 0 -3px #0b1b13, -3px 0 #0b1b13,
+    3px 0 #0b1b13, 0 6px #0b1b13;
+}
+.page header, .back {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  background: #19492f;
+  color: var(--accent);
+}
+.page header svg, .back svg { flex: none; }
+.page header svg { width: 40px; height: 40px; }
+.page header h1 { font: clamp(15px, 3vw, 24px)/1.6 var(--font-press-start), monospace; }
+.back { padding: 12px 18px; font-weight: 800; }
+.feed { display: grid; gap: 24px; }
+.page[data-kind="project"] > :is(header, .feed, nav) { max-width: 64rem; }
+.page[data-kind="project"] .feed {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+}
+.empty { text-align: center; }
+.card { min-width: 0; }
+.card time { font: 10px/1.8 var(--font-press-start), monospace; }
+.card time::before { content: ""; display: inline-block; width: 10px; height: 10px; background: var(--accent); box-shadow: 0 0 0 2px #22422d; margin-right: 12px; }
+.card h1, .card h2 { font: 800 clamp(22px, 4vw, 30px)/1.3 var(--font-manrope), sans-serif; margin-block: 12px; }
+.card h1 { font-size: clamp(26px, 4vw, 38px); }
+.card p { white-space: pre-wrap; }
+.card h1 + p, .page footer { border-top: 2px dashed var(--rule); padding-top: 22px; margin-top: 24px; }
+.card p + a { margin-top: 24px; }
+.page nav { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+.page footer a, .card h2 a { text-decoration: underline; text-underline-offset: 4px; font-weight: 800; }
+.page footer a { display: inline-flex; align-items: center; min-height: 44px; }
+.page footer span:not(:empty) { display: block; margin-top: 16px; margin-bottom: 8px; }
+.page a:hover { text-decoration: underline 3px; }
+.page :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
