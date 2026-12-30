@@ -1,31 +1,33 @@
-import Link from "next/link";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { PageHeader } from "@/components/ui/page-header";
-import { contributionEmail, type Contribution } from "@/lib/contributions";
-import { getDB } from "@/lib/db";
-import Tracker from "./Tracker";
-import pixel from "@/components/site/PixelControls.module.css";
-import { QuestIcon } from "@/components/site/QuestIcon";
-import s from "./tracker.module.css";
+import { auth } from "@/lib/auth";
+import { getActivity } from "@/lib/contributions";
+import { githubPixelPath } from "@/components/site/githubPixelPath";
+import Activity from "./Activity";
+import s from "./activity.module.css";
 
-export const metadata = { title: "Open Source Contributions | ACCESS DLSU" };
+export const metadata = { title: "GitHub contributions | ACCESS DLSU" };
+
+async function Dashboard() {
+  return <Activity data={await getActivity()} />;
+}
 
 export default async function ContributionsPage() {
-  const email = await contributionEmail();
-  if (!email) redirect("/");
-  const db = await getDB();
-  const { results } = await db.prepare(`
-    SELECT url, title, state, checked_at FROM contributions
-    WHERE email = ? ORDER BY checked_at DESC, url
-  `).bind(email).all<Contribution>();
-
+  const email = (await auth())?.user?.email?.toLowerCase();
+  if (!email?.endsWith("@dlsu.edu.ph")) redirect("/");
   return (
     <main className={s.page}>
-      <div className="mx-auto max-w-3xl space-y-8">
-        <PageHeader centered={false} title="Open Source Contributions"
-          description="Your private tracker for public GitHub pull requests. Tracking a PR does not verify authorship." />
-        <Link href="/members" className={pixel.secondary}><QuestIcon href="/cms" />My dashboard</Link>
-        <Tracker items={results} />
+      <div className={s.wrap}>
+        <header className={s.hero}>
+          <svg width="48" height="48" viewBox="0 0 16 16" fill="currentColor" shapeRendering="crispEdges" aria-hidden>
+            <path d={githubPixelPath} fillRule="evenodd" />
+          </svg>
+          <div>
+            <h1><span translate="no">accessdlsu</span> / <strong>GitHub contributions</strong></h1>
+            <p>Explore contributions across all public ACCESS GitHub projects.</p>
+          </div>
+        </header>
+        <Suspense fallback={<p role="status">Checking GitHub…</p>}><Dashboard /></Suspense>
       </div>
     </main>
   );

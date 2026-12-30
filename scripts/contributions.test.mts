@@ -1,95 +1,78 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { registerHooks } from "node:module";
-import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
+import { getActivity } from "../src/lib/contributions.ts";
 
-const sql = new DatabaseSync(":memory:");
-sql.exec(readFileSync(new URL("../database/021_contributions.sql", import.meta.url), "utf8"));
-let email: string | undefined;
-Object.assign(globalThis, {
-  contributionMocks: {
-    auth: () => ({ user: { email } }),
-    getDB: () => ({
-      prepare: (query: string) => ({
-        bind: (...args: import("node:sqlite").SQLInputValue[]) => ({
-          run: () => sql.prepare(query).run(...args),
-        }),
-      }),
-    }),
-  },
+test("public projects combine contributor line changes and deduplicate shared history across branches", async t => {
+  t.mock.method(globalThis, "fetch", (input: string) => {
+    const url = new URL(input);
+    if (url.pathname === "/orgs/accessdlsu/repos") {
+      return Response.json([{ name: "one", private: false }, { name: "two", private: false }, { name: "secret", private: true }]);
+    }
+    if (url.pathname === "/search/issues") {
+      const query = url.searchParams.get("q") ?? "";
+      assert.match(query, /org:accessdlsu is:public/);
+      const path = query.endsWith("is:pr") ? "pull" : "issues";
+      return Response.json({ items: ["accessdlsu/one", "other/project"].map(title => ({
+        title, user: null, html_url: "https://github.com/" + title + "/" + path + "/1",
+        state: "closed", pull_request: path === "pull" ? { merged_at: "2026-01-04" } : undefined,
+      })) });
+    }
+    const first = url.pathname.includes("/one/");
+    if (url.pathname.endsWith("/stats/contributors")) return Response.json([
+      { author: { login: first ? "Ace" : "ace" }, total: 3, weeks: [{ a: 8, d: 2 }, { a: 4, d: 0 }] },
+      { author: { login: "other" }, total: 1, weeks: [] },
+    ]);
+    if (url.pathname.endsWith("/branches")) return Response.json([
+      { name: "main", commit: { sha: "abc" } },
+      { name: "release", commit: { sha: "abc" } },
+      { name: "feature/test", commit: { sha: "def" } },
+    ]);
+    const feature = url.searchParams.get("sha") === "def";
+    return Response.json((feature ? ["def", "abc"] : ["abc"]).map(sha => ({
+      sha, author: { id: 42, type: "User", html_url: "https://github.com/Ace", login: first ? "Ace" : "ace" }, commit: {
+        author: { name: "Test" }, message: "Subject\nBody",
+        committer: { date: sha === "def" ? (first ? "2026-01-03" : "2026-01-04") : first ? "2026-01-01" : "2026-01-02" },
+      },
+    })));
+  });
+  const { projects, issues, pulls } = await getActivity();
+  assert.deepEqual(projects?.contributors[0], { login: "Ace", authorId: 42, commits: 4, added: 24, deleted: 4, repos: ["one", "two"] });
+  assert.deepEqual(projects?.commits.map(item => item.repo), ["two", "one", "two", "one"]);
+  assert.deepEqual(projects?.commits[0].branches, ["feature/test"]);
+  assert.deepEqual(projects?.commits[2].branches, ["feature/test", "main", "release"]);
+  assert.equal(projects?.commits[0].message, "Subject");
+  assert.equal(issues?.length, 1);
+  assert.equal(issues?.[0].state, "closed");
+  assert.equal(pulls?.[0].state, "merged");
 });
-registerHooks({
-  resolve(name, context, next) {
-    if (name === "@/lib/auth" || name === "@/lib/db")
-      return {
-        url: "data:text/javascript,export const {auth,getDB}=globalThis.contributionMocks",
-        shortCircuit: true,
-      };
-    if (name === "@/lib/contributions") name = new URL("../src/lib/contributions.ts", import.meta.url).href;
-    return next(name, context);
-  },
-});
-const route = await import("../src/app/api/members/contributions/route.ts");
-const url = "https://github.com/org/project/pull/7";
-async function send(value: unknown, method: "POST" | "DELETE" = "POST") {
-  return (
-    await route[method](
-      new Request("https://example.org/api/members/contributions", {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: value }),
-      }),
-    )
-  ).status;
-}
 
-test("private tracking validates before fetching and preserves the last verified snapshot", async (t) => {
-  const pr = { html_url: url, title: "Test", number: 7, merged: false, state: "open" };
-  let status = 200;
-  const fetchMock = t.mock.method(globalThis, "fetch", () => Response.json(pr, { status }));
-  assert.equal(await send(url), 401);
-  email = "one@dlsu.edu.ph.invalid";
-  assert.equal(await send(url), 401);
-  email = "ONE@dlsu.edu.ph";
-  for (const invalid of [
-    null,
-    [url],
-    url + "?x",
-    url + "#x",
-    url + "/files",
-    url.replace("org", ".."),
-    url.replace("github.com", "github.com@evil.test"),
-    url.replace("7", "0"),
-    url.replace("org", "%2f"),
-  ])
-    assert.equal(await send(invalid), 400);
-  assert.equal(fetchMock.mock.callCount(), 0);
-  assert.equal(await send(url), 204);
-  const [endpoint, options] = fetchMock.mock.calls[0].arguments;
-  assert.equal(endpoint, "https://api.github.com/repos/org/project/pulls/7");
-  assert.equal(options?.redirect, "manual");
-  pr.state = "closed";
-  pr.merged = true;
-  assert.equal(await send(url.toUpperCase() + "/"), 204);
-  email = "two@dlsu.edu.ph";
-  pr.merged = false;
-  assert.equal(await send(url), 204);
-  pr.html_url += "9";
-  assert.equal(await send(url), 502);
-  status = 301;
-  assert.equal(await send(url), 404);
-  status = 403;
-  assert.equal(await send(url), 429);
-  const rows = () =>
-    sql
-      .prepare("SELECT email, state FROM contributions ORDER BY email")
-      .all()
-      .map((row) => [row.email, row.state]);
-  assert.deepEqual(rows(), [
-    ["one@dlsu.edu.ph", "merged"],
-    [email, "closed"],
-  ]);
-  assert.equal(await send(url, "DELETE"), 204);
-  assert.deepEqual(rows(), [["one@dlsu.edu.ph", "merged"]]);
+test("pending GitHub stats and rate limits do not hide available project data", async t => {
+  t.mock.method(globalThis, "fetch", (input: string) =>
+    input.includes("/orgs/") ? Response.json([{ name: "one", private: false }])
+      : new Response(null, { status: input.endsWith("contributors") ? 202 : 403 }));
+  const { projects, issues } = await getActivity();
+  assert.equal(projects?.repos.length, 1);
+  assert.equal(projects?.incompleteStats, true);
+  assert.equal(projects?.incompleteCommits, true);
+  assert.equal(issues, null);
+});
+
+test("rank only linked GitHub users while retaining all commits", async t => {
+  const user = { id: 7, login: "Ace", type: "User", html_url: "https://github.com/Ace" };
+  const authors = [user, null, { ...user, id: 0 }, { ...user, type: "Bot" },
+    { ...user, login: "invalid-email-address", html_url: "https://github.com/invalid-email-address" },
+    { ...user, login: "ghost", html_url: "https://github.com/ghost" },
+    { ...user, html_url: "https://github.com/another" }];
+  t.mock.method(globalThis, "fetch", (input: string) => {
+    const path = new URL(input).pathname;
+    if (path.startsWith("/orgs/")) return Response.json([{ name: "one", private: false }]);
+    if (path.endsWith("/branches")) return Response.json([{ name: "main", commit: { sha: "abc" } }]);
+    if (path.endsWith("/commits")) return Response.json(authors.map((author, i) => ({
+      sha: String(i), author, commit: { author: { name: "Test" }, message: "Test", committer: { date: "2026-01-01" } },
+    })));
+    return Response.json([]);
+  });
+  const { projects } = await getActivity();
+  assert.deepEqual(projects?.contributors.map(person => [person.login, person.commits]), [["Ace", 1]]);
+  assert.equal(projects?.commits.length, authors.length);
 });
