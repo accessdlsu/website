@@ -1,0 +1,74 @@
+.board {
+  margin-top: 2rem;
+  overflow-wrap: anywhere;
+  font: 500 1rem/1.6 var(--font-manrope), sans-serif;
+}
+.board, .board article, .form, .form label {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+}
+.board article, .board > details {
+  width: 100%;
+  padding: clamp(1rem, 4vw, 2rem);
+  border-top: 4px solid #85ce68;
+}
+.board > details { padding-block: .75rem; }
+.board details article {
+  padding: 1.25rem 0;
+  border: none;
+  border-top: 1px dashed #648472;
+  box-shadow: none;
+  background: transparent;
+}
+.board h1, .board h2 { font-weight: 800; font-size: clamp(1.35rem, 3vw, 2rem); line-height: 1.25; }
+.heading, .reward { display: flex; align-items: center; gap: .75rem; }
+.heading svg, .reward svg { flex: none; }
+.reward {
+  width: 100%;
+  padding: .8rem 1rem;
+  color: #ffe298;
+  background: #302d18;
+  border-left: 4px solid #ffca58;
+}
+.board summary { color: #b3ed79; cursor: pointer; font-weight: 800; min-height: 44px; padding-block: .625rem; }
+.board summary:hover, .board details[open] > summary { color: #ffdf80; }
+.board :focus-visible { outline: 3px solid #ffdf80; outline-offset: 4px; }
+.board ol { list-style: decimal; padding-left: 1.5rem; }
+.board li { padding: .3rem .5rem; }
+.board li::marker { color: #b3ed79; font-weight: 800; }
+.board p, .board blockquote { white-space: pre-wrap; }
+.board blockquote { padding: 1rem; background: #081812; width: 100%; border-left: 4px solid #67cdb0; }
+.board [role="alert"] { color: #ffb7ac; }
+.board details .form { margin-block: 1rem; }
+.form, .form label { width: 100%; gap: .75rem; }
+.form label { font-weight: 700; gap: .4rem; }
+.form textarea { min-height: 7rem; }
+.buttons { display: flex; gap: 1rem; flex-wrap: wrap; }
+.buttons .form { width: auto; max-width: 100%; }
+.printPage .board { justify-items: center; }
+.board .certificate {
+  text-align: center;
+  justify-items: center;
+  border: 8px double #eac360;
+  padding-block: clamp(2rem, 6vw, 4rem);
+  background: radial-gradient(ellipse at top, #24523c, #10231d 75%);
+}
+.certificate svg { width: 72px; height: 72px; }
+.certificate strong { color: #ffdf80; }
+.certificate h2 { padding: 0 1rem .5rem; border-bottom: 2px dashed #bd9947; font-size: clamp(1.6rem, 5vw, 3rem); }
+.certificate small { font: .9375rem/1.5 monospace; }
+@media print {
+  :global(body):has(.printPage) > :not(:has(.printPage), .printPage),
+  .printPage button { display: none !important; }
+  .printPage, .printPage .board .certificate, .certificate strong {
+    background: white;
+    color: #102219;
+    box-shadow: none;
+    min-height: auto;
+  }
+  .printPage, .printPage > div { padding: 0 !important; }
+  .printPage .board { margin: 0; }
+  .certificate { break-inside: avoid; }
+}
