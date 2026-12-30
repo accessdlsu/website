@@ -29,7 +29,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user;
-      const isProtectedRoute = nextUrl.pathname.startsWith("/members") || nextUrl.pathname.startsWith("/officers");
+      const isProtectedRoute =
+        nextUrl.pathname.startsWith("/members") ||
+        nextUrl.pathname.startsWith("/officers") ||
+        nextUrl.pathname.startsWith("/cms");
 
       if (isProtectedRoute && !isLoggedIn) {
         return false;
