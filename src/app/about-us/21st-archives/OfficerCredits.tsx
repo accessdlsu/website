@@ -32,6 +32,12 @@ const COMMITTEES = [
   { role: "Human Resources", names: ["Aaron Dionisio", "Evan Punzalan", "Jerome Cruz", "Ron Elmo Kristofer Cabangon", "Sidney Chelsea Tan", "Wendell Jarett Go"] },
 ];
 
+export const officerGroups = [
+  { title: "Executive Board", officers: EXECUTIVE_BOARD },
+  { title: "Executive Committee", officers: EXECUTIVE_COMMITTEE },
+  { title: "Committee Officers", officers: COMMITTEES.flatMap(({ role, names }) => names.map(name => ({ name, role }))) },
+];
+
 export function OfficerCredits() {
   return (
         <section id="credits" className={s.credits} aria-labelledby="credits-title">
