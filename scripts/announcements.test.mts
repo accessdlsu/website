@@ -6,6 +6,7 @@ import test from "node:test";
 
 const sql = new DatabaseSync(":memory:");
 sql.exec(readFileSync(new URL("../database/014_announcements.sql", import.meta.url), "utf8"));
+sql.exec(readFileSync(new URL("../database/028_broadcasts.sql", import.meta.url), "utf8"));
 sql.exec(`CREATE TABLE officers (id, name, email, position, archived);
   INSERT INTO officers VALUES (1, 'Officer', 'officer@example.org', 'Chair', 0)`);
 
@@ -49,10 +50,33 @@ const body = {
   published: 1,
   starts_at: 0,
   ends_at: null,
+  priority: 0,
+  featured: 0,
+  attachment: "",
+  event_at: null,
 };
 const request = (changes = {}) =>
   new Request("https://example.org", { method: "POST", body: JSON.stringify({ ...body, ...changes }) });
 const officer = { user: { email: "officer@example.org" } };
+
+test("broadcast migration preserves legacy records and revisions", () => {
+  const legacy = new DatabaseSync(":memory:");
+  legacy.exec(readFileSync(new URL("../database/014_announcements.sql", import.meta.url), "utf8"));
+  legacy.prepare(
+    "INSERT INTO announcements (title, message, kind, url, popup, published, starts_at, ends_at, revision) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+  ).run("Legacy", "Draft", "general", "", 0, 0, 10, null, 4);
+  legacy.exec(readFileSync(new URL("../database/028_broadcasts.sql", import.meta.url), "utf8"));
+  assert.deepEqual({ ...legacy.prepare("SELECT id, title, published, revision, priority, featured, attachment, event_at FROM announcements").get() }, {
+    id: 1,
+    title: "Legacy",
+    published: 0,
+    revision: 4,
+    priority: 0,
+    featured: 0,
+    attachment: "",
+    event_at: null,
+  });
+});
 
 test("all officer endpoints enforce authentication and membership", async () => {
   for (const [user, status] of [
@@ -78,10 +102,17 @@ test("reject invalid fields and server-managed values", async () => {
     { title: "x".repeat(101) },
     { message: "x".repeat(2001) },
     { kind: "other" },
+    { kind: "invalid" },
     { popup: true },
     { published: 2 },
+    { priority: 2 },
+    { featured: -1 },
+    { attachment: "http://host" },
+    { attachment: "//host" },
     { starts_at: 1.5 },
     { ends_at: 0 },
+    { event_at: 1.5 },
+    Object.fromEntries([...Object.entries(body).filter(([key]) => key !== "event_at"), ["unexpected", 1]]),
     { revision: 1 },
     { starts_at: 253402300800 },
     { ends_at: 253402300800 },
@@ -99,7 +130,7 @@ test("CRUD, revision and public visibility", async () => {
   for (const change of [
     { published: 0 },
     { starts_at: 253402300799 },
-    { ends_at: now },
+    { url: "/expired", ends_at: now },
     { url: "/info", ends_at: 253402300799 },
     { kind: "event" },
   ]) {
@@ -114,9 +145,11 @@ test("CRUD, revision and public visibility", async () => {
   const rows = await list(active);
   assert.deepEqual(
     rows.map((row) => row.url),
-    ["/events/upcoming", "/info"],
+    ["/events", "/info"],
   );
   assert.equal(rows[0].revision, 1);
+  const archive = await list(() => active(new Request("https://example.org/api/announcements?archive=1")));
+  assert.deepEqual(archive.map((row) => row.url), ["/expired"]);
   session = officer;
   const target = context(rows[0].id);
   const edited = await PATCH(request({ published: 0, url: "https://example.org" }), target);
@@ -126,4 +159,30 @@ test("CRUD, revision and public visibility", async () => {
   assert.equal((await list(GET)).length, 4);
   assert.equal((await DELETE(request(), target)).status, 404);
   assert.equal((await PATCH(request(), target)).status, 404);
+
+  const featured = await POST(request({
+    kind: "achievement",
+    priority: 1,
+    featured: 1,
+    attachment: "https://example.org/file.pdf",
+    event_at: now + 3600,
+  }));
+  assert.equal(featured.status, 201);
+  const created = (await featured.json()) as { announcement: {
+    kind: string; priority: number; featured: number; attachment: string; event_at: number;
+  } };
+  assert.deepEqual({
+    kind: created.announcement.kind,
+    priority: created.announcement.priority,
+    featured: created.announcement.featured,
+    attachment: created.announcement.attachment,
+    event_at: created.announcement.event_at,
+  }, {
+    kind: "achievement",
+    priority: 1,
+    featured: 1,
+    attachment: "https://example.org/file.pdf",
+    event_at: now + 3600,
+  });
+  assert.equal((await list(active))[0].url, "");
 });

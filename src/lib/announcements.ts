@@ -2,12 +2,16 @@ export type Announcement = {
   id: number;
   title: string;
   message: string;
-  kind: "general" | "event";
+  kind: "general" | "event" | "urgent" | "academic" | "recruitment" | "achievement";
   url: string;
   popup: number;
   published: number;
   starts_at: number;
   ends_at: number | null;
+  priority: number;
+  featured: number;
+  attachment: string;
+  event_at: number | null;
   revision: number;
 };
 

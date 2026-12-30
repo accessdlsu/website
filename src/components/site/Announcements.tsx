@@ -1,11 +1,11 @@
 "use client";
 
 import { useLanguage } from "./Language";
-import { PageHeader } from "@/components/ui/page-header";
+import { Ace } from "./Ace";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { QuestIcon } from "./QuestIcon";
+
 import { isAnnouncementUrl, type Announcement } from "@/lib/announcements";
 import s from "./Announcements.module.css";
 
@@ -21,7 +21,7 @@ function wasDismissed(post: Announcement) {
   }
 }
 
-function useAnnouncements(popups: boolean) {
+export function useAnnouncements(popups: boolean, archive = false) {
   const [posts, setPosts] = useState<Announcement[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -34,11 +34,11 @@ function useAnnouncements(popups: boolean) {
       if (pending || document.hidden) return;
       pending = true;
       try {
-        const response = await fetch("/api/announcements", { signal: controller.signal, cache: "no-store" });
+        const response = await fetch(archive ? "/api/announcements?archive=1" : "/api/announcements", { signal: controller.signal, cache: "no-store" });
         if (!response.ok) throw new Error();
         const { announcements } = (await response.json()) as { announcements: Announcement[] };
         if (controller.signal.aborted) return;
-        const active = announcements.filter(
+        const active = archive ? announcements : announcements.filter(
           (post) =>
             (!post.ends_at || post.ends_at * 1000 > Date.now()) &&
             (!popups || (post.popup && !wasDismissed(post))),
@@ -46,6 +46,7 @@ function useAnnouncements(popups: boolean) {
         setPosts(active);
         setFailed(false);
         clearTimeout(expiry);
+        if (archive) return;
         const nextEnd = Math.min(...active.map((post) => post.ends_at ?? Infinity));
         const delay = nextEnd * 1000 - Date.now();
         if (delay > 0 && delay <= 2147483647) {
@@ -73,11 +74,11 @@ function useAnnouncements(popups: boolean) {
       clearTimeout(expiry);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [popups]);
+  }, [popups, archive]);
 
-  function dismiss(post: Announcement) {
+  function dismiss(post: Announcement, remember = false) {
     dismissed.set(post.id, post.revision);
-    try {
+    if (remember) try {
       localStorage.setItem(keyFor(post), String(post.revision));
     } catch {
       // In private browsing the in-memory dismissal still works.
@@ -88,24 +89,32 @@ function useAnnouncements(popups: boolean) {
   return { posts, failed, dismiss };
 }
 
-function Post({ post, onDismiss }: { post: Announcement; onDismiss?: () => void }) {
+export const channels = {
+  general: ["General", "Pangkalahatan"], event: ["Event", "Kaganapan"],
+  academic: ["Academic", "Akademiko"], urgent: ["Urgent", "Mahalaga"],
+  recruitment: ["Recruitment", "Pagrekrut"], achievement: ["Achievement", "Tagumpay"],
+};
+
+export function Post({ post, onDismiss, children }: {
+  post: Announcement; onDismiss?: (remember?: boolean) => void; children?: React.ReactNode;
+}) {
   const language = useLanguage();
   const fil = language === "fil";
   const event = post.kind === "event";
   const date = new Date(post.starts_at * 1000);
   return (
-    <article lang="en" className={s.card} data-event={event}>
+    <article id={onDismiss ? undefined : `broadcast-${post.id}`} lang={language} className={s.card} data-kind={post.kind}>
       <header lang={language}>
-        <QuestIcon href={event ? "/events/upcoming" : "/announcements"} />
-        {fil ? (event ? "Kaganapan" : "Pangkalahatan") : event ? "Event" : "General"}
+        {onDismiss && <Ace index={post.kind === "urgent" ? 7 : 1} />}
+        <span>{channels[post.kind][fil ? 1 : 0]}</span>
         <time dateTime={date.toISOString()}>
-          {date.toLocaleDateString(fil ? "fil-PH" : "en-PH", {
+          {date.toLocaleDateString(language === "en" ? "en-PH" : language, {
             dateStyle: "medium",
             timeZone: "Asia/Manila",
           })}
         </time>
         {onDismiss && (
-          <button aria-label={fil ? "Isara ang anunsyo" : "Dismiss announcement"} onClick={onDismiss}>
+          <button aria-label={fil ? "Isara ang anunsyo" : "Dismiss announcement"} onClick={onDismiss ? () => onDismiss() : undefined}>
             <svg aria-hidden width="18" height="18" viewBox="0 0 9 9" shapeRendering="crispEdges">
               <path fill="currentColor" d="M0 0h2v2h2v1h1V2h2V0h2v2H7v2H6v1h1v2h2v2H7V7H5V6H4v1H2v2H0V7h2V5h1V4H2V2H0z" />
             </svg>
@@ -113,61 +122,29 @@ function Post({ post, onDismiss }: { post: Announcement; onDismiss?: () => void 
         )}
       </header>
       <div className={s.body} tabIndex={onDismiss ? 0 : undefined}>
-        <h2>{post.title}</h2>
-        <p>{post.message}</p>
+        <h2 translate="no">{post.title}</h2>
+        <p translate="no">{post.message}</p>
         <div className={s.links} lang={language}>
           {post.url && isAnnouncementUrl(post.url) && (
-            <a href={post.url} onClick={onDismiss}>
+            <a href={post.url} onClick={onDismiss ? () => onDismiss() : undefined}>
               {fil ? (event ? "Tingnan ang kaganapan" : "Alamin pa") : event ? "View event" : "Learn more"}{" "}
               <span aria-hidden>↗</span>
             </a>
           )}
+          {post.attachment && isAnnouncementUrl(post.attachment) &&
+            <a href={post.attachment}>{fil ? "Buksan ang kalakip" : "Open attachment"} ↗</a>}
           {onDismiss && (
-            <Link href="/announcements" onClick={onDismiss}>
+            <Link href="/announcements" onClick={onDismiss ? () => onDismiss() : undefined}>
               {fil ? "Lahat ng anunsyo" : "All announcements"}
             </Link>
           )}
         </div>
+        {children}
+        {onDismiss && <button className={s.remember} onClick={() => onDismiss(true)}>
+          {fil ? "Huwag nang ipakita" : "Don’t show again"}
+        </button>}
       </div>
     </article>
-  );
-}
-
-export function AnnouncementBoard() {
-  const { posts, failed } = useAnnouncements(false);
-  const language = useLanguage();
-  const fil = language === "fil";
-  return (
-    <div lang={language}>
-      <PageHeader
-        title={fil ? "Mga Anunsyo" : "Announcements"}
-        description={
-          fil
-            ? "Mga paalala at balita mula sa mga opisyal ng ACCESS."
-            : "Event reminders and updates from ACCESS officers."
-        }
-      />
-      <section className={s.board} aria-label={fil ? "Mga kasalukuyang anunsyo" : "Current announcements"}>
-        {failed || !posts?.length ? (
-          <p className={s.empty} role="status" data-failed={failed}>
-            <QuestIcon href="/announcements" />
-            {failed
-              ? fil
-                ? "Hindi makuha ang mga anunsyo. Susubukang muli."
-                : "Announcements are unavailable. Retrying shortly."
-              : posts
-                ? fil
-                  ? "Walang anunsyo sa ngayon."
-                  : "No current announcements."
-                : fil
-                  ? "Kinukuha ang mga anunsyo…"
-                  : "Loading announcements…"}
-          </p>
-        ) : (
-          posts.map((post) => <Post key={post.id} post={post} />)
-        )}
-      </section>
-    </div>
   );
 }
 
@@ -177,7 +154,7 @@ function Popup({ plaza }: { plaza: boolean }) {
   const language = useLanguage();
   return (
     <aside data-plaza={plaza} className={s.popup} aria-live="polite" lang={language} aria-label={language === "fil" ? "Mga anunsyo" : "Site announcements"}>
-      {!failed && post && <Post key={post.id} post={post} onDismiss={() => dismiss(post)} />}
+      {!failed && post && <Post key={post.id + ":" + post.revision} post={post} onDismiss={remember => dismiss(post, remember)} />}
     </aside>
   );
 }

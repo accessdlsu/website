@@ -1,0 +1,43 @@
+.station {
+  --sky-top: #397eb1; --sky-mid: #70bdc7; --cloud: #e2f1dc; --cloud-shade: #b4d8cd;
+  --mountain-far: #557f92; --mountain-snow: #9fc8c0; --mountain-mid: #315f70; --mountain-shadow: #214a5b;
+  --ground-back: #153945; --city-dark: #102d3b; --city-trim: #4f9193; --window-dim: #85c6b0; --window-bright: #fff0a1;
+  display: block; position: relative; width: 100%; max-width: 100%; overflow: hidden; isolation: isolate; background: #091e29; line-height: 0;
+}
+.station[data-night="true"] { --sky-top: #152344; --sky-mid: #397eb1; --cloud: #7c9ca8; --cloud-shade: #547887; --mountain-far: #2d4865; --mountain-snow: #5b7e8b; --mountain-mid: #1f3d55; --mountain-shadow: #152f45; --ground-back: #0d2938; --city-dark: #0b2231; --city-trim: #295d6b; --window-dim: #39717a; --window-bright: #ffd978; }
+.panorama { display: block; width: 100%; height: auto; }
+.stars, .moon { opacity: 0; }
+.station[data-night="true"] .stars, .station[data-night="true"] .moon { opacity: 1; }
+.clouds { opacity: .88; }
+.station[data-night="true"] .clouds { opacity: .35; }
+.distantCity { opacity: .94; }
+.stationBuilding { transform-origin: 480px 365px; }
+.cozyWindow { isolation: isolate; }
+.beacon { transform-origin: 754px 116px; }
+.wave, .waveWide, .waveFar { transform-box: fill-box; transform-origin: center; opacity: .42; }
+.waveFar { opacity: .24; }
+.fireflies { opacity: .82; }
+.steam { opacity: .4; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .clouds { animation: cloudDrift 28s steps(14) infinite alternate; }
+  .stars { animation: starTwinkle 5s steps(4) infinite alternate; }
+  .beacon { animation: beacon 1.5s steps(2) infinite; }
+  .wave { animation: broadcast 1.6s steps(4) infinite alternate; }
+  .waveWide { animation: broadcastWide 2.4s steps(5) infinite alternate; }
+  .waveFar { animation: broadcastFar 3.2s steps(6) infinite alternate; }
+  .windowGlow { animation: windowFlicker 5.2s steps(4) infinite alternate; }
+  .fireflies { animation: firefly 2.8s steps(4) infinite alternate; }
+  .steam { animation: steam 3s steps(5) infinite alternate; }
+}
+@keyframes cloudDrift { to { transform: translateX(22px); } }
+@keyframes starTwinkle { 50% { opacity: .62; } }
+@keyframes beacon { 50% { opacity: .28; } }
+@keyframes broadcast { to { opacity: .96; transform: scale(1.06); } }
+@keyframes broadcastWide { to { opacity: .76; transform: scale(1.05); } }
+@keyframes broadcastFar { to { opacity: .5; transform: scale(1.03); } }
+@keyframes windowFlicker { 50% { opacity: .42; } }
+@keyframes firefly { to { opacity: .2; } }
+@keyframes steam { to { opacity: .72; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .clouds, .stars, .beacon, .wave, .waveWide, .waveFar, .windowGlow, .fireflies, .steam { animation: none; } }
+:global(html[data-motion="reduce"]) .clouds, :global(html[data-motion="reduce"]) .stars, :global(html[data-motion="reduce"]) .beacon, :global(html[data-motion="reduce"]) .wave, :global(html[data-motion="reduce"]) .waveWide, :global(html[data-motion="reduce"]) .waveFar, :global(html[data-motion="reduce"]) .windowGlow, :global(html[data-motion="reduce"]) .fireflies, :global(html[data-motion="reduce"]) .steam { animation: none; }

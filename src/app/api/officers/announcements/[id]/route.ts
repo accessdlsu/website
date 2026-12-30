@@ -16,7 +16,8 @@ export function PATCH(request: Request, context: Context) {
     if (!values) return Response.json({ error: "Invalid announcement" }, { status: 400 });
     const row = await db.prepare(
       `UPDATE announcements SET title = ?, message = ?, kind = ?, url = ?, popup = ?,
-       published = ?, starts_at = ?, ends_at = ?, revision = revision + 1
+       published = ?, starts_at = ?, ends_at = ?, priority = ?, featured = ?, attachment = ?, event_at = ?,
+       revision = revision + 1
        WHERE id = ? RETURNING *`
     ).bind(...values, id).first<Announcement>();
     return announcementResponse(row);
