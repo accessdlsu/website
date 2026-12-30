@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 64" shape-rendering="crispEdges">
+  <!-- Framed mountain print -->
+  <path fill="#261922" d="M49 9h55v49H49z"/>
+  <path fill="#bb683b" d="M51 11h51v45H51z"/>
+  <path fill="#ffcb77" d="M51 11h51v2H53v43h-2z"/>
+  <path fill="#fff1be" d="M55 15h43v37H55z"/>
+  <path fill="#79c6c1" d="M58 18h37v31H58z"/>
+  <path fill="#ffdf76" d="M83 21h6v2h2v6h-2v2h-6v-2h-2v-6h2z"/>
+  <path fill="#356260" d="M58 40h3v-4h4v-4h4v-4h5v4h4v4h4v4h4v9H58z"/>
+  <path fill="#fff4d4" d="M65 35v-3h4v-4h5v4h4v3h-5v-2h-4v2z"/>
+  <path fill="#234638" d="M58 43h10v2h6v-3h6v-3h6v-4h5v-3h4v17H58z"/>
+  <!-- Brushes and enamel pot -->
+  <path fill="#ffad55" d="M13 16h4v7h3v7h3v8h-4v-7h-3v-7h-3zM34 14h4v9h-3v8h-3v8h-4v-9h3v-8h3z"/>
+  <path fill="#bce5d7" d="M10 11h6v7h-6zM34 11h6v7h-6z"/>
+  <path fill="#f77968" d="M7 3h7v3h2v6H9V9H7z"/>
+  <path fill="#8cde87" d="M38 1h3v5h2v5h-8V6h3z"/>
+  <path fill="#241820" d="M9 29h32v8h-2v21H11V37H9z"/>
+  <path fill="#43877c" d="M13 35h24v20H13z"/>
+  <path fill="#95d6ad" d="M11 31h28v4H11zM16 38h3v14h-3z"/>
+  <path fill="#ffdb7c" d="M27 39h2v4h4v2h-4v4h-2v-4h-4v-2h4z"/>
+  <!-- Trailing plant -->
+  <path fill="#284b35" d="M122 41V22h-9v-9h10v6h5v12h4V18h12v9h-7v6h-6v8z"/>
+  <path fill="#70ad52" d="M110 10h10v4h5v8h-9v-4h-6zM130 22v-7h6v-4h10v8h-6v3zM110 25h12v7h-8v4h-8v-7h4zM133 29h11v4h5v8h-8v-5h-8z"/>
+  <path fill="#c2e976" d="M110 10h9v3h-9zM136 11h10v3h-10zM110 25h10v3h-10z"/>
+  <path fill="#291921" d="M112 36h28v9h-3v13h-22V45h-3z"/>
+  <path fill="#c65c3b" d="M117 43h18v13h-18z"/>
+  <path fill="#ffac65" d="M114 38h24v5h-24zM119 45h4v9h-4z"/>
+  <path fill="#281920" d="M0 57h152v7H0z"/>
+  <path fill="#f1af62" d="M0 57h152v3H0z"/>
+</svg>
