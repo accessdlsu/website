@@ -1,0 +1,101 @@
+.city {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(#459edb, #99e4ed 48%, #fff1bc 82%);
+  color: #fffdf1;
+}
+.city > *, .road > * { position: absolute; }
+.city[data-sky="twilight"] {
+  background: linear-gradient(#414881, #dc8194 47%, #ffce80 78%);
+  color: #ffc3a6;
+}
+.city[data-sky="night"] {
+  background: linear-gradient(#060e29, #173766 54%, #38768d);
+  color: #426181;
+}
+.stars {
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(1px 1px at 20% 30%, white 99%, transparent) 0 0/93px 83px,
+    radial-gradient(1px 1px at 65% 70%, #9eeeff 99%, transparent) 0 0/139px 111px;
+}
+[data-sky="night"] .stars { opacity: .85; }
+.sun {
+  top: 9%;
+  right: 8%;
+  width: 8vmin;
+  aspect-ratio: 1;
+  background: #fff6ac;
+  clip-path: polygon(30% 0,70% 0,70% 7%,85% 7%,85% 15%,93% 15%,93% 30%,100% 30%,100% 70%,93% 70%,93% 85%,85% 85%,85% 93%,70% 93%,70% 100%,30% 100%,30% 93%,15% 93%,15% 85%,7% 85%,7% 70%,0 70%,0 30%,7% 30%,7% 15%,15% 15%,15% 7%,30% 7%);
+}
+[data-sky="night"] .sun { background: #dbfffa; }
+[data-sky="twilight"] .sun { top: 38%; }
+.cloud {
+  left: -24%;
+  opacity: .8;
+  animation: cross 126s linear infinite;
+}
+.blocks { inset: 0; width: 100%; height: 100%; }
+.road {
+  inset: auto 0 0;
+  height: 5vmin;
+  background: linear-gradient(#548099 5%, #192e44 5% 48%, #425269 48% 52%, #0b192e 52%);
+}
+.car {
+  width: 5vmin;
+  left: -6vmin;
+  top: 5%;
+  animation: cross 13s linear infinite;
+}
+.car:nth-child(even) {
+  top: 51%;
+  scale: -1 1;
+  animation-direction: reverse;
+  animation-duration: 11s;
+}
+.shower {
+  inset: 0;
+  opacity: 0;
+  background: #0b203454;
+  animation: weather 145s linear infinite;
+}
+.shower::before {
+  content: "";
+  position: absolute;
+  inset: -100px;
+  background:
+    linear-gradient(#d4faff99 12px, transparent 12px) 0 0/37px 80px,
+    linear-gradient(#defaff77 9px, transparent 9px) 17px 44px/37px 80px;
+  mask-image: repeating-linear-gradient(90deg, black 0 2px, transparent 2px 37px);
+  transform: skewX(-10deg);
+  animation: fall .32s linear infinite;
+}
+.roof {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.light { animation: blink 1.6s steps(1) infinite; }
+.chopper { animation: hover 4s steps(6) infinite alternate; }
+.rotor, .tail { transform-box: fill-box; transform-origin: center; }
+.rotor { animation: spin .19s steps(4) infinite alternate; }
+.tail { animation: turn .45s steps(8) infinite; }
+@keyframes cross { to { transform: translateX(128vw); } }
+@keyframes weather { 0%, 69%, 86%, 100% { opacity: 0; } 72%, 83% { opacity: 1; } }
+@keyframes fall { to { background-position: 0 80px, 17px 124px; } }
+@keyframes blink { 65% { opacity: .32; } }
+@keyframes hover { to { transform: translateY(-6px); } }
+@keyframes spin { to { transform: scaleX(.12); } }
+@keyframes turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .city *, .roof *, .shower::before { animation: none; }
+  .cloud:nth-of-type(odd) { left: 6%; }
+  .cloud:nth-of-type(even) { left: 73%; }
+  .car:nth-child(odd) { left: 5%; }
+  .car:nth-child(even) { left: 91%; }
+}
