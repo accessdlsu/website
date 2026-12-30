@@ -6,6 +6,7 @@ import { useLanguage } from "@/components/site/Language";
 import Link from "next/link";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { signIn, signOut, useSession } from "next-auth/react";
+import { Ace } from "./Ace";
 import { QuestIcon } from "./QuestIcon";
 import account from "./account.module.css";
 import styles from "./navbar.module.css";
@@ -18,11 +19,11 @@ export function AccountPill({ open, visible, onToggle }: { open: boolean; visibl
   const language = useLanguage();
   const fil = language === "fil";
   const login = fil ? "Mag-sign in" : "Login";
-  const profile = fil ? "Profile ng kasapi" : "Member profile";
+
   const loadingLabel = fil ? "Nilo-load ang account" : "Loading account";
   const { data: session, status } = useSession();
   const [failedImage, setFailedImage] = useState<string>();
-  const [isOfficer, setIsOfficer] = useState(false);
+  const [roles, setRoles] = useState<{ email: string; isOfficer: boolean; isMember: boolean }>();
   const panelId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -30,6 +31,11 @@ export function AccountPill({ open, visible, onToggle }: { open: boolean; visibl
   const loading = status === "loading";
   const user = session?.user;
   const email = user?.email;
+  const current = roles?.email === email ? roles : undefined;
+  const isOfficer = current?.isOfficer;
+  const profile = isOfficer ? (fil ? "Opisyal ng ACCESS" : "ACCESS Officer")
+    : current?.isMember ? (fil ? "Kasapi ng ACCESS" : "ACCESS Member")
+    : (fil ? "Account sa DLSU" : "DLSU account");
   const isLogin = !user && !loading;
 
   useEffect(() => {
@@ -37,33 +43,26 @@ export function AccountPill({ open, visible, onToggle }: { open: boolean; visibl
   }, [open, isLogin]);
 
   useEffect(() => {
-    if (!email) return;
+    if (!email || !open) return;
     let cancelled = false;
     fetch("/api/officers/check")
-      .then((res) => (res.ok ? (res.json() as Promise<{ isOfficer?: boolean }>) : null))
+      .then((res) => (res.ok ? (res.json() as Promise<{ isOfficer: boolean; isMember: boolean }>) : null))
       .then((data) => {
-        if (!cancelled) setIsOfficer(Boolean(data?.isOfficer));
+        if (!cancelled) setRoles(data ? { ...data, email } : undefined);
       })
       .catch(() => {
-        if (!cancelled) setIsOfficer(false);
+        if (!cancelled) setRoles(undefined);
       });
     return () => {
       cancelled = true;
     };
-  }, [email]);
+  }, [email, open]);
   const image = user?.image;
   const avatar = image && image !== failedImage ? (
     <Image src={image} alt="" width={72} height={72} className="size-10 rounded-full object-cover"
       onError={() => setFailedImage(image)} />
   ) : (
-    <svg aria-hidden width="32" height="32" viewBox="0 0 16 16" shapeRendering="crispEdges">
-      <path fill="#132820" d="M5 0h6v1h2v2h1v6h-1v2h1v1h2v4H0v-4h2v-1h1V9H2V3h1V1h2z" />
-      <path fill="#23945c" d="M5 1h6v1h1v1h1v6h-1v2H4V9H3V3h1V2h1zM3 12h10v1h2v3H1v-3h2z" />
-      <path fill="#97e977" d="M5 2h5v1H5zm-1 1h1v2H4zM2 13h3v1H2z" />
-      <path fill="#102d2a" d="M5 5h6v1h1v3h-1v1H5V9H4V6h1z" />
-      <path fill="#fff7cf" d="M6 6h1v3H6zm3 0h1v3H9z" />
-      <path fill="#ffca52" d="M4 11h8v1h-2v1H6v-1H4zm3 2h2v2H7z" />
-    </svg>
+    <Ace index={0} headOnly />
   );
 
   return (
@@ -135,7 +134,7 @@ export function AccountPill({ open, visible, onToggle }: { open: boolean; visibl
                 </div>
                 <div className="min-w-0 wrap-anywhere">
                   <p className={`${heading.className} text-lg leading-6 font-bold`}>
-                    {user ? user.name || (fil ? "Kasapi" : "Member")
+                    {user ? user.name || profile
                       : fil ? "Buksan ang mga kagamitan para sa mga kasapi" : "Unlock member resources"}
                   </p>
                   <p id={`${panelId}-description`} className={`mt-1 text-sm ${styles.caption} ${caption.className}`}>

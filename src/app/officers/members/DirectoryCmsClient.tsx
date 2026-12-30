@@ -1085,7 +1085,7 @@ export default function DirectoryCmsClient({
                           </button>
                         ))}
                       </div>
-                      <p>Honorary cards recognize contributions to ACCESS. Only listed profiles appear in the directory.</p>
+                      <p>Honorary cards recognize contributions to ACCESS. Active members for the current academic year appear by name in the directory. Use their DLSU sign-in email to link their card.</p>
                     </div>
                     <div className={s.field}>
                       <label htmlFor="dir-id" className={s.fieldLabel}>

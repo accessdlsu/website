@@ -23,10 +23,11 @@ const worlds = [
 
 export const aceNames = worlds.map(([name]) => name);
 
-export function Ace({ index }: { index: number }) {
+export function Ace({ index, headOnly = false }: { index: number; headOnly?: boolean }) {
   const [, skin, suit, outfit] = worlds[index];
   return (
-    <svg width="72" height="84" viewBox="0 0 24 28" shapeRendering="crispEdges" aria-hidden>
+    <svg width="72" height={headOnly ? 72 : 84} viewBox={headOnly ? "4 0 16 16" : "0 0 24 28"}
+      overflow={headOnly ? "hidden" : undefined} shapeRendering="crispEdges" aria-hidden>
       <path fill="#101c26" d="M10 2h4v1h2v2h1v2h1v3h1v3h2v2h1v2h1v6h-3v-1h-1v2h2v3h-9v-4h-1v4H3v-3h2v-2H4v1H1v-6h1v-2h1v-2h2v-3h1V7h1V5h1V3h2z"/>
       <path fill={skin} d="M10 3h4v1h2v3h1v3h1v4h2v2h1v2h1v4h-1v-2h-3v5h2v1h-7v-4h-3v4H4v-1h2v-5H3v2H2v-4h1v-2h1v-2h2v-4h1V7h1V5h1V4h1z"/>
       <path fill="#fff" opacity=".25" d="M9 5h1V4h3v1h-3v2H9zM7 9h1v3H7z"/>

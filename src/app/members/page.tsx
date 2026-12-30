@@ -171,8 +171,8 @@ export default async function Dashboard({
                 <textarea className={pixel.input} name="bio" maxLength={500} rows={4} defaultValue={profile?.bio} />
               </label>
               <label>
-                <input type="checkbox" name="listed" defaultChecked={!!profile?.listed} /> Show these three
-                fields to signed-in DLSU users in the <Link href="/members/directory">directory</Link>.
+                <input type="checkbox" name="listed" defaultChecked={!!profile?.listed} /> Share my program and bio with signed-in DLSU users on my <Link href="/members/directory">directory card</Link>.
+                ACCESS manages membership and the name on the card.
               </label>
               <button className={pixel.primary} name="action" value="profile">
                 Save profile

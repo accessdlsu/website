@@ -17,14 +17,17 @@ export function officerEdition(position: string) {
 }
 
 // Card labels never grant membership or officer permissions.
-export const directoryCards = `SELECT p.display_name,p.program,p.bio,
-  COALESCE(
-    (SELECT m.card_edition FROM members m WHERE m.email=p.email COLLATE NOCASE
-      AND m.academic_year=?1 AND m.archived=0 AND m.card_edition IS NOT NULL
-      AND (m.status='active' OR m.card_edition='Honorary Member') LIMIT 1),
-    CASE WHEN EXISTS (SELECT 1 FROM members m WHERE m.email=p.email COLLATE NOCASE
-      AND m.academic_year < ?1 AND m.academic_year <> '' AND m.status='active') THEN 'Old Member'
-    WHEN EXISTS (SELECT 1 FROM members m WHERE m.email=p.email COLLATE NOCASE
-      AND m.academic_year=?1 AND m.archived=0 AND m.status='active') THEN 'New Member'
-    ELSE 'Member' END
-  ) AS edition FROM member_profiles p WHERE p.listed=1 ORDER BY p.display_name COLLATE NOCASE`;
+export const currentMember = "m.academic_year=?1 AND m.archived=0 AND m.status='active'";
+
+export const directoryCards = `SELECT (m.email=?2 COLLATE NOCASE) AS mine,
+  m.name AS display_name, COALESCE(p.program,'') AS program, COALESCE(p.bio,'') AS bio,
+  COALESCE(m.card_edition, CASE WHEN m.email COLLATE NOCASE IN (
+    SELECT prior.email FROM members prior WHERE prior.academic_year < ?1 AND prior.academic_year <> '' AND prior.status='active'
+  ) THEN 'Old Member' ELSE 'New Member' END) AS edition
+  FROM members m LEFT JOIN member_profiles p ON p.email=m.email COLLATE NOCASE AND p.listed=1
+  WHERE ${currentMember} ORDER BY m.name COLLATE NOCASE`;
+
+export const accountRoles = `SELECT
+  EXISTS(SELECT 1 FROM members m WHERE ${currentMember} AND m.email=?2 COLLATE NOCASE) AS member,
+  EXISTS(SELECT 1 FROM officers WHERE email=?2 COLLATE NOCASE
+    AND (archived=0 OR email='access@dlsu.edu.ph' COLLATE NOCASE)) AS officer`;
