@@ -1,0 +1,43 @@
+.section {
+  padding: clamp(54px,8vw,116px) clamp(20px,5vw,64px);
+  background:
+    radial-gradient(ellipse at 67% 50%,#09261efc 12%,#09261ee8 42%,#09261e70 82%),
+    url("./circuit.svg") center / 480px 288px,
+    #0c3529;
+  color: #f1fae6;
+  box-shadow: inset 0 5px #42805a, inset 0 -6px #061d17;
+}
+.inner {
+  max-width: 1120px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  align-items: center;
+  gap: clamp(32px,6vw,96px);
+}
+.chip {
+  --pins: repeating-linear-gradient(90deg,transparent 0 5%,#dbb86a 5% 8%,transparent 8% 10%);
+  position: relative;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: min(84%,260px);
+  aspect-ratio: 1;
+  background: radial-gradient(#1a4837,#081f1c 78%);
+  border: 5px solid #132822;
+  box-shadow: inset 0 5px #4c8267,inset 0 -5px #041312,0 0 0 4px #061912,0 10px #061912;
+}
+.chip::before, .chip::after {
+  content: "";
+  position: absolute;
+  inset: -8% 0;
+  background: var(--pins) top / 100% 5% no-repeat,var(--pins) bottom / 100% 5% no-repeat;
+}
+.chip::after { rotate: 90deg; }
+.chip img { width: 66%; height: auto; filter: drop-shadow(0 5px #041811); }
+@media (width < 44rem) {
+  .inner { grid-template-columns: 1fr; text-align: center; }
+  .chip { width: 148px; }
+  .section { background-position: center, center top; }
+  .inner p { margin-inline: auto; }
+}

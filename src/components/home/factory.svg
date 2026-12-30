@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 144" shape-rendering="crispEdges">
+  <defs>
+    <pattern id="brick" width="24" height="12" patternUnits="userSpaceOnUse">
+      <path fill="#253340" d="M0 0h23v5H0zm0 6h11v5H0zm12 0h12v5H12z"/>
+      <path fill="#303f4b" d="M0 0h23v1H0zm12 6h12v1H12z"/>
+    </pattern>
+    <pattern id="pane" width="10" height="12" patternUnits="userSpaceOnUse">
+      <path fill="#55818c" d="M0 0h9v11H0z"/><path fill="#40606f" d="M0 0h9v2H2v9H0z"/>
+    </pattern>
+    <pattern id="rail" width="24" height="10" patternUnits="userSpaceOnUse">
+      <path fill="#465463" d="M0 0h24v2H0zm0 8h24v2H0zM1 2h4v2h3v2h3v2H7V6H4V4H1zm18 0h4v2h-3v2h-3v2h-4V6h3V4h3z"/>
+    </pattern>
+    <g id="column">
+      <path fill="#101a24" d="M0 0h16v144H0z"/>
+      <path fill="#3a4c5a" d="M2 0h11v144H2z"/>
+      <path fill="#202f3a" d="M5 0h6v144H5z"/>
+      <path fill="#6e7a7e" d="M2 0h1v144H2zM0 37h16v1H0zm0 60h16v1H0z"/>
+      <path fill="#465463" d="M0 38h16v7H0zm0 60h16v7H0z"/>
+      <path fill="#9aa396" d="M2 40h2v2H2zm10 0h2v2h-2zM2 100h2v2H2zm10 0h2v2h-2z"/>
+    </g>
+    <g id="lamp">
+      <path fill="#0c151c" d="M-1 0h2v10h4v2h3v2h2v3h-20v-3h2v-2h3v-2h4z"/>
+      <path fill="#ac6730" d="M-5 12H5v2h3v1H-8v-1h3z"/>
+      <path fill="#ffdd89" d="M-8 16H8v2H-8z"/>
+      <path fill="#fff1a0" opacity=".08" d="M-8 18H8l21 44h-58z"/>
+    </g>
+  </defs>
+  <path fill="#1b2732" d="M0 0h192v144H0z"/>
+  <path fill="url(#brick)" d="M0 0h192v144H0z"/>
+  <path fill="#111e28" d="M25 29h70v62H25zm84 8h55v53h-55z"/>
+  <path fill="url(#pane)" d="M30 36h60v48H30zm84 8h45v40h-45z"/>
+  <path fill="#142636" d="M30 74h5V62h6v11h7V56h4v-3h6v14h8V48h3v19h2v-8h5v21h6V70h8v14H30zm84 0h6V56h5v10h6V55h10v17h6V60h5v6h7v18h-45z"/>
+  <path fill="#e79647" d="M48 55h3v2h-3zm18-8h3v2h-3zm65 8h3v2h-3zm-11 9h5v2h-5z"/>
+  <path fill="#0f1b24" d="M0 16h104v77H92V28H0zm192 8h-25v72h10V34h15z"/>
+  <path fill="#825439" d="M0 18h99v2h3v71h-8V26H0zm192 8h-21v2h-2v66h6V32h17z"/>
+  <path fill="#cd8a52" d="M0 19h98v1H0zm96 7h2v65h-2zm75 2h21v1h-21z"/>
+  <path fill="#455967" d="M73 15h5v14h-5zm18 19h14v5H91zm0 31h14v5H91zm76-25h10v4h-10z"/>
+  <use href="#column"/><use href="#column" x="176"/>
+  <path fill="#101922" d="M0 0h192v11H0zM0 120h192v24H0z"/>
+  <path fill="url(#rail)" d="M0 0h192v10H0zm0 120h192v10H0z"/>
+  <path fill="#283645" d="M0 133h192v8H0z"/>
+  <path fill="#d79645" d="M8 135h8v2H8zm10 0h4v2h-4zm104 0h8v2h-8z"/>
+  <use href="#lamp" x="44" y="9"/><use href="#lamp" x="145" y="9"/>
+</svg>

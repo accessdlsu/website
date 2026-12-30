@@ -1,5 +1,9 @@
 .archive {
-  background: #0e1914;
+  background:
+    linear-gradient(90deg,#171320ab,#191422eb 24% 76%,#171320ab),
+    url("./stacks.svg") center top / 360px 192px,
+    #241c27;
+  box-shadow: inset 0 5px #835337, inset 0 -6px #120e18;
   color: #f3f5e3;
   padding: clamp(44px, 7vw, 96px) clamp(16px, 5vw, 64px);
   font: 400 16px/1.55 var(--font-interx, sans-serif);
@@ -33,7 +37,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #b3ed79;
+  color: #ffd077;
   font-size: 12px;
   text-transform: uppercase;
 }
@@ -105,6 +109,9 @@
   padding: 0;
   margin: 0;
   list-style: none;
+  border-bottom: 10px solid #965e39;
+  padding-bottom: 6px;
+  box-shadow: 0 5px #513020, 0 10px #100c13;
 }
 
 .shelf li { --ink: #b3ed79; }

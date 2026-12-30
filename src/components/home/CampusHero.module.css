@@ -90,6 +90,13 @@
   text-wrap: balance;
 }
 
+.copy .motto {
+  margin-bottom: 12px;
+  color: #ffda85;
+  font: 400 clamp(11px, 1.35cqi, 18px)/1.65 var(--font-pixel), monospace;
+  text-shadow: 0 2px #10271c;
+}
+
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .actions a {
   display: inline-flex;

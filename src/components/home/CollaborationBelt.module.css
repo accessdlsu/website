@@ -1,7 +1,11 @@
 .belt {
-  background: #0e1914;
+  background:
+    linear-gradient(180deg,#07121d22,#07121d65 65%,#07121d33),
+    url("./factory.svg") center / auto 100% repeat-x,
+    #18232e;
+  box-shadow: inset 0 5px #0b151c, inset 0 -6px #0a141e;
   color: #edf8e6;
-  padding: clamp(32px, 5vw, 56px) 0 0;
+  padding: clamp(88px,9vw,132px) 0 clamp(68px,6vw,94px);
   font: 500 15px/1.4 var(--font-interx, sans-serif);
   min-width: 0;
   container-type: inline-size;
@@ -9,7 +13,7 @@
 
 .header {
   max-width: 1120px;
-  margin: 0 auto 24px;
+  margin: 0 auto clamp(40px,5vw,72px);
   padding-inline: clamp(16px, 5vw, 64px);
   display: flex;
   align-items: center;
@@ -19,53 +23,45 @@
 
 .header h2 {
   margin: 0 auto 0 0;
+  padding: 14px 18px;
+  color: #ffe3a2;
+  background: #15232e;
+  border: 3px solid #647381;
+  box-shadow: 0 4px #071019, inset 0 -4px #0b1720;
+  text-shadow: 0 3px #080f13;
   font-family: var(--font-pixel, monospace);
   font-size: clamp(16px, 2.8cqi, 24px);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
-.pixelKey {
+.control {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 0;
+  gap: 12px;
+  padding: 8px 12px 12px;
+  border: 3px solid #101820;
+  background: repeating-linear-gradient(-45deg,#efb84c 0 6px,#17212a 6px 12px) bottom / 100% 6px no-repeat, #465866;
+  box-shadow: inset 0 3px #81919a, 0 4px #091018;
   cursor: pointer;
-  text-decoration: none;
-  color: #fffce8;
-  font: 400 9px/1.55 var(--font-pixel, monospace);
-  text-shadow: 0 2px #0006;
-  background:
-    repeating-linear-gradient(90deg, #f1c274 0 4px, transparent 4px 9px) bottom / 100% 4px no-repeat,
-    linear-gradient(#364778, #253156);
-  box-shadow:
-    inset 0 3px #ffffff30,
-    inset 0 -4px #0004,
-    0 -2px #070e09,
-    2px 0 #070e09,
-    -2px 0 #070e09,
-    0 4px #070e09;
-  transition: filter 120ms steps(2, end), translate 100ms steps(2, end);
 }
-
-.pixelIconKey {
-  width: 44px;
-  padding: 0;
+.lamp {
+  width: 10px;
+  height: 10px;
+  background: #8dfc94;
+  box-shadow: 0 0 0 3px #15212a, 0 0 10px #67ff8677;
 }
-
-.pixelKey:hover { filter: brightness(1.18); }
-.pixelKey:active { translate: 0 2px; }
-.pixelKey:focus-visible { outline: 2px solid #ffd26b; outline-offset: 4px; }
-@media (prefers-reduced-motion: no-preference) {
-  .pixelKey:hover svg { animation: flash 420ms steps(5); }
+.control svg {
+  padding: 8px 10px;
+  color: #fff7df;
+  background: #bc3b29;
+  box-shadow: inset 0 4px #ff8363, inset 0 -5px #711d19, 0 0 0 3px #15212a;
 }
-@keyframes flash {
-  40% { color: #8dfbff; filter: drop-shadow(0 0 4px #73edff); }
-}
+.belt[data-paused="true"] .lamp { background: #ffca52; box-shadow: 0 0 0 3px #15212a; }
+.belt[data-paused="true"] .control svg { background: #20753c; box-shadow: inset 0 4px #75d98b, inset 0 -5px #104729, 0 0 0 3px #15212a; }
+.control:hover svg { filter: brightness(1.2); }
+.control:active svg { translate: 0 2px; }
+.control:focus-visible { outline: 3px solid #ffd26b; outline-offset: 4px; }
 
 .machine { overflow: hidden; padding-bottom: 6px; }
 .track { display: flex; }

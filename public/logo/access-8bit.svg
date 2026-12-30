@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 46" shape-rendering="crispEdges">
+  <title>ACCESS</title>
+  <defs>
+    <path id="edge" d="M0 0h1v2H0zm-1 2h1v2h-1zm-1 2h1v2h-1zm-1 2h1v2h-1zm-1 2h1v2h-1zm-1 2h1v2h-1zm-1 2h1v2h-1zm-1 2h1v2h-1zm-1 2h1v2h-1z"/>
+    <path id="arm" d="M0 0h3v2H0zm1 2h3v2H1zm1 2h3v2H2zm1 2h3v2H3zm1 2h3v2H4zm1 2h3v2H5zm1 2h3v2H6zm1 2h3v2H7zm1 2h3v2H8z"/>
+  </defs>
+  <g fill="#b7fa8a">
+    <use href="#edge" x="17" y="1"/><use href="#edge" x="8" y="19"/>
+    <use href="#arm" x="17" y="1"/><use href="#arm" x="26" y="19"/>
+    <use href="#arm" x="0" y="0" transform="translate(20 4) scale(-1 1)"/>
+    <path d="M35 33h2v2h2v2h-4zM10 20h3v2h1v2h1v2h1v2h1v2h2v2h1v2h1v2h1v2h1v3h-1v2h-1v2h-5v-2h1v-2h1v-2h1v-2h-1v-2h-1v-2h-1v-2h-2v-2h-1v-2h-1v-2h-1v-2h-1z"/>
+  </g>
+  <path fill="#60d59a" d="M3 35h2v-4h1v-2h2v2H7v2h2v-2h2v-2h1v-2h1v4h-1v2h-1v2h1v2h2v2h1v2h1v3h-4v-1H9v-1H7v-1H5v-2H3z"/>
+  <path fill="#edffcd" d="M16 14h3v3h-2v2h-1v2h-1v2h-2v-3h2v-2h1zM21 21h3v3h-2v2h-1v2h-1v2h-2v-2h1v-2h1v-2h1zM24 27h3v3h-2v2h-1v2h-1v2h-2v-2h1v-2h1v-2h1zM8 32h2v2H8z"/>
+  <path fill="#fff6b3" d="M17 14h1v1h-1zm5 7h1v1h-1zm3 6h1v1h-1z"/>
+</svg>

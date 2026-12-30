@@ -21,6 +21,8 @@ const worlds = [
   ...filipino,
 ] as const;
 
+export const aceNames = worlds.map(([name]) => name);
+
 export function Ace({ index }: { index: number }) {
   const [, skin, suit, outfit] = worlds[index];
   return (
