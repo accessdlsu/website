@@ -5,6 +5,7 @@ import { useCallback, useState, useSyncExternalStore } from "react";
 import { Ace } from "@/components/site/Ace";
 import {
   PacketDropScene,
+  PARTICLE_SHAPES,
   Particle404Scene,
   SignalMatchScene,
   type ParticleShapeId,
@@ -25,22 +26,26 @@ const RANDOM_CLIENT_MODE: ModeId =
   typeof window !== "undefined"
     ? MODES[Math.floor(Math.random() * MODES.length)].id
     : "lost-level";
+const RANDOM_PARTICLE_SHAPE: ParticleShapeId =
+  typeof window !== "undefined"
+    ? PARTICLE_SHAPES[Math.floor(Math.random() * PARTICLE_SHAPES.length)].id
+    : "404";
 
 export function LostLevelNotFound({ requestedPath }: { requestedPath?: string }) {
-  const initialMode = useSyncExternalStore<ModeId>(
+  const mode = useSyncExternalStore<ModeId | null>(
     noopSubscribe,
     () => RANDOM_CLIENT_MODE,
-    () => "lost-level"
+    () => null
   );
-  const [overrideMode, setOverrideMode] = useState<ModeId | null>(null);
-  const mode = overrideMode ?? initialMode;
+  const particleShape = useSyncExternalStore<ParticleShapeId>(
+    noopSubscribe,
+    () => RANDOM_PARTICLE_SHAPE,
+    () => "404"
+  );
 
   // Platformer state
   const [step, setStep] = useState(0);
   const platformWon = step === 4;
-
-  // Particle 404 state
-  const [particleShape, setParticleShape] = useState<ParticleShapeId>("404");
 
   // Packet Drop state
   const [packetScore, setPacketScore] = useState(0);
@@ -91,29 +96,18 @@ export function LostLevelNotFound({ requestedPath }: { requestedPath?: string })
     setMatchResetKey((k) => k + 1);
   };
 
+  if (mode === null) {
+    return (
+      <section className={s.level} aria-label="404 Page not found" style={{ background: "#0a0c10" }} />
+    );
+  }
+
   return (
     <section className={s.level} data-mode={mode} data-won={isWon} aria-label="404 Page not found">
       <div className={s.hudBar}>
         <div className={`${s.inner} ${s.hud}`}>
-          <div className={s.hudMeta}>
-            <span>{currentMeta.world}</span>
-            <span className={s.score}>{hudScore}</span>
-          </div>
-          <div className={s.modeBar} role="tablist" aria-label="404 game mode">
-            {MODES.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                role="tab"
-                aria-selected={mode === m.id}
-                data-active={mode === m.id}
-                className={s.modeBtn}
-                onClick={() => setOverrideMode(m.id)}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
+          <span>{currentMeta.world}</span>
+          <span className={s.score}>{hudScore}</span>
         </div>
       </div>
 
@@ -139,9 +133,7 @@ export function LostLevelNotFound({ requestedPath }: { requestedPath?: string })
         </div>
       )}
 
-      {mode === "particle" && (
-        <Particle404Scene shape={particleShape} onShapeChange={setParticleShape} />
-      )}
+      {mode === "particle" && <Particle404Scene shape={particleShape} />}
 
       {mode === "packet-drop" && (
         <PacketDropScene key={packetResetKey} onStatusChange={handlePacketStatus} />
@@ -172,8 +164,8 @@ export function LostLevelNotFound({ requestedPath }: { requestedPath?: string })
                 <>
                   <h1>Page not found</h1>
                   <p>
-                    {missingLabel} drifted into 8,000 particles. Drag to rotate or morph between
-                    404, the ACCESS logo, text, and orbit.
+                    {missingLabel} drifted into 8,000 particles. Drag to rotate the field or pick a
+                    shortcut below.
                   </p>
                 </>
               )}
@@ -208,18 +200,6 @@ export function LostLevelNotFound({ requestedPath }: { requestedPath?: string })
                 onClick={() => setStep(platformWon ? 0 : step + 1)}
               >
                 {platformWon ? "Play again" : step === 3 ? "Enter portal" : "Jump!"}
-              </button>
-            )}
-
-            {mode === "particle" && (
-              <button
-                type="button"
-                className={s.play}
-                onClick={() =>
-                  setParticleShape((prev) => (prev === "404" ? "logo" : "404"))
-                }
-              >
-                {particleShape === "404" ? "Morph to logo" : "Morph to 404"}
               </button>
             )}
 

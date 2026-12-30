@@ -32,13 +32,7 @@ type Particle = {
 
 type Point = [number, number];
 
-export function Particle404Scene({
-  shape,
-  onShapeChange,
-}: {
-  shape: ParticleShapeId;
-  onShapeChange: (id: ParticleShapeId) => void;
-}) {
+export function Particle404Scene({ shape }: { shape: ParticleShapeId }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const setShapeRef = useRef<(id: ParticleShapeId) => void>(() => {});
   const initialShapeRef = useRef<ParticleShapeId>(shape);
@@ -389,21 +383,6 @@ export function Particle404Scene({
         className={s.particleCanvas}
         aria-label="ACCESS particle field morphing between 404, logo, ACCESS text, and orbit"
       />
-      <div className={s.particleControls} role="tablist" aria-label="Particle shape">
-        {PARTICLE_SHAPES.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={shape === item.id}
-            className={s.particleChip}
-            data-active={shape === item.id}
-            onClick={() => onShapeChange(item.id)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }
