@@ -25,12 +25,6 @@
     "paths": {
       "@/*": [
         "./src/*"
-      ],
-      "@accessdlsu/ui": [
-        "../ui/src/index.ts"
-      ],
-      "@accessdlsu/ui/*": [
-        "../ui/src/*"
       ]
     }
   },
@@ -42,6 +36,7 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "archive"
   ]
 }

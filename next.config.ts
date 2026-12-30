@@ -20,14 +20,6 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react'],
   },
-  // The design system is a sibling checkout (ACCESS/ui). Turbopack can bundle
-  // it from source, which keeps the kit and the site on one implementation.
-  turbopack: {
-    root: "..",
-    resolveAlias: {
-      "@accessdlsu/ui": "../ui/src/index.ts",
-    },
-  },
 };
 
 export default nextConfig;

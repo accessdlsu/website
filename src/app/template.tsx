@@ -14,10 +14,9 @@ export default function Template({ children }: TemplateProps) {
   if (pathname === '/playground/navbar') {
     return children;
   }
-  const hideNavbar = pathname?.startsWith('/playground/migration') ?? false;
 
   return (
-    <PageLayout hideNavbar={hideNavbar}>
+    <PageLayout>
       <PixelPageTransition />
       {children}
     </PageLayout>

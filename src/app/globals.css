@@ -1,8 +1,4 @@
 @import "tailwindcss";
-/* The design system lives one directory up (ACCESS/ui). Tailwind v4 compiles
-   classes from the sources it is pointed at, so the kit's utilities exist here
-   without duplicating the components into this repo. */
-@source "../../../ui/src";
 
 @custom-variant dark {
     &:where([data-theme="dark"], [data-theme="dark"] *) {
@@ -136,6 +132,11 @@
         0 4px 16px rgba(0, 0, 0, 0.3),
         0 1px 4px rgba(0, 0, 0, 0.2),
         inset 0 1px rgba(255, 255, 255, 0.1);
+}
+
+html,
+body {
+    overscroll-behavior-y: none;
 }
 
 body {

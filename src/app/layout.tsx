@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins, Manrope, Press_Start_2P } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { SessionProvider } from "next-auth/react";
 
@@ -40,23 +41,6 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
 };
 
-const themeScript = `(() => {
-  const root = document.documentElement;
-  const light = window.matchMedia("(prefers-color-scheme: light)");
-  const sync = () => root.dataset.systemTheme = light.matches ? "light" : "dark";
-  sync();
-  light.addEventListener("change", sync);
-  try {
-    const saved = localStorage.getItem("access-ui-theme");
-    if (saved === "light" || saved === "dark") root.dataset.theme = saved;
-  } catch {}
-  try {
-    if (window.matchMedia("(min-width: 768px)").matches && localStorage.getItem("access:sidebar-mode") === "1") {
-      root.dataset.sidebarPref = "true";
-    }
-  } catch {}
-})();`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -64,12 +48,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body
         className={`${poppins.variable} ${manrope.variable} ${pressStart.variable} antialiased`}
       >
+        <Script id="access-init-prefs" src="/init-prefs.js" strategy="afterInteractive" />
         <SessionProvider>
           {children}
         </SessionProvider>
