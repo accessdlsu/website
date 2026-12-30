@@ -1,0 +1,61 @@
+.map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2;
+  overflow: hidden;
+  isolation: isolate;
+  color: #ff7893;
+}
+.map > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: "Courier New", monospace;
+  font-weight: 900;
+}
+.target {
+  position: absolute;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.target:hover, .target:focus-visible {
+  background: #fff6ad24;
+  outline: 2px dashed #fff9c8;
+  box-shadow: 0 0 0 3px #292841;
+  z-index: 1;
+}
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.night { filter: brightness(.76) hue-rotate(12deg) saturate(.88); }
+.walk { animation: stroll 12s steps(48) infinite alternate; }
+.bob { animation: bounce .55s steps(2) infinite alternate; }
+.water { animation: flow .7s steps(4) infinite; }
+.flame { animation: flicker .36s steps(3) infinite alternate; }
+.smoke { animation: rise 3s steps(9) infinite; }
+.rain { animation: fall 1s linear infinite; }
+.pop { animation: bounce .2s steps(2) 2 alternate; }
+@keyframes stroll { to { transform: translateX(96px); } }
+@keyframes bounce { to { transform: translateY(-2px); } }
+@keyframes flow { to { stroke-dashoffset: -8; } }
+@keyframes flicker { to { transform: scale(.85, .75); } }
+@keyframes rise { to { transform: translate(6px,-14px); opacity: 0; } }
+@keyframes fall { to { transform: translate(-6px,20px); } }
+@media (prefers-reduced-motion: reduce) {
+  .map * { animation: none; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .glow { animation: glow 1.6s steps(4) infinite alternate; }
+  .splash { animation: splash .45s steps(3) infinite alternate; }
+  .embers { animation: embers 1.55s steps(8) infinite; }
+}
+@keyframes glow { to { opacity:.6; } }
+@keyframes splash { to { translate:0 -3px; } }
+@keyframes embers { to { translate:4px -14px; opacity:0; } }
