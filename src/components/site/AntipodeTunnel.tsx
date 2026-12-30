@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { Ace } from "./Ace";
 import { WorldArt, type WorldId } from "./AntipodeWorlds";
 import s from "./AntipodeTunnel.module.css";
@@ -19,7 +19,21 @@ const WORLDS: { id: WorldId; name: string; tag: string }[] = [
   { id: "china", name: "China", tag: "CN" },
   { id: "us", name: "US", tag: "US" },
   { id: "arctic", name: "Arctic", tag: "ARC" },
+  { id: "potato", name: "Potato Land", tag: "POT" },
 ];
+
+function subscribePotatoUnlock(onChange: () => void) {
+  window.addEventListener("access:potato-unlocked", onChange);
+  return () => window.removeEventListener("access:potato-unlocked", onChange);
+}
+
+function getPotatoUnlocked(): boolean {
+  try {
+    return sessionStorage.getItem("access:potato-unlocked") === "1";
+  } catch {
+    return false;
+  }
+}
 
 function getLayer(depthKm: number): string {
   if (depthKm >= 12000) return "ANTIPODE";
@@ -31,6 +45,7 @@ function getLayer(depthKm: number): string {
 
 export function AntipodeTunnel() {
   const router = useRouter();
+  const potatoUnlocked = useSyncExternalStore(subscribePotatoUnlock, getPotatoUnlocked, () => false);
   const [height, setHeight] = useState(0);
   const [worldIndex, setWorldIndex] = useState(0);
   const [visited, setVisited] = useState<WorldId[]>([]);
@@ -190,20 +205,21 @@ export function AntipodeTunnel() {
               {depthKm.toLocaleString()} KM · {getLayer(depthKm)}
             </div>
             <div className={s.badge} data-complete={allFound}>
-              {allFound ? "5/5 EXPLORER" : `${visited.length}/5 FOUND`}
+              {allFound ? `${WORLDS.length}/${WORLDS.length} EXPLORER` : `${visited.length}/${WORLDS.length} FOUND`}
             </div>
           </div>
           <div className={s.controls}>
-            {WORLDS.map((w, idx) => (
-              <button
-                key={w.id}
-                type="button"
-                data-active={idx === worldIndex}
-                onClick={() => selectWorld(idx)}
-              >
-                {w.tag}
-              </button>
-            ))}
+            {potatoUnlocked &&
+              WORLDS.map((w, idx) => (
+                <button
+                  key={w.id}
+                  type="button"
+                  data-active={idx === worldIndex}
+                  onClick={() => selectWorld(idx)}
+                >
+                  {w.tag}
+                </button>
+              ))}
             <button
               type="button"
               className={s.climb}

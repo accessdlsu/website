@@ -1,0 +1,202 @@
+.page {
+  min-height: 100dvh;
+  background:
+    repeating-linear-gradient(0deg, rgba(245, 183, 67, 0.04) 0 2px, transparent 2px 28px),
+    radial-gradient(ellipse at 50% 0%, rgba(232, 171, 79, 0.16), transparent 55%),
+    linear-gradient(180deg, #1f1309 0%, #2e1b0c 52%, #180f07 100%);
+  color: #fff4d6;
+  padding: 8.5rem 1.5rem 5rem;
+}
+
+@media (max-width: 767px) {
+  .page {
+    padding-top: 7rem;
+  }
+}
+
+.inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.hero {
+  border: 3px solid #f5b743;
+  background: #170e07;
+  box-shadow: 0 6px #120904;
+  overflow: hidden;
+}
+
+.panorama svg {
+  display: block;
+  width: 100%;
+  height: clamp(220px, 34vw, 340px);
+  transform: none !important;
+}
+
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 24px;
+  background: #24150a;
+  border-top: 3px solid #f5b743;
+}
+
+.introLead {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex: 1 1 280px;
+}
+
+.intro h1 {
+  margin: 0;
+  font: 400 clamp(16px, 2.5vw, 24px) / 1.4 var(--font-pixel), monospace;
+  color: #ffe28a;
+  text-shadow: 0 3px #4f2d14;
+}
+
+.intro p {
+  margin: 8px 0 0;
+  font: 500 15px / 1.55 var(--font-manrope), sans-serif;
+  color: #f0dfc0;
+  max-width: 58ch;
+}
+
+.backKey {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px;
+  text-decoration: none;
+  color: #fffce8;
+  font: 400 9px / 1 var(--font-pixel), monospace;
+  text-transform: uppercase;
+  background:
+    repeating-linear-gradient(90deg, #f1c274 0 4px, transparent 4px 9px) bottom / 100% 4px no-repeat,
+    linear-gradient(#364778, #253156);
+  box-shadow: inset 0 3px #ffffff30, inset 0 -4px #161f3a, 0 4px #090c14;
+}
+
+.backKey:hover {
+  filter: brightness(1.16);
+}
+
+.backKey:active {
+  translate: 0 2px;
+}
+
+.gallery {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: #170e07;
+  border: 3px solid #a86428;
+  box-shadow: 0 6px #0d0703;
+}
+
+.galleryHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px dashed #5e3817;
+}
+
+.galleryHeader h2 {
+  margin: 0;
+  font: 400 clamp(14px, 2vw, 18px) / 1.4 var(--font-pixel), monospace;
+  color: #ffe28a;
+}
+
+.galleryHeader span {
+  font: 400 9px / 1.4 var(--font-pixel), monospace;
+  text-transform: uppercase;
+  color: #c78a42;
+}
+
+/* Free-roaming Potato Guardian + 8-bit speech bubble */
+.roamer {
+  position: fixed;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  translate: -50% -50%;
+  transition: left 1800ms cubic-bezier(0.32, 0.72, 0.24, 1), top 1800ms cubic-bezier(0.32, 0.72, 0.24, 1);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roamer {
+    transition: none;
+  }
+}
+
+.roamerBtn {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.42));
+}
+
+.roamerBtn:focus-visible {
+  outline: 2px solid #ffe28a;
+  outline-offset: 4px;
+}
+
+.roamerSprite {
+  display: block;
+  transition: transform 120ms steps(2);
+}
+
+.bubble {
+  position: relative;
+  margin-bottom: 10px;
+  max-width: 220px;
+  padding: 8px 12px;
+  background: #fff6dc;
+  color: #2b1408;
+  border: 3px solid #2b1408;
+  box-shadow: 0 4px rgba(0, 0, 0, 0.45);
+  font: 400 8px / 1.55 var(--font-pixel), monospace;
+  text-align: center;
+  pointer-events: none;
+}
+
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  translate: -50% 0;
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 9px solid #2b1408;
+}
+
+.bubble::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  z-index: 1;
+  translate: -50% 0;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid #fff6dc;
+}

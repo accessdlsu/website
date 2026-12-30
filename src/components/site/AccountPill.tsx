@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { signIn, signOut, useSession } from "next-auth/react";
 import account from "./account.module.css";
@@ -14,10 +15,28 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 export function AccountPill({ open, visible, onToggle }: { open: boolean; visible: boolean; onToggle: () => void }) {
   const { data: session, status } = useSession();
   const [failedImage, setFailedImage] = useState<string>();
+  const [isOfficer, setIsOfficer] = useState(false);
   const panelId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const loading = status === "loading";
   const user = session?.user;
+  const email = user?.email;
+
+  useEffect(() => {
+    if (!email) return;
+    let cancelled = false;
+    fetch("/api/officers/check")
+      .then((res) => (res.ok ? (res.json() as Promise<{ isOfficer?: boolean }>) : null))
+      .then((data) => {
+        if (!cancelled) setIsOfficer(Boolean(data?.isOfficer));
+      })
+      .catch(() => {
+        if (!cancelled) setIsOfficer(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [email]);
   const image = user?.image;
   const avatar = image && image !== failedImage ? (
     <Image src={image} alt="" width={72} height={72} className="size-10 rounded-full object-cover"
@@ -67,7 +86,7 @@ export function AccountPill({ open, visible, onToggle }: { open: boolean; visibl
         )}
       </button>
       {visible && (
-        <section inert={!open} id={panelId} aria-labelledby={`${panelId}-title`}
+        <section inert={!open} id={panelId} data-account-panel="true" aria-labelledby={`${panelId}-title`}
           className={`${styles.panel} absolute right-0 top-full z-50 mt-3 w-80 max-w-[calc(100vw-2rem)] text-left text-sm`}>
           <div className={styles.panelHeading}>
             <h2 id={`${panelId}-title`} className={`${styles.label} text-[10px]`}>
@@ -97,10 +116,31 @@ export function AccountPill({ open, visible, onToggle }: { open: boolean; visibl
                   </p>
                 </div>
               </div>
+              {user && isOfficer && (
+                <Link
+                  href="/cms"
+                  onClick={onToggle}
+                  className={`${focus} ${account.cmsBtn} mt-4 flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left no-underline`}
+                >
+                  <svg aria-hidden width="22" height="22" viewBox="0 0 16 16" shapeRendering="crispEdges" className="shrink-0">
+                    <path fill="#1a1208" d="M1 4h2v2h2V4h2V2h2v2h2v2h2V4h2v8H1z" />
+                    <path fill="#ffcb61" d="M2 6h2v2h2V6h1V4h2v2h1v2h2V6h2v5H2z" />
+                    <path fill="#fff3b0" d="M7 5h2v2H7zm-4 3h2v1H3zm8 0h2v1h-2z" />
+                    <path fill="#d48a28" d="M2 10h12v1H2z" />
+                  </svg>
+                  <span className="min-w-0 flex-1">
+                    <span className={`${styles.label} block text-[9px] text-[#fffce8]`}>Officer CMS</span>
+                    <span className="block text-[10px] font-semibold tracking-wide text-[#c2f598]">Command Portal</span>
+                  </span>
+                  <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="currentColor" shapeRendering="crispEdges" className={account.cmsChevron}>
+                    <path d="M2 3h3v2h2v2h2v2H7v2H5v2H2v-2h2V9h2V7H4V5H2zm7 0h2v2h2v2h2v2h-2v2h-2v2H9v-2h2V9h2V7h-2V5H9z" fillRule="evenodd" />
+                  </svg>
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => user ? signOut() : signIn("google")}
-                className={`${focus} mt-4 flex min-h-11 w-full items-center justify-center gap-2 font-semibold ${user ? account.action : account.google}`}
+                className={`${focus} ${user && isOfficer ? "mt-2.5" : "mt-4"} flex min-h-11 w-full items-center justify-center gap-2 font-semibold ${user ? account.action : account.google}`}
               >
                 {user ? (
                   <>

@@ -490,11 +490,19 @@ button.pill::before { background-position-x: -189px; }
 :global(html[data-sidebar-pref="true"]) .footer {
   padding-left: 18rem;
 }
-.header[data-sidebar="true"] ~ [data-site-content] main:not(:has(> section[aria-label="ACCESS DLSU"])),
-.header[data-sidebar="true"] ~ main:not(:has(> section[aria-label="ACCESS DLSU"])),
-:global(html[data-sidebar-pref="true"]) [data-site-content] main:not(:has(> section[aria-label="ACCESS DLSU"])) {
+.header[data-sidebar="true"] ~ [data-site-content] main:not(:has(> section[aria-label="ACCESS DLSU"])):not(:has(> section[aria-label="404 Page not found"])),
+.header[data-sidebar="true"] ~ main:not(:has(> section[aria-label="ACCESS DLSU"])):not(:has(> section[aria-label="404 Page not found"])),
+:global(html[data-sidebar-pref="true"]) [data-site-content] main:not(:has(> section[aria-label="ACCESS DLSU"])):not(:has(> section[aria-label="404 Page not found"])) {
   padding-left: 18rem;
   padding-top: 0 !important;
+}
+.header[data-sidebar="true"] ~ [data-site-content] main:has(> section[aria-label="404 Page not found"]) > section > div,
+:global(html[data-sidebar-pref="true"]) [data-site-content] main:has(> section[aria-label="404 Page not found"]) > section > div {
+  padding-left: 18rem;
+}
+.header[data-sidebar="true"] ~ [data-site-content] main:has(> section[aria-label="404 Page not found"]) > section > :first-child,
+:global(html[data-sidebar-pref="true"]) [data-site-content] main:has(> section[aria-label="404 Page not found"]) > section > :first-child {
+  padding-top: 1.5rem !important;
 }
 .header[data-sidebar="true"] ~ [data-site-content] main:has(> section[aria-label="ACCESS DLSU"]) > section:not([aria-label="Collaborators"]),
 :global(html[data-sidebar-pref="true"]) [data-site-content] main:has(> section[aria-label="ACCESS DLSU"]) > section:not([aria-label="Collaborators"]) {
@@ -505,14 +513,15 @@ button.pill::before { background-position-x: -189px; }
   max-width: calc(1120px + 18rem);
   padding-left: calc(18rem + clamp(16px, 5vw, 64px));
 }
-.header[data-sidebar="true"] ~ [data-site-content] main:not(:has(> section[aria-label="ACCESS DLSU"])) > :is(div, section, article):first-of-type,
-:global(html[data-sidebar-pref="true"]) [data-site-content] main:not(:has(> section[aria-label="ACCESS DLSU"])) > :is(div, section, article):first-of-type {
+.header[data-sidebar="true"] ~ [data-site-content] main:not(:has(> section[aria-label="ACCESS DLSU"])):not(:has(> section[aria-label="404 Page not found"])) > :is(div, section, article):first-of-type,
+:global(html[data-sidebar-pref="true"]) [data-site-content] main:not(:has(> section[aria-label="ACCESS DLSU"])):not(:has(> section[aria-label="404 Page not found"])) > :is(div, section, article):first-of-type {
   padding-top: 2rem !important;
 }
 @media (prefers-reduced-motion: no-preference) {
   .header[data-sidebar-animate="true"] ~ .footer,
   .header[data-sidebar-animate="true"] ~ [data-site-content] main,
   .header[data-sidebar-animate="true"] ~ [data-site-content] main > :is(div, section, article):first-of-type,
+  .header[data-sidebar-animate="true"] ~ [data-site-content] main:has(> section[aria-label="404 Page not found"]) > section > div,
   .header[data-sidebar-animate="true"] ~ [data-site-content] main:has(> section[aria-label="ACCESS DLSU"]) > section:not([aria-label="Collaborators"]),
   .header[data-sidebar-animate="true"] ~ [data-site-content] main section[aria-label="Collaborators"] > :first-child,
   .header[data-sidebar-animate="true"] ~ main {
@@ -932,6 +941,205 @@ button.pill::before { background-position-x: -189px; }
   margin: 6px 3px;
   background: #2b211e;
   box-shadow: 0 3px #160f0c;
+}
+
+/* Distinct 8-bit biome themes per section & profile (header, buttons, border, body) */
+.header [data-section] .panel,
+.header .panel[data-account-panel="true"] {
+  padding-bottom: 0;
+}
+.header [data-section] .section {
+  padding: 6px 12px 8px;
+}
+.header [data-section] .panelHeading + .section {
+  margin-top: 0;
+  padding-top: 4px;
+}
+.header [data-section] .caption {
+  padding-block: 4px;
+}
+.header [data-section] .destination:last-child {
+  margin-bottom: 0;
+}
+.header .panel[data-account-panel="true"] > div:last-child {
+  padding-top: 12px;
+  padding-bottom: 10px;
+}
+
+/* About Us — Overworld / Green Hill (grass overhang, soil seam, pixel turf checkerboard) */
+.header [data-section="about"] .panel,
+.header[data-sidebar="true"] .links [data-section="about"] .panel {
+  --rim: #5fa526;
+  --accent: #a6e86c;
+  --seam: rgba(166, 232, 108, 0.28);
+  background:
+    conic-gradient(#1b321d 90deg, #162a18 90deg 180deg, #1b321d 180deg 270deg, #162a18 270deg) 0 0 / 24px 24px,
+    #142416;
+  box-shadow: inset 0 2px rgba(166, 232, 108, 0.28), 0 0 0 3px #5fa526, 0 6px #0a1409;
+}
+.header [data-section="about"] .panelHeading {
+  background:
+    repeating-linear-gradient(90deg, #79c843 0 8px, #5fa526 8px 16px, #4e8d1f 16px 24px) 0 0 / 100% 10px no-repeat,
+    repeating-linear-gradient(90deg, #3f7d20 0 12px, transparent 12px 24px) 0 10px / 100% 6px no-repeat,
+    linear-gradient(180deg, #573925 0%, #3d2719 100%);
+  border-top: 2px solid #b6f07f;
+  border-bottom: 3px solid #24150c;
+  color: #fffce8;
+  text-shadow: 0 2px #1b300d;
+}
+.header [data-section="about"] .destination {
+  background: linear-gradient(180deg, #274525 0%, #1c331b 100%);
+  border: 2px solid #4e8d1f;
+  box-shadow: inset 0 2px rgba(182, 240, 127, 0.26), inset 0 -3px #112110, 0 3px #091309;
+}
+.header [data-section="about"] .destination:is(:hover, :focus-visible) {
+  background: linear-gradient(180deg, #3f7d20 0%, #2d5c16 100%);
+  border-color: #b6f07f;
+  color: #fffce8;
+}
+.header [data-section="about"] .slot {
+  background: #172b15;
+  border: 2px solid #79c843;
+  box-shadow: inset 0 2px #0b160a;
+}
+
+/* Events — Desert Temple / Hyrule Savanna (carved sandstone blocks & gold trim) */
+.header [data-section="events"] .panel,
+.header[data-sidebar="true"] .links [data-section="events"] .panel {
+  --rim: #d98234;
+  --accent: #f7c959;
+  --seam: rgba(247, 201, 89, 0.28);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(247, 201, 89, 0.18), transparent 60%),
+    repeating-linear-gradient(0deg, transparent 0 18px, rgba(64, 27, 10, 0.42) 18px 20px),
+    repeating-linear-gradient(90deg, transparent 0 34px, rgba(64, 27, 10, 0.35) 34px 36px),
+    linear-gradient(180deg, #3b2316 0%, #26150d 100%);
+  box-shadow: inset 0 2px rgba(247, 201, 89, 0.28), 0 0 0 3px #d98234, 0 6px #140a05;
+}
+.header [data-section="events"] .panelHeading {
+  background:
+    repeating-linear-gradient(90deg, #f7c959 0 6px, #8c481c 6px 12px) bottom / 100% 5px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 26px, rgba(64, 27, 10, 0.35) 26px 28px),
+    linear-gradient(180deg, #c2652a 0%, #96481c 100%);
+  border-top: 3px solid #f7c959;
+  border-bottom: 3px solid #401b0a;
+  color: #fff6dc;
+  text-shadow: 0 2px #401b0a;
+}
+.header [data-section="events"] .destination {
+  background: linear-gradient(180deg, #522d18 0%, #3a1f10 100%);
+  border: 2px solid #c96b2c;
+  box-shadow: inset 0 2px rgba(247, 201, 89, 0.28), inset 0 -3px #211008, 0 3px #140a05;
+}
+.header [data-section="events"] .destination:is(:hover, :focus-visible) {
+  background: linear-gradient(180deg, #b85c23 0%, #8a4116 100%);
+  border-color: #f7c959;
+  color: #fffbe8;
+}
+.header [data-section="events"] .slot {
+  background: #2b160b;
+  border: 2px solid #f0a84b;
+  box-shadow: inset 0 2px #140905;
+}
+
+/* Academics — Warp Pipe / Mega Man Lab (ribbed pipe header, CRT grid, bubble specks) */
+.header [data-section="academics"] .panel,
+.header[data-sidebar="true"] .links [data-section="academics"] .panel {
+  --rim: #34a694;
+  --accent: #6ef7dc;
+  --seam: rgba(110, 247, 220, 0.24);
+  background:
+    radial-gradient(circle at 24px 18px, rgba(110, 247, 220, 0.2) 0 2px, transparent 3px) 0 0 / 72px 56px,
+    repeating-linear-gradient(90deg, rgba(52, 166, 148, 0.08) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(0deg, rgba(52, 166, 148, 0.08) 0 1px, transparent 1px 16px),
+    linear-gradient(180deg, #0c2224 0%, #071417 100%);
+  box-shadow: inset 0 2px rgba(110, 247, 220, 0.25), 0 0 0 3px #34a694, 0 6px #040b0d;
+}
+.header [data-section="academics"] .panelHeading {
+  background:
+    linear-gradient(90deg, #164f47 0%, #2f9987 22%, #6ef7dc 34%, #2f9987 46%, #164f47 100%);
+  border-top: 3px solid #9effea;
+  border-bottom: 4px solid #0b2623;
+  color: #effffc;
+  text-shadow: 0 2px #092420;
+}
+.header [data-section="academics"] .destination {
+  background: linear-gradient(180deg, #143638 0%, #0d2628 100%);
+  border: 2px solid #2f8578;
+  box-shadow: inset 0 2px rgba(110, 247, 220, 0.25), inset 0 -3px #071618, 0 3px #040b0d;
+}
+.header [data-section="academics"] .destination:is(:hover, :focus-visible) {
+  background: linear-gradient(180deg, #247367 0%, #19544b 100%);
+  border-color: #6ef7dc;
+  color: #f0fffc;
+}
+.header [data-section="academics"] .slot {
+  background: #0a1f21;
+  border: 2px solid #5ee0c4;
+  box-shadow: inset 0 2px #051112;
+}
+
+/* Members — Nether Fortress / Bowser's Castle (stone brick, molten top seam, lava floor) */
+.header [data-section="members"] .panel,
+.header[data-sidebar="true"] .links [data-section="members"] .panel {
+  --rim: #c43527;
+  --accent: #ff9c59;
+  --seam: rgba(255, 106, 51, 0.28);
+  padding-bottom: 10px;
+  background:
+    repeating-linear-gradient(90deg, #ff6a33 0 12px, #ffae42 12px 20px, #b82d1f 20px 30px) bottom / 100% 6px no-repeat,
+    repeating-linear-gradient(0deg, transparent 0 16px, rgba(12, 4, 6, 0.55) 16px 18px),
+    repeating-linear-gradient(90deg, transparent 0 30px, rgba(12, 4, 6, 0.45) 30px 32px),
+    linear-gradient(180deg, #2b1114 0%, #1a080b 100%);
+  box-shadow: inset 0 2px rgba(255, 138, 76, 0.28), 0 0 0 3px #c43527, 0 6px #0d0406;
+}
+.header [data-section="members"] .panelHeading {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 22px, rgba(24, 6, 8, 0.5) 22px 24px),
+    linear-gradient(180deg, #872026 0%, #5e151a 100%);
+  border-top: 3px solid #ff7b3d;
+  border-bottom: 3px solid #2b090c;
+  color: #ffe9dc;
+  text-shadow: 0 2px #2b090c;
+}
+.header [data-section="members"] .destination {
+  background: linear-gradient(180deg, #42161a 0%, #2e0f12 100%);
+  border: 2px solid #9e2a23;
+  box-shadow: inset 0 2px rgba(255, 138, 76, 0.24), inset 0 -3px #1c080a, 0 3px #0d0406;
+}
+.header [data-section="members"] .destination:is(:hover, :focus-visible) {
+  background: linear-gradient(180deg, #9e2a23 0%, #731d19 100%);
+  border-color: #ff9c59;
+  color: #fff2e8;
+}
+.header [data-section="members"] .slot {
+  background: #240a0c;
+  border: 2px solid #ff7b3d;
+  box-shadow: inset 0 2px #120406;
+}
+
+/* Profile — The End / Star Road (Eye of Ender gems, end-stone checkerboard, void sparkles) */
+.header .panel[data-account-panel="true"] {
+  --rim: #9b5de5;
+  --accent: #d896ff;
+  --seam: rgba(216, 150, 255, 0.28);
+  background:
+    radial-gradient(circle at 18px 18px, rgba(94, 242, 200, 0.24) 0 1.5px, transparent 2.5px) 0 0 / 56px 52px,
+    radial-gradient(circle at 38px 34px, rgba(216, 150, 255, 0.26) 0 1.5px, transparent 2.5px) 0 0 / 48px 44px,
+    conic-gradient(#1a1129 90deg, #130c1f 90deg 180deg, #1a1129 180deg 270deg, #130c1f 270deg) 0 0 / 24px 24px,
+    #0e0817;
+  box-shadow: inset 0 2px rgba(216, 150, 255, 0.32), 0 0 0 3px #9b5de5, 0 6px #06030a;
+}
+.header .panel[data-account-panel="true"] .panelHeading {
+  background:
+    radial-gradient(circle at 14px 50%, #5ef2c8 0 3px, #0b3329 4px 6px, transparent 7px),
+    repeating-linear-gradient(90deg, #5ef2c8 0 6px, #2b1847 6px 14px) bottom / 100% 4px no-repeat,
+    linear-gradient(180deg, #3e2263 0%, #281442 100%);
+  border-top: 3px solid #d896ff;
+  border-bottom: 3px solid #120821;
+  padding-left: 28px;
+  color: #f8ebff;
+  text-shadow: 0 2px #160a26;
 }
 
 @keyframes bump {

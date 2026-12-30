@@ -20,6 +20,18 @@ export function SiteFooter() {
             <span className={styles.wordmark}>ACCESS DLSU</span>
           </Link>
           <p className="text-xs text-[#ebd5b2]">© {new Date().getFullYear()} The Association of Computer Engineering Students</p>
+          <p className="mt-1 text-xs text-[#ebd5b2]/80">
+            Website made by{" "}
+            <a
+              href="https://www.linkedin.com/in/win-sy/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="!inline !min-h-0 underline decoration-[#ffda85]/60 underline-offset-2 hover:text-[#ffda85]"
+            >
+              Win Clarence Sy
+            </a>{" "}
+            (20th EVP for Internals).
+          </p>
         </div>
         <nav aria-label="Social media" className={styles.socials}>
           {socials.map(([name, href, path]) => (

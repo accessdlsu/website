@@ -34,6 +34,9 @@
 .stage[data-world="arctic"] {
   background: linear-gradient(180deg, #5689b0 0 16%, #b8dcf2 16% 27%, #265475 27% 44%, #17385c 44% 62%, #0c1f3a 62% 82%, #050b18 100%);
 }
+.stage[data-world="potato"] {
+  background: linear-gradient(180deg, #3d220d 0 18%, #7a4c22 18% 28%, #ffe79e 28% 42%, #e8ab4f 42% 66%, #a86428 66% 86%, #4f2d14 100%);
+}
 
 .world {
   display: block;

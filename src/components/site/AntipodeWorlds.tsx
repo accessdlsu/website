@@ -1,7 +1,7 @@
 import { useId } from "react";
 import s from "./AntipodeTunnel.module.css";
 
-export type WorldId = "japan" | "philippines" | "china" | "us" | "arctic";
+export type WorldId = "japan" | "philippines" | "china" | "us" | "arctic" | "potato";
 
 export function WorldArt({ world }: { world: WorldId }) {
   const id = useId();
@@ -48,12 +48,60 @@ export function WorldArt({ world }: { world: WorldId }) {
         <g transform="translate(384 0)">
           <use href={`#${id}jp-cloud`} x="36" y="20" opacity=".75" />
           <path fill="#2d4c3b" d="M0 94h128v12H0z" />
-          {/* Traditional Machiya townhouses */}
-          <g transform="translate(12 66)">
-            <path fill="#2e2a38" d="M0 10h42v6H0zm46 4h38v6H46z" />
-            <path fill="#6b442b" d="M4 16h34v22H4zm46 4h30v18H50z" />
-            <path fill="#ffda84" d="M8 22h6v8H8zm10 0h6v8h-6zm10 0h6v8h-6zm26 4h6v6h-6zm10 0h6v6h-6z" />
-            <path fill="#e6392e" d="M16 16h4v5h-4zm48 4h4v5h-4z" />
+          {/* Detailed two-story Kyoto Machiya townhouses */}
+          <g transform="translate(6 52)">
+            {/* Left Machiya */}
+            <g>
+              {/* Curved kawara-tile upper roof + white shikkui ridge */}
+              <path fill="#1e222e" d="M0 14h42v4H0zm3-4h36v4H3zm4-3h28v3H7z" />
+              <path fill="#40485e" d="M1 14h40v1H1zm4-3h32v1H5z" />
+              <path fill="#e6ecf2" d="M7 6h28v2H7z" />
+              {/* White plaster upper story + cedar timber beams */}
+              <path fill="#ebe4d4" d="M4 18h34v12H4z" />
+              <path fill="#4a2e1d" d="M4 18h3v12H4zm31 0h3v12h-3zm-17 0h2v12h-2zM4 28h34v2H4z" />
+              {/* Glowing upper shoji screens */}
+              <path fill="#ffe299" d="M8 20h9v7H8zm13 0h11v7H21z" />
+              <path fill="#6b442b" d="M12 20h1v7h-1zm-4 3h9v1H8zm18-3h1v7h-1zm-5 3h11v1H21z" />
+              {/* Lower hisashi eave */}
+              <path fill="#262b38" d="M0 30h42v4H0z" />
+              <path fill="#4e5870" d="M1 30h40v1H1z" />
+              {/* Ground floor cedar wall + cobblestone base */}
+              <path fill="#5c3823" d="M4 34h34v16H4z" />
+              <path fill="#382012" d="M4 34h3v16H4zm31 0h3v16h-3z" />
+              <path fill="#8c8a96" d="M2 49h38v3H2z" />
+              {/* Warm shoji entrance + indigo noren curtain */}
+              <path fill="#ffda84" d="M8 36h12v13H8zm15 0h10v9H23z" />
+              <path fill="#4a2e1d" d="M13 36h1v13h-1zm-5 4h12v1H8zm19-4h1v9h-1zm-4 4h10v1H23z" />
+              <path fill="#253b6e" d="M8 34h12v5H8z" />
+              <path fill="#182647" d="M11 34h1v5h-1zm5 0h1v5h-1z" />
+              {/* Glowing red chochin paper lantern */}
+              <path fill="#e6392e" d="M21 34h4v5h-4z" />
+              <path fill="#ffda75" d="M22 35h2v3h-2z" />
+            </g>
+            {/* Right Machiya */}
+            <g transform="translate(44 6)">
+              {/* Kawara-tile upper roof + ridge */}
+              <path fill="#1e222e" d="M0 14h38v4H0zm3-4h32v4H3zm4-3h24v3H7z" />
+              <path fill="#40485e" d="M1 14h36v1H1zm4-3h28v1H5z" />
+              <path fill="#e6ecf2" d="M7 6h24v2H7z" />
+              {/* Plaster upper story + cedar framing */}
+              <path fill="#e6dfd0" d="M4 18h30v10H4z" />
+              <path fill="#4a2e1d" d="M4 18h3v10H4zm27 0h3v10h-3zm-14 0h2v10h-2zM4 26h30v2H4z" />
+              <path fill="#ffda84" d="M8 20h8v5H8zm12 0h9v5h-9z" />
+              <path fill="#6b442b" d="M11 20h1v5h-1zm13 0h1v5h-1z" />
+              {/* Lower eave */}
+              <path fill="#262b38" d="M0 28h38v4H0z" />
+              <path fill="#4e5870" d="M1 28h36v1H1z" />
+              {/* Ground floor wall + cobblestone base */}
+              <path fill="#52311e" d="M4 32h30v12H4z" />
+              <path fill="#8c8a96" d="M2 43h34v3H2z" />
+              {/* Warm interior screens + vermilion noren + lantern */}
+              <path fill="#ffda84" d="M8 34h10v9H8zm13 0h9v8h-9z" />
+              <path fill="#4a2e1d" d="M12 34h1v9h-1zm-4 4h10v1H8zm17-4h1v8h-1z" />
+              <path fill="#9e241e" d="M21 32h9v4h-9z" />
+              <path fill="#e6392e" d="M6 32h4v5H6z" />
+              <path fill="#ffda75" d="M7 33h2v3H7z" />
+            </g>
           </g>
           {/* Right sakura hill */}
           <path fill="#c46284" d="M90 66h38v18H90z" />
@@ -176,28 +224,63 @@ export function WorldArt({ world }: { world: WorldId }) {
         <rect y="102" width="512" height="38" fill="#6b8f38" />
         <path fill="#8fad42" d="M0 106h512v10H0zm0 16h512v12H0z" />
         <path fill="#2d522c" d="M0 98h512v8H0z" />
-        {/* Left wing: Rizal Monument obelisk & stone balustrade */}
+        {/* Left wing: Rizal Monument (obelisk, bronze statue, tiered granite pedestal) */}
         <g transform="translate(0 0)">
-          <path fill="#d9e0dc" d="M56 38h6v54h-6zm-4 54h14v8H52zm-8 6h30v6H44z" />
-          <path fill="#b7c2be" d="M60 38h2v54h-2z" />
-          <path fill="#ffda75" d="M56 34h6v4h-6z" />
-          <path fill="#335e32" d="M0 94h36v10H0zm84 0h44v10H84z" />
-          <use href={`#${id}ph-palm`} x="12" y="48" />
-          <use href={`#${id}ph-palm`} x="90" y="50" />
+          {/* Luneta Park hedgerows & balustrade */}
+          <path fill="#2d522c" d="M0 90h38v14H0zm88 0h40v14H88z" />
+          <path fill="#477a3c" d="M2 88h32v4H2zm88 0h34v4H90z" />
+          <path fill="#c4ccc8" d="M0 96h36v4H0zm90 0h38v4H90z" />
+          {/* Tapered granite obelisk */}
+          <g transform="translate(42 18)">
+            {/* Golden stars at apex */}
+            <path fill="#ffda75" d="M20 0h4v4h-4zm-4 4h2v2h-2zm10 0h2v2h-2z" />
+            <path fill="#e3e8e5" d="M18 6h8v50h-8zm-1 16h10v34h-10z" />
+            <path fill="#f5f8f6" d="M18 6h4v50h-4zm-1 16h4v34h-4z" />
+            <path fill="#adb8b3" d="M24 6h2v50h-2zm1 16h2v34h-2z" />
+            {/* Bronze statue of Jose Rizal in front */}
+            <path fill="#3d3228" d="M16 64h6v10h-6zm1-4h4v4h-4z" />
+            <path fill="#6e563f" d="M17 65h3v7h-3z" />
+            <path fill="#f0d9b5" d="M18 61h2v2h-2z" />
+            <path fill="#d4b882" d="M22 66h2v3h-2z" />
+            {/* Multi-tiered granite pedestal & bronze plaque */}
+            <path fill="#cfd6d3" d="M10 56h24v16H10zm-4 14h32v8H6zm-6 6h44v8H0z" />
+            <path fill="#f2f6f4" d="M10 56h24v2H10zm-4 14h32v2H6zm-6 6h44v2H0z" />
+            <path fill="#9aa6a1" d="M26 56h8v16h-8zm8 14h4v8h-4zm6 6h4v8h-4z" />
+            {/* Bronze relief plaque & wreath */}
+            <path fill="#8c6239" d="M14 71h16v4H14z" />
+            <path fill="#d4a04a" d="M16 72h12v2H16z" />
+          </g>
+          {/* Flanking coconut palms */}
+          <use href={`#${id}ph-palm`} x="8" y="48" />
+          <use href={`#${id}ph-palm`} x="94" y="48" />
         </g>
-        {/* Right wing: Chocolate Hills & Banca outrigger boat */}
+        {/* Right wing: Bohol Chocolate Hills (5 layered conical hills) & Banca boat */}
         <g transform="translate(384 0)">
-          <path fill="#7a542e" d="M0 102V82h8v-6h12v-4h16v4h12v6h8v20z" />
-          <path fill="#a3723d" d="M12 76h16v26H12z" />
-          <path fill="#664424" d="M44 102V78h8v-8h14v-4h18v4h14v8h10v24z" />
-          <path fill="#8f6232" d="M58 70h22v32H58z" />
-          <path fill="#2e89a8" d="M0 108h128v32H0z" />
-          <path fill="#fff0bd" opacity=".4" d="M18 114h32v2H18zm64 6h28v2H82z" />
-          {/* Banca outrigger boat */}
-          <g transform="translate(34 106)">
-            <path fill="#5c3620" d="M8 6h32v4H8zm-6 2h44v1H2z" />
-            <path fill="#c49a5c" d="M14 2h20v4H14z" />
-            <path fill="#1c45a6" d="M22 0h4v4h-4z" />
+          {/* Back row hills (misty cocoa-tan) */}
+          <path fill="#6b4b2a" d="M0 102V78h8v-8h10v-6h14v6h10v8h8v24zm62 0V74h8v-8h12v-6h16v6h12v8h10v28z" />
+          <path fill="#8f6638" d="M18 64h14v6h10v8h8v24H24V72h-6zm64-4h16v6h12v8h10v28H90V68h-8z" />
+          {/* Foreground row hills (rich velvet chocolate + sunlit golden slope) */}
+          <path fill="#5c3d20" d="M18 102V84h8v-8h12v-4h18v4h12v8h8v18z" />
+          <path fill="#9e713c" d="M38 72h18v4h12v8h8v18H46V78h-8z" />
+          <path fill="#4d3219" d="M-4 102V86h8v-6h10v-4h14v4h8v6h6v16z" />
+          <path fill="#8a6031" d="M14 76h14v4h8v6h6v16H18V82h-4z" />
+          <path fill="#5c3d20" d="M84 102V82h8v-6h12v-4h14v4h10v6h4v20z" />
+          <path fill="#a87940" d="M104 72h14v4h10v6h4v20h-22V78h-6z" />
+          {/* Lush green base tree line */}
+          <path fill="#2d522c" d="M0 98h128v6H0zm12-3h12v3H12zm42 1h18v2H54zm42-2h14v4H96z" />
+          {/* Coastal Bohol sea & sunlit ripples */}
+          <path fill="#237c9c" d="M0 106h128v34H0z" />
+          <path fill="#3ea1bd" d="M0 106h128v6H0z" />
+          <path fill="#fff0bd" opacity=".45" d="M12 114h34v2H12zm58 6h38v2H70zm-42 8h28v2H28z" />
+          {/* Detailed Philippine Banca outrigger boat with katig floats */}
+          <g transform="translate(26 106)">
+            <path fill="#3b2112" d="M6 6h40v4H6zm-4-2h6v4H2zm44 0h6v4h-6z" />
+            <path fill="#d9b06c" d="M10 3h32v4H10z" />
+            <path fill="#1c45a6" d="M10 6h32v2H10z" />
+            <path fill="#c9362e" d="M10 8h32v2H10z" />
+            {/* Canopy & bamboo katig outrigger arms */}
+            <path fill="#e6dcc6" d="M16 -1h20v4H16z" />
+            <path fill="#8f6b3e" d="M14 4h2v8h-2zm24 0h2v8h-2zM0 11h54v2H0z" />
           </g>
         </g>
         <g transform="translate(128 0)">
@@ -288,27 +371,94 @@ export function WorldArt({ world }: { world: WorldId }) {
         <path fill="#c4bba6" d="M0 102h512v4H0zm0 10h512v2H0zm0 12h512v2H0z" />
         {/* Left wing: Great Wall & watchtowers */}
         <g transform="translate(0 0)">
-          <path fill="#5d7d94" d="M0 102V64h38V52h34v12h56v38z" />
-          <path fill="#b8aa92" d="M0 78h34v-8h26v-6h36v8h32v14H0z" />
-          <path fill="#8c7d66" d="M0 80h128v3H0z" />
-          {/* Watchtowers */}
-          <path fill="#9e8f76" d="M18 58h20v20H18zm64-8h22v22H82z" />
-          <path fill="#4a4033" d="M22 64h4v6h-4zm8 0h4v6h-4zm56-8h4v6h-4zm10 0h4v6h-4z" />
-          <path fill="#b8a88e" d="M16 56h24v2H16zm64-8h26v2H80z" />
-        </g>
-        {/* Right wing: Temple of Heaven blue pagoda */}
-        <g transform="translate(384 0)">
-          <path fill="#5d7d94" d="M0 102V74h42v-8h34v8h52v28z" />
-          <g transform="translate(34 26)">
-            <path fill="#f2ece0" d="M6 68h52v8H6zm6-6h40v6H12z" />
-            <path fill="#b82c25" d="M16 44h32v18H16z" />
-            <path fill="#1d448f" d="M4 44h56v4H4zm6-10h44v10H10zm8-12h28v12H18zm8-10h12v10H26z" />
-            <path fill="#386fd4" d="M6 43h52v2H6zm6-9h40v2H12zm8-12h24v2H20z" />
-            <path fill="#ffda75" d="M30 4h4v8h-4z" />
+          {/* Layered misty ridges */}
+          <path fill="#4a6882" d="M0 102V58h18v-8h24v8h20v-14h26v14h20v-6h20v50z" />
+          <path fill="#648399" d="M0 102V72h22v-6h30v6h24v-10h28v10h24v30z" />
+          <path fill="#7c9c8c" opacity=".45" d="M0 102V82h34v-4h30v6h34v-6h30v24z" />
+          {/* Winding stone Great Wall rampart */}
+          <path fill="#8c7d66" d="M0 84h28v-6h26v-6h26v-6h26v-4h22v18h-22v4H80v6H54v6H28v6H0z" />
+          <path fill="#c4b59a" d="M0 84h28v-6h26v-6h26v-6h26v-4h22v12h-22v4H80v6H54v6H28v6H0z" />
+          <path fill="#a6977d" d="M0 88h28v2H0zm28-6h26v2H28zm26-6h26v2H54zm26-6h26v2H80zm26-4h22v2h-22z" />
+          {/* Crenellated battlements / merlons */}
+          <path fill="#dfd3bc" d="M2 81h4v3H2zm10 0h4v3h-4zm10 0h4v3h-4zm8-6h4v3h-4zm10 0h4v3h-4zm10 0h4v3h-4zm6-6h4v3h-4zm10 0h4v3h-4zm10 0h4v3h-4zm6-6h4v3h-4zm10 0h4v3h-4zm10-4h4v3h-4zm10 0h4v3h-4z" />
+          {/* Lower stone buttress shadow */}
+          <path fill="#5c5142" d="M0 96h30v6H0zm30-6h26v12H30zm26-6h26v18H56zm26-6h26v24H82zm26-4h20v28h-20z" />
+          {/* Left watchtower */}
+          <g transform="translate(14 54)">
+            <path fill="#9e8e74" d="M2 6h22v24H2z" />
+            <path fill="#c9ba9e" d="M2 6h14v24H2z" />
+            <path fill="#7a6d58" d="M18 6h6v24h-6z" />
+            {/* Crenellations + tiled cap */}
+            <path fill="#dfd3bc" d="M0 4h26v3H0zm2-2h4v2H2zm8 0h4v2h-4zm8 0h4v2h-4z" />
+            <path fill="#4a4033" d="M5 12h4v7H5zm8 0h4v7h-4zm-4 11h4v7H9z" />
+            {/* Stone courses */}
+            <path fill="#8c7d66" d="M2 20h22v1H2zm0-10h22v1H2z" />
+            {/* Crimson banner */}
+            <path fill="#5c3a21" d="M22 -4h1v8h-1z" />
+            <path fill="#b82925" d="M23 -4h5v4h-5z" />
           </g>
-          {/* Willow tree */}
-          <path fill="#4a3728" d="M104 82h4v22h-4z" />
-          <path fill="#4f7d42" d="M92 68h28v12H92zm4-6h20v6H96z" />
+          {/* Upper right watchtower */}
+          <g transform="translate(76 36)">
+            <path fill="#9e8e74" d="M2 8h26v28H2z" />
+            <path fill="#cfc0a4" d="M2 8h18v28H2z" />
+            <path fill="#756752" d="M20 8h8v28h-8z" />
+            {/* Merlon parapet */}
+            <path fill="#e6dcc6" d="M0 5h30v4H0zm2-3h4v3H2zm8 0h4v3h-4zm8 0h4v3h-4zm8 0h4v3h-4z" />
+            {/* Arched arrow embrasures */}
+            <path fill="#3d3428" d="M6 14h4v8H6zm8 0h4v8h-4zm8 0h4v8h-4zm-8 13h4v9h-4z" />
+            <path fill="#ffcb6b" opacity=".55" d="M7 16h2v2H7zm8 0h2v2h-2z" />
+            <path fill="#8c7d66" d="M2 24h26v1H2zm0-12h26v1H2z" />
+            {/* Pole & gold-trimmed banner */}
+            <path fill="#5c3a21" d="M4 -8h1v10H4z" />
+            <path fill="#b82925" d="M5 -8h7v5H5z" />
+            <path fill="#ffda75" d="M7 -6h3v1H7z" />
+          </g>
+        </g>
+        {/* Right wing: Temple of Heaven (Hall of Prayer for Good Harvests) */}
+        <g transform="translate(384 0)">
+          {/* Distant hillside */}
+          <path fill="#527087" d="M0 102V74h34v-10h42v10h52v28z" />
+          <path fill="#6d8ea3" d="M0 102V84h28v-6h36v8h34v-6h30v22z" />
+          {/* 3-tier circular white marble altar terrace */}
+          <g transform="translate(18 22)">
+            <path fill="#d8d0be" d="M2 74h80v6H2zm6-7h68v7H8zm6-6h56v6H14z" />
+            <path fill="#f7f2e6" d="M2 74h80v2H2zm6-7h68v2H8zm6-6h56v2H14z" />
+            {/* Carved marble balustrade posts */}
+            <path fill="#c2b8a3" d="M6 72h2v2H6zm10 0h2v2h-2zm10 0h2v2h-2zm28 0h2v2h-2zm10 0h2v2h-2zm10 0h2v2h-2zm-58-7h2v2h-2zm12 0h2v2h-2zm28 0h2v2h-2zm12 0h2v2h-2z" />
+            {/* Center imperial stair ramp */}
+            <path fill="#fffcf2" d="M36 61h12v19H36z" />
+            <path fill="#bdb49f" d="M39 61h6v19h-6z" />
+            {/* Vermilion hall & gilded colonnade */}
+            <path fill="#9e241e" d="M20 42h44v19H20z" />
+            <path fill="#52120e" d="M28 46h6v15h-6zm11 0h6v15h-6zm11 0h6v15h-6z" />
+            <path fill="#cf3830" d="M22 42h3v19h-3zm12 0h3v19h-3zm12 0h3v19h-3zm13 0h3v19h-3z" />
+            {/* Teal & gold dougong bracket band */}
+            <path fill="#1f4c52" d="M18 39h48v4H18z" />
+            <path fill="#f5c94c" d="M20 40h4v2h-4zm8 0h4v2h-4zm8 0h4v2h-4zm8 0h4v2h-4zm8 0h4v2h-4zm8 0h4v2h-4z" />
+            {/* Lower royal-blue glazed roof with upturned eaves */}
+            <path fill="#163573" d="M4 37h76v4H4zm6-4h64v4H10zm6-3h52v3H16z" />
+            <path fill="#2d64cc" d="M6 36h72v2H6zm6-3h60v2H12zm6-3h48v1H18z" />
+            <path fill="#4a88f0" d="M2 34h4v3H2zm76 0h4v3h-4z" />
+            {/* Middle tier walls & roof */}
+            <path fill="#1f4c52" d="M24 27h36v4H24z" />
+            <path fill="#9e241e" d="M26 24h32v3H26z" />
+            <path fill="#163573" d="M14 23h56v4H14zm6-4h44v4H20zm6-3h32v3H26z" />
+            <path fill="#2d64cc" d="M16 22h52v2H16zm6-3h40v2H22z" />
+            <path fill="#4a88f0" d="M12 20h4v3h-4zm56 0h4v3h-4z" />
+            {/* Upper conical royal-blue roof */}
+            <path fill="#163573" d="M20 14h44v3H20zm6-4h32v4H26zm6-4h20v4H32zm6-3h8v3h-8z" />
+            <path fill="#2d64cc" d="M22 13h40v2H22zm6-4h28v2H28zm6-3h16v1H34z" />
+            {/* Golden finial spire */}
+            <path fill="#f5c94c" d="M40 -6h4v9h-4zm1-3h2v3h-2z" />
+            <path fill="#fff3b0" d="M41 -5h2v4h-2z" />
+          </g>
+          {/* Weeping willow tree */}
+          <g transform="translate(100 58)">
+            <path fill="#4a3728" d="M10 24h4v20h-4zm-2 18h8v2H8z" />
+            <path fill="#3b6331" d="M0 10h24v12H0zm4-6h16v6H4z" />
+            <path fill="#5d9148" d="M2 10h18v6H2zm4-4h10v4H6z" />
+            <path fill="#4f7d42" d="M2 22h2v10H2zm6 0h2v8H8zm8 0h2v10h-2zm4-2h2v9h-2z" />
+          </g>
         </g>
         <g transform="translate(128 0)">
         {/* Clouds */}
@@ -380,35 +530,74 @@ export function WorldArt({ world }: { world: WorldId }) {
         </defs>
         <rect width="512" height="140" fill={`url(#${id}us-sky)`} />
         <rect y="98" width="512" height="42" fill={`url(#${id}us-sea)`} />
-        {/* Left wing: Statue of Liberty & skyline */}
+        {/* Left wing: Statue of Liberty & Art Deco Manhattan skyline */}
         <g transform="translate(0 0)">
-          <path fill="#2d4059" d="M0 98V66h20v32zm24 0V52h18v46z" />
-          <path fill="#ffe28a" opacity=".8" d="M6 72h2v2H6zm28-14h2v2h-2zm6 10h2v2h-2z" />
-          {/* Statue of Liberty */}
-          <g transform="translate(64 26)">
-            <path fill="#6d7875" d="M6 52h18v20H6zm2-6h14v6H8z" />
-            <path fill="#63b8a6" d="M10 18h10v28H10zm2-6h6v6h-6zM20 8h3v14h-3z" />
-            <path fill="#ffda75" d="M20 4h4v4h-4z" />
-            <path fill="#91decb" d="M11 10h8v2h-8z" />
+          {/* Skyline with Empire State stepped spire */}
+          <path fill="#233347" d="M0 98V62h18v36zm18 0V46h20v52zm20 0V58h14v40z" />
+          <path fill="#334a66" d="M22 38h12v8H22zm3-8h6v8h-6zm2-10h2v10h-2z" />
+          <path fill="#ffe28a" opacity=".82" d="M4 68h2v2H4zm6 0h2v2h-2zm-6 8h2v2H4zm18-24h2v2h-2zm6 0h2v2h-2zm-6 8h2v2h-2zm6 8h2v2h-2zm16-6h2v2h-2zm0 8h2v2h-2z" />
+          {/* Liberty Island seawall */}
+          <path fill="#3a4c42" d="M52 94h68v6H52z" />
+          {/* High-craft Statue of Liberty */}
+          <g transform="translate(62 12)">
+            {/* Star-fort & multi-tiered granite pedestal */}
+            <path fill="#596360" d="M2 74h38v10H2zm6-14h26v14H8zm2-10h22v10H10z" />
+            <path fill="#84918d" d="M2 74h22v10H2zm6-14h14v14H8zm2-10h14v10H10z" />
+            <path fill="#3f4745" d="M12 52h18v2H12zm0 6h18v2H12zm-4 14h26v2H8z" />
+            {/* Draped verdigris robe & tablet */}
+            <path fill="#3f8f82" d="M14 26h14v24H14zm-2 8h4v16h-4z" />
+            <path fill="#63b8a6" d="M15 26h8v24h-8zm12-10h4v18h-4z" />
+            <path fill="#91decb" d="M16 28h3v20h-3zm12-12h2v14h-2z" />
+            {/* Tablet in left hand */}
+            <path fill="#34756a" d="M11 32h4v6h-4z" />
+            {/* Head & 7-ray spiky crown */}
+            <path fill="#63b8a6" d="M17 18h8v8h-8z" />
+            <path fill="#91decb" d="M18 19h4v5h-4z" />
+            <path fill="#7ed1be" d="M15 16h12v2H15zm2-3h2v3h-2zm4-2h2v5h-2zm4 2h2v3h-2z" />
+            {/* Raised right arm + glowing golden torch */}
+            <path fill="#d49e38" d="M26 10h6v6h-6z" />
+            <path fill="#ffda75" d="M27 5h4v5h-4zm1-3h2v3h-2z" />
+            <path fill="#fff3b0" opacity=".65" d="M25 2h8v8h-8z" />
           </g>
         </g>
-        {/* Right wing: Coastal Lighthouse & Pier Ferris Wheel */}
+        {/* Right wing: Pier Ferris Wheel & Coastal Lighthouse */}
         <g transform="translate(384 0)">
-          <path fill="#2a3d4f" d="M0 92h128v8H0z" />
-          {/* Pier Ferris Wheel */}
-          <g transform="translate(22 44)">
-            <path fill="#eef4f8" d="M16 4h16v2h6v6h2v16h-2v6h-6v2H16v-2h-6v-6H8V12h2V6h6z" />
-            <path fill="#264c7a" d="M16 8h16v2h4v4h2v12h-2v4h-4v2H16v-2h-4v-4h-2V14h2v-4h4z" />
-            <path fill="#ffda75" d="M23 19h2v2h-2zM14 6h3v3h-3zm17 0h3v3h-3zm-23 12h3v3H8zm29 0h3v3h-3z" />
-            <path fill="#64748b" d="M14 36h2v14h-2zm18 0h2v14h-2z" />
+          {/* Wooden pier deck & support pilings */}
+          <path fill="#4a3728" d="M0 92h128v5H0z" />
+          <path fill="#2e2118" d="M6 97h4v12H6zm24 0h4v12h-4zm24 0h4v12h-4zm24 0h4v12h-4zm24 0h4v12h-4z" />
+          {/* Illuminated Pier Ferris Wheel */}
+          <g transform="translate(14 38)">
+            {/* A-frame support legs */}
+            <path fill="#94a3b8" d="M20 26h2v28h-2zm10 0h2v28h-2z" />
+            <path fill="#64748b" d="M16 48h20v4H16z" />
+            {/* Outer rim & inner spokes */}
+            <path fill="#eef4f8" d="M16 2h20v2h6v6h2v20h-2v6h-6v2H16v-2h-6v-6H8V10h2V4h6z" />
+            <path fill="#264c7a" d="M16 6h20v2h4v4h2v16h-2v4h-4v2H16v-2h-4v-4h-2V12h2V8h4z" />
+            <path fill="#cbd5e1" opacity=".7" d="M25 6h2v28h-2zM10 19h32v2H10z" />
+            <path fill="#ffda75" d="M24 18h4v4h-4z" />
+            {/* Colorful gondola cars */}
+            <path fill="#ff6b6b" d="M14 2h4v4h-4zm20 32h4v4h-4z" />
+            <path fill="#ffda75" d="M34 2h4v4h-4zM14 34h4v4h-4z" />
+            <path fill="#5ee0c4" d="M6 18h4v4H6zm36 0h4v4h-4z" />
           </g>
-          {/* Coastal Lighthouse */}
-          <g transform="translate(88 30)">
-            <path fill="#eef4f8" d="M6 12h12v54H6z" />
-            <path fill="#d4352a" d="M6 22h12v10H6zm0 20h12v10H6z" />
-            <path fill="#ffda75" d="M8 6h8v6H8z" />
-            <path fill="#fff8c4" opacity=".45" d="M-24 2h32v14l-32-6z" />
-            <path fill="#262e3d" d="M6 2h12v4H6z" />
+          {/* Tapered red-and-white striped Coastal Lighthouse */}
+          <g transform="translate(76 20)">
+            {/* Rocky headland */}
+            <path fill="#4a5568" d="M4 66h40v8H4zm6-4h28v4H10z" />
+            {/* Sweeping golden light beam */}
+            <path fill="#fff8c4" opacity=".32" d="M-40 4l54 8v10l-54 8z" />
+            <path fill="#ffe88a" opacity=".22" d="M-28 8l42 4v10l-42 4z" />
+            {/* Tapered tower body */}
+            <path fill="#eef4f8" d="M16 18h16v44H16zm-2 22h20v22H14z" />
+            <path fill="#c43b2b" d="M16 26h16v10H16zm-2 20h20v10H14z" />
+            <path fill="#cbd5e1" d="M28 18h4v44h-4zm2 22h4v22h-4z" />
+            {/* Windows & wooden door */}
+            <path fill="#1e293b" d="M22 30h4v5h-4zm-1 25h6v7h-6z" />
+            {/* Black gallery railing + glass lantern room + cupola */}
+            <path fill="#1e293b" d="M12 16h24v3H12z" />
+            <path fill="#ffda75" d="M17 8h14v8H17z" />
+            <path fill="#fff8c4" d="M20 9h8v6h-8z" />
+            <path fill="#c43b2b" d="M15 4h18v4H15zm4-4h10v4H19zm4-4h2v4h-2z" />
           </g>
         </g>
         <g transform="translate(128 0)">
@@ -440,12 +629,15 @@ export function WorldArt({ world }: { world: WorldId }) {
             <g key={`bb-${i}`}>
               {/* Outer steel legs */}
               <path fill="#4a5568" d={`M${x} ${y}h2v${h}h-2zm${w - 2} 0h2v${h}h-2z`} />
-              <path fill="#9aa5b5" d={`M${x} ${y}h1v${h}h-1zm${w - 1} 0h1v${h}h-1z`} />
-              {/* Top crossbeam + X-bracing diagonals */}
-              <path fill="#64748b" d={`M${x} ${y}h${w}v2H${x}zm0 ${Math.floor(h * 0.35)}h${w}v2H${x}zm0 ${Math.floor(h * 0.7)}h${w}v2H${x}z`} />
-              <path fill="#7c8a9e" d={`M${x + 2} ${y + 6}h2v2h-2zm${w - 6} 0h2v2h-2zm-2 4h2v2h-2zm4 0h2v2h-2z`} />
+              <path fill="#b8c4d4" d={`M${x} ${y}h1v${h}h-1zm${w - 1} 0h1v${h}h-1z`} />
+              {/* Top crossbeam, horizontal struts & aviation beacon */}
+              <path fill="#7c8a9e" d={`M${x} ${y}h${w}v2H${x}zm0 ${Math.floor(h * 0.25)}h${w}v2H${x}zm0 ${Math.floor(h * 0.5)}h${w}v2H${x}zm0 ${Math.floor(h * 0.75)}h${w}v2H${x}z`} />
+              <path fill="#ff5858" d={`M${x + Math.floor(w / 2) - 1} ${y - 2}h2v2h-2z`} />
+              {/* Crisp pixel X-bracing diagonals */}
+              <path fill="#9aa5b5" d={`M${x + 2} ${y + 4}h2v2h-2zm${w - 6} 0h2v2h-2zm-2 4h2v2h-2zm4 0h2v2h-2zM${x + 2} ${y + 16}h2v2h-2zm${w - 6} 0h2v2h-2zm-2 4h2v2h-2zm4 0h2v2h-2z`} />
               {/* Concrete pier base */}
               <path fill="#1e2430" d={`M${x - 3} 94h${w + 6}v6H${x - 3}z`} />
+              <path fill="#475569" d={`M${x - 3} 94h${w + 6}v1H${x - 3}z`} />
             </g>
           ))}
           {/* Main steel suspension cables + white LED pearls */}
@@ -476,6 +668,152 @@ export function WorldArt({ world }: { world: WorldId }) {
     );
   }
 
+  if (world === "potato") {
+    return (
+      <svg className={s.world} viewBox="0 0 512 140" preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges" aria-hidden="true">
+        <defs>
+          <linearGradient id={id + "pt-sky"} x2="0" y2="1">
+            <stop stopColor="#4f2d14" />
+            <stop offset=".35" stopColor="#a86428" />
+            <stop offset=".7" stopColor="#e8ab4f" />
+            <stop offset="1" stopColor="#ffe79e" />
+          </linearGradient>
+          <linearGradient id={id + "pt-ground"} x2="0" y2="1">
+            <stop stopColor="#7a4c22" />
+            <stop offset=".45" stopColor="#5e3817" />
+            <stop offset="1" stopColor="#3d220d" />
+          </linearGradient>
+        </defs>
+        <rect width="512" height="140" fill={`url(#${id}pt-sky)`} />
+        {/* Warm golden sun */}
+        <circle cx="420" cy="30" r="14" fill="#fff4c4" opacity=".9" />
+        <circle cx="420" cy="30" r="19" fill="#ffe17a" opacity=".25" />
+        {/* Drifting butter-pat clouds */}
+        <g opacity=".92">
+          <path fill="#fff1a6" d="M36 22h34v10H36z" />
+          <path fill="#ffd95a" d="M36 30h34v3H36z" />
+          <path fill="#fff9d6" d="M40 24h26v3H40z" />
+          <path fill="#fff1a6" d="M168 14h28v8h-28z" />
+          <path fill="#ffd95a" d="M168 20h28v3h-28z" />
+          <path fill="#fff1a6" d="M312 24h36v10h-36z" />
+          <path fill="#ffd95a" d="M312 32h36v3h-36z" />
+          <path fill="#fff9d6" d="M318 26h24v3h-24z" />
+        </g>
+        {/* Rolling mashed-potato & harvest hills */}
+        <path fill="#8c5423" d="M0 104V76h28v-8h36v8h32v10h30v-14h42v-8h38v8h34v16h38v-12h44v-8h36v8h34v14h40v-10h42v-6h38v30z" />
+        <path fill="#b87635" d="M0 104V86h46v-8h48v8h44v10h48v-10h54v-8h48v8h52v10h46v-8h44v-6h42v22z" />
+        {/* Soil ground */}
+        <rect y="102" width="512" height="38" fill={`url(#${id}pt-ground)`} />
+        <rect y="102" width="512" height="4" fill="#c78a42" />
+        {/* Furrowed potato rows */}
+        <path fill="#4a2b12" d="M0 112h512v3H0zm0 10h512v3H0zm0 10h512v3H0z" />
+
+        {/* Left wing: Potato Windmill (stone base, timber tower, thatched cap, lattice sails) */}
+        <g transform="translate(26 30)">
+          {/* Stone foundation base */}
+          <path fill="#5c4f44" d="M14 54h36v18H14z" />
+          <path fill="#7a6b5e" d="M16 54h22v18H16z" />
+          <path fill="#453b33" d="M14 66h36v6H14z" />
+          {/* Tapered cream plaster & timber tower */}
+          <path fill="#c49b66" d="M18 36h28v18H18zm4-16h20v16H22z" />
+          <path fill="#e6cc99" d="M20 36h16v18H20zm4-16h12v16H24z" />
+          {/* Timber beams */}
+          <path fill="#693b1a" d="M18 36h28v2H18zm0 16h28v2H18zm4-32h20v2H22zm10 0h2v34h-2z" />
+          {/* Conical thatched roof */}
+          <path fill="#8c4c1f" d="M18 18h28v4H18zm4-5h20v5H22zm4-4h12v4H26zm4-3h4v3h-4z" />
+          <path fill="#b86b2d" d="M20 18h18v2H20zm4-5h14v2H24zm4-4h8v2H28z" />
+          {/* Arched door & lit paned window */}
+          <path fill="#42210d" d="M26 56h12v16H26zm2-2h8v2h-8z" />
+          <path fill="#f5b743" d="M35 63h2v2h-2z" />
+          <path fill="#ffe89e" d="M27 40h10v8H27z" />
+          <path fill="#693b1a" d="M31 40h2v8h-2zm-4 3h10v2H27z" />
+          {/* 4-blade cross-lattice wooden sails */}
+          <g transform="translate(32 24)">
+            {/* Center hub */}
+            <path fill="#3d1e0c" d="M-3 -3h6v6h-6z" />
+            <path fill="#f5b743" d="M-1 -1h2v2h-2z" />
+            {/* Arms */}
+            <path fill="#5c2e12" d="M-2 -26h3v52h-3zM-26 -2h52v3h-52z" />
+            {/* Sail cloths with lattice ribs */}
+            <path fill="#fff3d6" d="M1 -24h9v18H1zM-10 6h9v18h-9zM6 1h18v9H6zM-24 -10h18v9h-18z" />
+            <path fill="#c49b66" d="M1 -18h9v1H1zm0 6h9v1H1zm4-12h1v18H5zM-10 12h9v1h-9zm0 6h9v1h-9zm4-12h1v18h-1zM12 1h1v9h-1zm6 0h1v9h-1zM6 5h18v1H6zm-24 -10h18v1h-18zm6-5h1v9h-1zm6 0h1v9h-1z" />
+          </g>
+        </g>
+
+        {/* Centerpiece: Giant Crowned Mount Potato */}
+        <g transform="translate(198 20)">
+          {/* Royal golden crown */}
+          <path fill="#f5b743" d="M40 16h36v8H40zm0-8h8v8h-8zm14-4h8v12h-8zm14 4h8v8h-8z" />
+          <path fill="#ff5858" d="M56 14h4v4h-4z" />
+          <path fill="#5ef2c8" d="M44 16h4v4h-4zm24 0h4v4h-4z" />
+          {/* Potato mountain body */}
+          <path fill="#5e3315" d="M24 84V52h8V38h10V28h12v-4h18v4h14v10h10v14h8v32z" />
+          <path fill="#b57438" d="M28 84V54h8V40h10V30h12v-2h14v2h12v10h8v14h8v30z" />
+          <path fill="#d89b52" d="M36 74V46h8V34h16v-2h10v8h8v16h6v18z" />
+          {/* Potato eyes & spots */}
+          <path fill="#7a461f" d="M36 48h6v4h-6zm42-6h6v4h-6zm-26 24h8v4h-8zm28 4h6v4h-6z" />
+          {/* Smiling face */}
+          <path fill="#2b1408" d="M46 52h6v8h-6zm20 0h6v8h-6z" />
+          <path fill="#fff8dc" d="M47 53h2v2h-2zm20 0h2v2h-2z" />
+          <path fill="#ff9e8a" d="M40 60h6v4h-6zm32 0h6v4h-6z" />
+          <path fill="#2b1408" d="M52 64h14v3H52zm-2-2h2v2h-2zm16 0h2v2h-2z" />
+        </g>
+
+        {/* Right wing: High-craft French-Fry Fortress */}
+        <g transform="translate(358 28)">
+          {/* 9 staggered crispy golden fries with dark outline, toasted edges & salt flecks */}
+          <g>
+            <path fill="#a36214" d="M10 18h9v28h-9zm8-12h9v40h-9zm8 6h9v34h-9zm8-14h9v48h-9zm8 4h9v44h-9zm8-8h9v52h-9zm8 10h9v42h-9zm8 2h9v40h-9zm8 10h9v30h-9z" />
+            <path fill="#f7cb4d" d="M11 19h7v27h-7zm8-12h7v39h-7zm8 6h7v33h-7zm8-14h7v47h-7zm8 4h7v43h-7zm8-8h7v51h-7zm8 10h7v41h-7zm8 2h7v39h-7zm8 10h7v29h-7z" />
+            {/* Butter highlight ridges */}
+            <path fill="#fff09c" d="M12 19h2v25h-2zm8-12h2v37h-2zm8 6h2v31h-2zm8-14h2v45h-2zm8 4h2v41h-2zm8-8h2v49h-2zm8 10h2v39h-2zm8 2h2v37h-2zm8 10h2v27h-2z" />
+            {/* Salt flecks */}
+            <path fill="#ffffff" d="M15 24h1v1h-1zm8-12h1v1h-1zm10 8h1v1h-1zm7-14h1v1h-1zm11 12h1v1h-1zm9-16h1v1h-1zm8 14h1v1h-1zm8 4h1v1h-1zm8 6h1v1h-1z" />
+          </g>
+          {/* Tapered crimson & gold striped carton fortress */}
+          <path fill="#7a1511" d="M4 34h88v4H4zm4 4h80v36H8z" />
+          <path fill="#c92822" d="M10 40h76v32H10z" />
+          <path fill="#e33e34" d="M10 40h32v32H10z" />
+          {/* Golden vertical stripes */}
+          <path fill="#f5b743" d="M18 40h7v32h-7zm17 0h7v32h-7zm22 0h7v32h-7zm14 0h7v32h-7z" />
+          <path fill="#ffe07d" d="M19 40h2v32h-2zm17 0h2v32h-2zm22 0h2v32h-2zm14 0h2v32h-2z" />
+          {/* Scalloped gold rim & crest */}
+          <path fill="#f5b743" d="M4 34h88v3H4zm6 36h76v4H10z" />
+          <path fill="#fff09c" d="M4 34h88v1H4z" />
+          <path fill="#f5b743" d="M42 46h12v10H42z" />
+          <path fill="#7a1511" d="M44 48h8v6h-8z" />
+          <path fill="#ffe88a" d="M46 50h4v2h-4z" />
+          {/* Arched fortress gate */}
+          <path fill="#2b1408" d="M42 60h12v14H42zm2-2h8v2h-8z" />
+          <path fill="#ffcb6b" opacity=".7" d="M45 62h6v10h-6z" />
+        </g>
+
+        {/* Dancing pixel potato villagers */}
+        <g>
+          <g transform="translate(122 86)">
+            <path fill="#5e3315" d="M2 0h10v2h2v10h-2v2H2v-2H0V2h2z" />
+            <path fill="#d89b52" d="M2 2h10v10H2z" />
+            <path fill="#2b1408" d="M4 5h2v2H4zm6 0h2v2h-2zM5 9h4v1H5z" />
+            <path fill="#5ea335" d="M6 -3h2v3H6zm2-2h2v2H8z" />
+          </g>
+          <g transform="translate(152 90)">
+            <path fill="#5e3315" d="M2 0h8v2h2v8h-2v2H2v-2H0V2h2z" />
+            <path fill="#e3ac62" d="M2 2h8v8H2z" />
+            <path fill="#2b1408" d="M4 4h1v2H4zm5 0h1v2H9zM5 7h4v1H5z" />
+          </g>
+          <g transform="translate(318 88)">
+            <path fill="#5e3315" d="M2 0h10v2h2v10h-2v2H2v-2H0V2h2z" />
+            <path fill="#d89b52" d="M2 2h10v10H2z" />
+            <path fill="#2b1408" d="M4 5h2v2H4zm6 0h2v2h-2zM5 9h4v1H5z" />
+            <path fill="#5ea335" d="M6 -3h2v3H6z" />
+          </g>
+        </g>
+        {/* Scattered sprouts */}
+        <path fill="#6bbf3d" d="M96 98h2v4h-2zm-2-2h2v2h-2zm4 0h2v2h-2zM296 98h2v4h-2zm-2-2h2v2h-2zm4 0h2v2h-2zM456 98h2v4h-2zm-2-2h2v2h-2zm4 0h2v2h-2z" />
+      </svg>
+    );
+  }
+
   return (
     <svg className={s.world} viewBox="0 0 512 140" preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges" aria-hidden="true">
       <defs>
@@ -494,34 +832,80 @@ export function WorldArt({ world }: { world: WorldId }) {
       <rect width="512" height="140" fill={`url(#${id}arc-sky)`} />
       <rect y="102" width="512" height="38" fill={`url(#${id}arc-ice)`} />
       <rect y="102" width="512" height="3" fill="#ffffff" />
-      {/* Left wing: Polar research outpost & radio tower */}
+      {/* Left wing: Polar research house & lattice radio tower */}
       <g transform="translate(0 0)">
         <g className={s.aurora} opacity=".7">
-          <path fill="#3df2b6" opacity=".4" d="M12 22h88v8H12z" />
+          <path fill="#3df2b6" opacity=".4" d="M12 20h92v8H12z" />
         </g>
-        <path fill="#2d5575" d="M0 102l42-34 38 34z" />
-        {/* Research dome + warm cabin */}
-        <path fill="#d4e6f2" d="M36 80h40v22H36zm4-6h32v6H40z" />
-        <path fill="#ff8f42" d="M36 80h40v4H36z" />
-        <path fill="#ffda75" d="M44 88h8v6h-8zm16 0h8v6h-8z" />
-        {/* Radio mast */}
-        <path fill="#94a3b8" d="M88 38h2v64h-2zm-4 14h10v2H84z" />
-        <path fill="#ff5858" d="M88 36h2v2h-2z" />
+        <path fill="#2d5575" d="M0 102l44-36 42 36z" />
+        {/* Insulated Arctic research house on stilts */}
+        <g transform="translate(14 66)">
+          {/* Steel stilts */}
+          <path fill="#475569" d="M8 28h4v8H8zm18 0h4v8h-4zm20 0h4v8h-4z" />
+          {/* Snow-packed pitched roof */}
+          <path fill="#ffffff" d="M2 12h54v4H2zm6-4h42v4H8zm8-4h26v4H16z" />
+          <path fill="#c8e3f5" d="M4 14h50v2H4z" />
+          {/* Bright orange polar safety wall & side airlock */}
+          <path fill="#d96b27" d="M6 16h44v12H6z" />
+          <path fill="#f08f42" d="M6 16h26v12H6z" />
+          <path fill="#cbd5e1" d="M50 20h8v8h-8z" />
+          <path fill="#334155" d="M52 22h4v6h-4z" />
+          {/* Lit double-pane windows */}
+          <path fill="#1e293b" d="M12 19h10v6H12zm16 0h10v6H28z" />
+          <path fill="#ffda75" d="M13 20h8v4h-8zm16 0h8v4h-8z" />
+          <path fill="#fff3b0" d="M13 20h3v2h-3zm16 0h3v2h-3z" />
+          <path fill="#1e293b" d="M17 20h1v4h-1zm16 0h1v4h-1z" />
+          {/* Warm chimney & smoke */}
+          <path fill="#64748b" d="M36 0h5v8h-5z" />
+          <path fill="#e2e8f0" opacity=".6" d="M38 -4h4v3h-4zm3-4h5v3h-5z" />
+        </g>
+        {/* Lattice steel radio tower with dish & beacon */}
+        <g transform="translate(86 22)">
+          <path fill="#94a3b8" d="M10 10h2v70h-2zM4 42h2v38H4zm14 0h2v38h-2z" />
+          {/* Cross bracing */}
+          <path fill="#cbd5e1" d="M6 26h10v2H6zm0 16h12v2H6zm-2 14h16v2H4zm-2 14h20v2H2z" />
+          <path fill="#64748b" d="M6 44h2v2H6zm8 0h2v2h-2zm-8 14h2v2H6zm8 0h2v2h-2zm-6 14h2v2H8zm6 0h2v2h-2z" />
+          {/* Top antenna + blinking red beacon */}
+          <path fill="#e2e8f0" d="M10 0h2v10h-2z" />
+          <path fill="#ff5858" d="M9 -2h4v4H9z" />
+          <path fill="#ffadad" d="M10 -1h2v2h-2z" />
+          {/* Satellite dish */}
+          <path fill="#f1f5f9" d="M14 20h6v6h-6zm4-2h4v8h-4z" />
+          <path fill="#475569" d="M12 22h2v4h-2z" />
+        </g>
       </g>
-      {/* Right wing: Icebreaker ship & whale tail */}
+      {/* Right wing: Detailed Polar Icebreaker Ship & whale tail */}
       <g transform="translate(384 0)">
         <g className={s.aurora} opacity=".7">
           <path fill="#8e78ff" opacity=".35" d="M24 18h84v6H24z" />
         </g>
-        {/* Icebreaker hull */}
-        <g transform="translate(18 70)">
-          <path fill="#c43b2b" d="M6 22h56v10H6zm56-2h10l-4 12H62z" />
-          <path fill="#eef5fc" d="M16 10h24v12H16zm6-6h12v6H22z" />
-          <path fill="#1e293b" d="M26 0h6v6h-6z" />
-          <path fill="#ffe28a" d="M20 14h4v3h-4zm8 0h4v3h-4z" />
+        {/* Detailed icebreaker ship */}
+        <g transform="translate(6 52)">
+          {/* Aft radar mast & crane */}
+          <path fill="#94a3b8" d="M40 2h2v20h-2zm-6 6h14v2H34z" />
+          <path fill="#ff5858" d="M40 0h2v2h-2z" />
+          {/* Twin black-and-orange exhaust stacks */}
+          <path fill="#1e293b" d="M28 16h8v12h-8zm10 2h6v10h-6z" />
+          <path fill="#f08f42" d="M28 20h8v3h-8zm10 2h6v2h-6z" />
+          {/* Multi-deck white bridge superstructure */}
+          <path fill="#eef5fc" d="M18 24h36v14H18zm4-6h22v6H22z" />
+          <path fill="#cbd5e1" d="M18 34h36v4H18z" />
+          {/* Bridge & cabin windows */}
+          <path fill="#1e293b" d="M26 20h14v3H26z" />
+          <path fill="#ffda75" d="M27 21h4v2h-4zm5 0h4v2h-4zm5 0h2v2h-2z" />
+          <path fill="#ffda75" d="M22 28h4v3h-4zm8 0h4v3h-4zm8 0h4v3h-4zm8 0h4v3h-4z" />
+          {/* Crimson & black armored icebreaker hull */}
+          <path fill="#b82c25" d="M2 38h78v10H2zm78-2h14l-6 12h-8z" />
+          <path fill="#dc463b" d="M2 38h68v4H2z" />
+          {/* White waterline & steel bow */}
+          <path fill="#f8fafc" d="M4 44h84v2H4z" />
+          <path fill="#1e293b" d="M6 46h80v4H6z" />
+          {/* Hull portholes & anchor */}
+          <path fill="#ffe28a" d="M14 40h2v2h-2zm10 0h2v2h-2zm10 0h2v2h-2zm10 0h2v2h-2zm10 0h2v2h-2z" />
+          <path fill="#e2e8f0" d="M74 40h3v3h-3z" />
         </g>
         {/* Whale tail on icy water */}
-        <path fill="#2c4d6e" d="M98 112h6v-8h-8v-4h10v6h4v-6h10v4h-8v8z" />
+        <path fill="#2c4d6e" d="M102 112h6v-8h-8v-4h10v6h4v-6h10v4h-8v8z" />
       </g>
       <g transform="translate(128 0)">
       {/* Twinkling polar stars */}
