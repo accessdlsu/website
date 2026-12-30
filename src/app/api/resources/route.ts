@@ -1,3 +1,6 @@
+import { auth } from '@/lib/auth';
+import { isResourceUrl } from '@/lib/resourceUrl';
+import { getDB } from '@/lib/db';
 import { NextResponse } from 'next/server';
 
 // Helper to get Google Access Token
@@ -98,57 +101,72 @@ async function getGoogleAccessToken() {
   return data.access_token;
 }
 
-export async function GET() {
-  try {
-    // Validate environment variables first
-    const requiredEnvVars = [
-      'GOOGLE_DRIVE_CLIENT_EMAIL',
-      'GOOGLE_DRIVE_PRIVATE_KEY',
-      'GOOGLE_DRIVE_FOLDER_ID'
-    ];
-    
-    const missingVars = requiredEnvVars.filter(varName => !process.env[varName]);
-    if (missingVars.length > 0) {
-      console.error('Missing environment variables:', missingVars);
-      return NextResponse.json(
-        { error: `Missing required configuration: ${missingVars.join(', ')}`, files: [] },
-        { status: 500 }
-      );
-    }
-
-    const accessToken = await getGoogleAccessToken();
-    const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID;
-    
-    if (!folderId) {
-      return NextResponse.json({ error: 'Resources folder not configured' }, { status: 500 });
-    }
-
-    const q = encodeURIComponent(`'${folderId}' in parents and trashed = false`);
-    const fields = encodeURIComponent('files(id,name,mimeType,size,modifiedTime)');
-    const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=${fields}&orderBy=name&supportsAllDrives=true&includeItemsFromAllDrives=true`;
-
-    const res = await fetch(url, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    });
-
-    const data = (await res.json()) as { files?: Array<{ id: string; [key: string]: unknown }> };
-
-    if (Array.isArray(data.files)) {
-      // Encode file IDs for security
-      data.files = data.files.map((file) => ({
-        ...file,
-        id: typeof file.id === 'string' ? btoa(file.id) : file.id,
-      }));
-    }
-
-    return NextResponse.json(data);
-  } catch (error) {
-    console.error('Error fetching resources:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch resources', files: [] },
-      { status: 500 }
-    );
+async function getDriveFiles() {
+  const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID;
+  if (!folderId || !process.env.GOOGLE_DRIVE_CLIENT_EMAIL || !process.env.GOOGLE_DRIVE_PRIVATE_KEY) {
+    return [];
   }
+  const accessToken = await getGoogleAccessToken();
+  const q = encodeURIComponent(`'${folderId}' in parents and trashed = false`);
+  const fields = encodeURIComponent('files(id,name,mimeType,size,modifiedTime)');
+  const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=${fields}&orderBy=name&supportsAllDrives=true&includeItemsFromAllDrives=true`;
+
+  const res = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  const data = (await res.json()) as { files?: Array<{ id: string; [key: string]: unknown }> };
+
+  if (!res.ok || !Array.isArray(data.files)) throw new Error('Drive listing failed');
+  return data.files;
+}
+
+async function getExternalLinks() {
+  const session = await auth();
+  const db = await getDB();
+  const { results } = await db.prepare(
+    `SELECT id, course_code, title, category, academic_year, drive_url, requires_dlsu_auth
+       FROM resources
+      WHERE source = 'external' AND archived = 0
+        AND (requires_dlsu_auth = 0 OR ? = 1)
+      ORDER BY title`
+  ).bind(session?.user?.email?.endsWith('@dlsu.edu.ph') ? 1 : 0).all<{
+    id: number;
+    course_code: string;
+    title: string;
+    category: string;
+    academic_year: string | null;
+    drive_url: string;
+    requires_dlsu_auth: number;
+  }>();
+  return results;
+}
+
+export async function GET() {
+  const [drive, links] = await Promise.allSettled([getDriveFiles(), getExternalLinks()]);
+  if (drive.status === 'rejected') console.error('Drive listing failed', drive.reason);
+  if (links.status === 'rejected') console.error('External listing failed', links.reason);
+
+  const rawFiles = drive.status === 'fulfilled' ? drive.value : [];
+  const driveIds = new Set(rawFiles.map(file => file.id));
+  const files = rawFiles.map(file => ({ ...file, id: btoa(file.id) }));
+  const external = [];
+  for (const row of links.status === 'fulfilled' ? links.value : []) {
+    if (!isResourceUrl(row.drive_url)) continue;
+    const url = new URL(row.drive_url);
+    if (url.hostname === 'drive.google.com' || url.hostname === 'docs.google.com') {
+      const id = url.pathname.match(/\/d\/([^/]+)/)?.[1] ?? url.searchParams.get('id');
+      if (id && driveIds.has(id)) continue;
+    }
+    external.push({ ...row, drive_url: url.href });
+  }
+
+  const failed = !files.length && !external.length &&
+    (drive.status === 'rejected' || links.status === 'rejected');
+  return NextResponse.json(
+    { files, external, error: failed ? 'Failed to fetch resources' : undefined },
+    { status: failed ? 500 : 200, headers: { 'Cache-Control': 'private, no-store' } }
+  );
 }

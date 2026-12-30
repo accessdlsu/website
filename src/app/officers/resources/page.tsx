@@ -1,42 +1,29 @@
-import PageHeader from "@/components/ui/page-header";
-import Placeholder from "@/components/ui/placeholder";
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
-import { getDB } from "@/lib/db";
+import cms from "../OfficerCms.module.css";
+import { requireOfficerOrRedirect } from "@/lib/requireOfficer";
+import ResourcesCmsClient from "./ResourcesCmsClient";
+import s from "./ResourcesCms.module.css";
 
 export default async function ResourceManagementPage() {
-  const session = await auth();
-
-  if (!session?.user?.email) {
-    redirect("/");
-  }
-
-  const DB = await getDB();
-
-  // Check if the user is an officer
-  const result = await DB.prepare(
-    "SELECT id, name, position FROM officers WHERE email = ?",
-  )
-    .bind(session.user.email)
-    .first();
-
-  if (!result) {
-    redirect("/");
-  }
+  await requireOfficerOrRedirect();
 
   return (
-    <main className="pt-40 pb-20 md:pt-28 px-6 max-w-7xl mx-auto">
-      <PageHeader
-        title="Resource Management"
-        description="Manage and organize ACCESS learning resources."
-      >
-        <Placeholder
-          icon="FileText"
-          title="Resource Administration"
-          message="The resource management system is under development. Soon you'll be able to upload, organize, and manage educational materials and resources."
-          cardSize="full"
-        />
-      </PageHeader>
+    <main className={`${s.stage} ${cms.console}`}>
+      <div className={s.inner}>
+        <header className={s.masthead}>
+          <div className={s.mastheadContent}>
+            <div className={s.mastheadTitle}>
+              <span className={s.eyebrow}>Arcane Library · Card Catalog</span>
+              <h1 className={s.title}>Reviewers & Resources</h1>
+              <p className={s.subtitle}>
+                Browse wooden course shelves, flip through spine-coded tomes by category or academic year, and file new cards from the enchantment desk.
+              </p>
+            </div>
+            <span className={s.mastheadMeta}>Course Shelf View</span>
+          </div>
+        </header>
+
+        <ResourcesCmsClient />
+      </div>
     </main>
   );
 }
