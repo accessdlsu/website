@@ -105,6 +105,11 @@ export default async function OfficerCmsHubPage() {
             <h2>Blog & Projects</h2>
             <p>Publish articles and showcase student projects.</p>
           </Link>
+          <Link href="/officers/dp-blast" className={s.moduleCard}>
+            <QuestIcon href="/officers/dp-blast" />
+            <h2>DP Blast Maker</h2>
+            <p>Manage campaign frames and captions.</p>
+          </Link>
           <Link href="/officers/challenges" className={s.moduleCard}>
             <QuestIcon href="/events/competitions" />
             <h2>Challenges & Rewards</h2>

@@ -220,7 +220,7 @@ export default async function AnalyticsDashboardPage() {
                   <div key={ev.id} className={s.meterRow}>
                     <div className={s.meterTop}>
                       <div className={s.meterLabelWrap}>
-                        <span className={s.meterName}>{ev.title}</span>
+                        <span translate="no" className={s.meterName}>{ev.title}</span>
                         <span className={s.statusTag} data-status={ev.status}>
                           {ev.status}
                         </span>
