@@ -1,0 +1,1017 @@
+/* 8-bit RPG Guild Hall — Members, Officers & Alumni Directory */
+.stage {
+  min-height: 100dvh;
+  padding: 9rem 1.5rem 5rem;
+  color: #ecf8f1;
+  font-family: var(--font-manrope), sans-serif;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(77, 240, 150, 0.11), transparent 36%),
+    radial-gradient(circle at 88% 12%, rgba(245, 196, 81, 0.09), transparent 34%),
+    radial-gradient(circle at 75% 88%, rgba(159, 140, 255, 0.09), transparent 40%),
+    repeating-linear-gradient(90deg, rgba(77, 240, 150, 0.04) 0 1px, transparent 1px 36px),
+    repeating-linear-gradient(0deg, rgba(77, 240, 150, 0.04) 0 1px, transparent 1px 36px),
+    linear-gradient(180deg, #07110d 0%, #0b1612 52%, #08120e 100%);
+}
+
+@media (min-width: 768px) {
+  :global(html[data-sidebar-pref="true"]) .stage {
+    padding-left: calc(18rem + 1.5rem) !important;
+    padding-right: 1.5rem;
+    padding-top: 0 !important;
+  }
+
+  :global(html[data-sidebar-pref="true"]) .stage > .inner {
+    padding-top: 2rem !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .stage {
+    padding-top: 7rem;
+  }
+}
+
+.inner {
+  container-type: inline-size;
+  max-width: 1140px;
+  margin: 0 auto;
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* Guild Hall Banner */
+.hero {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 26px;
+  background:
+    linear-gradient(125deg, rgba(77, 240, 150, 0.09), transparent 48%),
+    linear-gradient(245deg, rgba(245, 196, 81, 0.08), transparent 46%),
+    #10201a;
+  border: 2px solid #2f5c48;
+  box-shadow:
+    inset 0 2px rgba(77, 240, 150, 0.24),
+    inset 0 -4px #060e0a,
+    6px 6px 0 #040907;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    #4df096 0 18px,
+    #f5c451 18px 36px,
+    #9f8cff 36px 54px
+  );
+}
+
+.heroLeft {
+  display: grid;
+  gap: 10px;
+  max-width: 44rem;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 5px 10px;
+  background: #081510;
+  border: 2px solid #4df096;
+  color: #7bf7b0;
+  font: 400 8px / 1 var(--font-pixel), monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lanternDot {
+  width: 8px;
+  height: 8px;
+  background: #f5c451;
+  box-shadow: 0 0 8px #f5c451;
+}
+
+.title {
+  margin: 0;
+  font: 700 clamp(26px, 4vw, 38px) / 1.1 var(--font-poppins), sans-serif;
+  color: #f4fff8;
+  text-shadow: 3px 3px 0 #060e0a;
+}
+
+.subtitle {
+  margin: 0;
+  font: 500 15px / 1.5 var(--font-manrope), sans-serif;
+  color: #9ec5b2;
+}
+
+.heroChipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.crestPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  background: #091611;
+  border: 2px solid #355e4a;
+  font: 400 8px / 1 var(--font-pixel), monospace;
+  text-transform: uppercase;
+  color: #d7f2e3;
+}
+
+/* Guild Wings Tabs */
+.wingBar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.wingTab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 58px;
+  padding: 12px 16px;
+  background: #0e1c16;
+  border: 2px solid #294c3d;
+  box-shadow: 0 4px 0 #050c09;
+  color: #9bc0ad;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.wingTab:hover {
+  transform: translateY(-2px);
+  border-color: var(--wing-color, #4df096);
+  color: #eefbf3;
+}
+
+.wingTab[data-active="true"] {
+  background: #142b22;
+  border-color: var(--wing-color, #4df096);
+  box-shadow:
+    inset 0 2px rgba(255, 255, 255, 0.14),
+    inset 0 -3px var(--wing-color, #4df096),
+    0 4px 0 #050c09;
+  color: #ffffff;
+}
+
+.wingTab[data-wing="members"] {
+  --wing-color: #4df096;
+}
+
+.wingTab[data-wing="officers"] {
+  --wing-color: #f5c451;
+}
+
+.wingTab[data-wing="alumni"] {
+  --wing-color: #9f8cff;
+}
+
+.wingMeta {
+  display: grid;
+  gap: 4px;
+}
+
+.wingName {
+  font: 400 10px / 1.2 var(--font-pixel), monospace;
+  text-transform: uppercase;
+}
+
+.wingDesc {
+  font: 500 14px / 1.2 var(--font-manrope), sans-serif;
+  color: #84aa97;
+}
+
+.wingTab[data-active="true"] .wingDesc {
+  color: #c2e0d0;
+}
+
+.wingBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 26px;
+  padding: 0 8px;
+  background: #08140f;
+  border: 2px solid var(--wing-color, #4df096);
+  color: var(--wing-color, #4df096);
+  font: 400 9px / 1 var(--font-pixel), monospace;
+}
+
+/* Control Deck */
+.deck {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #0d1a14;
+  border: 2px solid #294b3c;
+  box-shadow: 4px 4px 0 #050b08;
+}
+
+.searchWrap {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.searchInput {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  background: #07110c;
+  border: 2px solid #2e5946;
+  border-radius: 0;
+  color: #eefaf3;
+  font: 500 15px / 1 var(--font-manrope), sans-serif;
+  outline: none;
+}
+
+.searchInput:focus {
+  border-color: #4df096;
+  box-shadow: 0 0 0 2px rgba(77, 240, 150, 0.2);
+}
+
+.deckActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Migration-Playground ButtonActions 8-bit Keys */
+.key {
+  min-width: 0;
+  max-width: 100%;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 12px 11px;
+  border-radius: 0;
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+  font: 800 15px / 1.35 var(--font-manrope), sans-serif;
+  color: #fffce8;
+  background: var(--face, #303b38);
+  box-shadow:
+    inset 0 3px #ffffff30,
+    inset 0 -4px #0004,
+    0 -2px #070e09,
+    2px 0 #070e09,
+    -2px 0 #070e09,
+    0 4px #070e09;
+  text-shadow: 0 2px #0006;
+}
+
+.key svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.key:focus-visible {
+  outline: 2px solid #ffd26b;
+  outline-offset: 4px;
+}
+
+.key:not(:disabled):hover {
+  filter: brightness(1.18);
+}
+
+.key:not(:disabled):active {
+  translate: 0 2px;
+}
+
+.key:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.primary {
+  --face: #39741f url("../../../components/site/terrain.svg") center bottom / auto 100% repeat-x;
+}
+
+.secondary {
+  --face: repeating-linear-gradient(90deg, #f1c274 0 4px, transparent 4px 9px) bottom / 100% 4px no-repeat,
+    linear-gradient(#364778, #253156);
+}
+
+.outline {
+  background: #101c18;
+  box-shadow: inset 0 0 0 2px #738c7e;
+  color: #ccf9da;
+}
+
+.outline:is(:hover, :focus-visible) {
+  box-shadow: inset 0 0 0 2px #8bdf54;
+}
+
+.destructive {
+  --face: #902d24 url("../../../components/site/lava.svg") center bottom / auto 12px repeat-x;
+}
+
+.cardKey {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+/* Roster Grid */
+.rosterGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+
+.rosterCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  background: #0f1e18;
+  border: 2px solid #2b4e3e;
+  box-shadow:
+    inset 0 2px rgba(255, 255, 255, 0.06),
+    5px 5px 0 #040907;
+}
+
+.rosterCard::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: var(--card-accent, #4df096);
+}
+
+.rosterCard[data-wing="officers"] {
+  --card-accent: #f5c451;
+}
+
+.rosterCard[data-wing="alumni"] {
+  --card-accent: #9f8cff;
+}
+
+.cardHead {
+  flex-wrap: wrap;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-left: 6px;
+}
+
+.avatarBox {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #08140f;
+  border: 2px solid var(--card-accent, #4df096);
+  box-shadow: 2px 2px 0 #040907;
+  color: var(--card-accent, #4df096);
+  font: 400 13px / 1 var(--font-pixel), monospace;
+}
+
+.cardIdentity {
+  min-width: min(100%, 140px);
+  flex: 1;
+  display: grid;
+  gap: 5px;
+}
+
+.cardName {
+  margin: 0;
+  font: 700 16px / 1.2 var(--font-manrope), sans-serif;
+  color: #f4fff8;
+  overflow-wrap: anywhere;
+}
+
+.cardSub {
+  margin: 0;
+  font: 500 14px / 1.3 var(--font-manrope), sans-serif;
+  color: #8fb4a1;
+  overflow-wrap: anywhere;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  font: 400 8px / 1.4 var(--font-pixel), monospace;
+  text-transform: uppercase;
+  border: 2px solid currentColor;
+  white-space: nowrap;
+}
+
+.statusBadge[data-status="active"] {
+  color: #4df096;
+  background: rgba(77, 240, 150, 0.1);
+}
+
+.statusBadge[data-status="pending"] {
+  color: #f5c451;
+  background: rgba(245, 196, 81, 0.1);
+}
+
+.statusBadge[data-status="inactive"] {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.1);
+}
+
+.statusBadge[data-status="featured"] {
+  color: #c8baff;
+  background: rgba(159, 140, 255, 0.14);
+}
+
+.statusBadge[data-status="officer"] {
+  color: #f5c451;
+  background: rgba(245, 196, 81, 0.12);
+}
+
+.statRows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-left: 6px;
+}
+
+.statCell {
+  background: #08140f;
+  border: 1px solid #224234;
+  padding: 8px 10px;
+  display: grid;
+  gap: 4px;
+}
+
+.statCellLabel {
+  font: 400 8px / 1.4 var(--font-pixel), monospace;
+  text-transform: uppercase;
+  color: #6f9884;
+}
+
+.statCellValue {
+  font: 600 14px / 1.25 var(--font-manrope), sans-serif;
+  color: #e6f6ed;
+  overflow-wrap: anywhere;
+}
+
+.cardNotes {
+  padding-left: 6px;
+  margin: 0;
+  font: 500 14px / 1.45 var(--font-manrope), sans-serif;
+  color: #9ec0ae;
+}
+
+.cardLink {
+  color: #c4b5fd;
+  text-decoration: none;
+  font: 600 14px / 1.2 var(--font-manrope), sans-serif;
+}
+
+.cardLink:hover {
+  text-decoration: underline;
+}
+
+.cardFooter {
+  margin-top: auto;
+  padding-top: 12px;
+  padding-left: 6px;
+  border-top: 1px dashed #294c3d;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Alerts & Empty States */
+.errorBanner {
+  padding: 12px 14px;
+  background: #2b1214;
+  border: 2px solid #f87171;
+  color: #fecaca;
+  font: 600 15px / 1.4 var(--font-manrope), sans-serif;
+}
+
+.empty {
+  padding: 40px 24px;
+  text-align: center;
+  background: #0d1a14;
+  border: 2px dashed #315a47;
+  display: grid;
+  gap: 8px;
+}
+
+.empty h3 {
+  margin: 0;
+  font: 400 12px / 1.4 var(--font-pixel), monospace;
+  color: #e8f8ef;
+}
+
+.empty p {
+  margin: 0;
+  font: 500 15px / 1.5 var(--font-manrope), sans-serif;
+  color: #8fb4a1;
+}
+
+/* Guild Hall Enlistment Modal (Migration EntryForms pattern) */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(3, 9, 7, 0.84);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal {
+  position: relative;
+  width: min(100%, 660px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  background:
+    linear-gradient(180deg, rgba(77, 240, 150, 0.08), transparent 22%),
+    #0e1d17;
+  border: 3px solid #4df096;
+  box-shadow:
+    inset 0 0 0 2px #143326,
+    8px 8px 0 #040907;
+  padding: 22px;
+  display: grid;
+  gap: 16px;
+}
+
+.modal[data-wing="officers"] {
+  border-color: #f5c451;
+  background:
+    linear-gradient(180deg, rgba(245, 196, 81, 0.08), transparent 22%),
+    #0e1d17;
+}
+
+.modal[data-wing="alumni"] {
+  border-color: #9f8cff;
+  background:
+    linear-gradient(180deg, rgba(159, 140, 255, 0.08), transparent 22%),
+    #0e1d17;
+}
+
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid #294c3d;
+}
+
+.dialogTitleWrap {
+  display: grid;
+  gap: 5px;
+}
+
+.dialogKicker {
+  font: 400 8px / 1.4 var(--font-pixel), monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f5c451;
+}
+
+.modalHeader h3 {
+  margin: 0;
+  color: #f4fff8;
+  text-shadow: 2px 2px 0 #040907;
+  font: 400 13px / 1.35 var(--font-pixel), monospace;
+  text-transform: uppercase;
+}
+
+.closeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  cursor: pointer;
+  background: #07110c;
+  color: #f5c451;
+  border: 2px solid #4df096;
+  box-shadow: 3px 3px 0 #040907;
+}
+
+.closeBtn:hover {
+  background: #143326;
+  color: #fffce8;
+}
+
+.closeBtn:focus-visible {
+  outline: 2px solid #f5c451;
+  outline-offset: 2px;
+}
+
+/* Live Guild Badge Preview */
+.previewCard {
+  --preview-accent: #4df096;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  background: #07120d;
+  border: 2px dashed #2e5946;
+}
+
+.previewCard[data-wing="officers"] {
+  --preview-accent: #f5c451;
+}
+
+.previewCard[data-wing="alumni"] {
+  --preview-accent: #9f8cff;
+}
+
+.previewAvatar {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0c1c15;
+  border: 2px solid var(--preview-accent);
+  box-shadow: 2px 2px 0 #040907;
+  color: var(--preview-accent);
+  font: 400 12px / 1 var(--font-pixel), monospace;
+}
+
+.previewMeta {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+
+.previewKicker {
+  font: 400 8px / 1.4 var(--font-pixel), monospace;
+  text-transform: uppercase;
+  color: #6fb88f;
+}
+
+.previewName {
+  font: 700 15px / 1.2 var(--font-manrope), sans-serif;
+  color: #f4fff8;
+  overflow-wrap: anywhere;
+}
+
+.previewSub {
+  font: 500 14px / 1.25 var(--font-manrope), sans-serif;
+  color: #8fb4a1;
+  overflow-wrap: anywhere;
+}
+
+/* Stepped Socket Form Inputs */
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.fullSpan {
+  grid-column: 1 / -1;
+}
+
+.field {
+  --signal: #4df096;
+  display: grid;
+  gap: 7px;
+}
+
+.field[data-error="true"] {
+  --signal: #ff7f7f;
+}
+
+.fieldLabel {
+  color: #ecf8f1;
+  font: 700 14px / 1.2 var(--font-manrope), sans-serif;
+}
+
+.socket {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  background: #07110c;
+  color: var(--signal);
+  border: 2px solid #2e5946;
+  box-shadow: inset 0 3px #030906, 0 2px #050c09;
+  clip-path: polygon(
+    4px 0,
+    100% 0,
+    100% calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    0 100%,
+    0 4px
+  );
+}
+
+.socketArea {
+  align-items: flex-start;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.field[data-error="true"] .socket {
+  border-color: #d4515b;
+}
+
+.socket:focus-within {
+  border-color: var(--signal);
+}
+
+.tag {
+  flex: none;
+  padding: 4px 6px;
+  background: rgba(77, 240, 150, 0.1);
+  border-bottom: 2px solid var(--signal);
+  font: 400 7.5px / 1.4 var(--font-pixel), monospace;
+  text-transform: uppercase;
+  color: var(--signal);
+  white-space: nowrap;
+}
+
+.socket input,
+.socket textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: #f4fff8;
+  caret-color: var(--signal);
+  font: 500 15px / 1.4 var(--font-manrope), sans-serif;
+  color-scheme: dark;
+}
+
+.socket input {
+  height: 42px;
+}
+
+.socket textarea {
+  min-height: 68px;
+  resize: vertical;
+}
+
+.socket input::placeholder,
+.socket textarea::placeholder {
+  color: #5f8673;
+}
+
+.fieldError {
+  font: 600 14px / 1.3 var(--font-manrope), sans-serif;
+  color: #fca5a5;
+}
+
+/* Custom 8-bit Status Chips & Toggle */
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.statusChip {
+  flex: 1 1 0;
+  min-height: 40px;
+  padding: 0 12px;
+  background: #07110c;
+  border: 2px solid #2b4e3e;
+  box-shadow: 0 3px 0 #040907;
+  color: #8fb4a1;
+  cursor: pointer;
+  font: 400 8px / 1 var(--font-pixel), monospace;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.statusChip:hover {
+  border-color: var(--chip-color, #4df096);
+  color: #f4fff8;
+}
+
+.statusChip[data-tone="active"] {
+  --chip-color: #4df096;
+}
+
+.statusChip[data-tone="pending"] {
+  --chip-color: #f5c451;
+}
+
+.statusChip[data-tone="inactive"] {
+  --chip-color: #f87171;
+}
+
+.statusChip[data-active="true"] {
+  background: #132c21;
+  border-color: var(--chip-color, #4df096);
+  color: var(--chip-color, #4df096);
+  box-shadow: inset 0 -3px var(--chip-color, #4df096), 0 3px 0 #040907;
+}
+
+.roleChipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.roleChip {
+  min-height: 36px;
+  padding: 0 11px;
+  background: #07110c;
+  border: 2px solid #2b4e3e;
+  box-shadow: 0 3px 0 #040907;
+  color: #a6cbb8;
+  cursor: pointer;
+  font: 400 8px / 1.4 var(--font-pixel), monospace;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.roleChip:hover {
+  border-color: #f5c451;
+  color: #fffaf0;
+}
+
+.roleChip[data-active="true"] {
+  background: #2b2310;
+  border-color: #f5c451;
+  color: #ffe28a;
+  box-shadow: inset 0 -3px #f5c451, 0 3px 0 #040907;
+}
+
+.rolePreviewLine {
+  padding: 8px 12px;
+  background: #07120d;
+  border: 1px dashed #355e4a;
+  font: 500 14px / 1.3 var(--font-manrope), sans-serif;
+  color: #9ec5b2;
+}
+
+.rolePreviewLine strong {
+  color: #f5c451;
+}
+
+.ayBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ayChip {
+  min-height: 34px;
+  padding: 0 12px;
+  background: #08140f;
+  border: 2px solid #294c3d;
+  box-shadow: 0 3px 0 #040907;
+  color: #9ec5b2;
+  cursor: pointer;
+  font: 400 8px / 1.4 var(--font-pixel), monospace;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ayChip:hover {
+  border-color: #4df096;
+  color: #f4fff8;
+}
+
+.ayChip[data-active="true"] {
+  background: #132c21;
+  border-color: #4df096;
+  color: #7bf7b0;
+  box-shadow: inset 0 -3px #4df096, 0 3px 0 #040907;
+}
+
+.toggleBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  background: #07110c;
+  border: 2px solid #2e5946;
+  box-shadow: 0 3px 0 #040907;
+  color: #cde8d9;
+  cursor: pointer;
+  font: 600 15px / 1.2 var(--font-manrope), sans-serif;
+}
+
+.toggleBtn[data-active="true"] {
+  border-color: #9f8cff;
+  background: #1c1630;
+  color: #ece6ff;
+}
+
+.togglePip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border: 2px solid #3c6e57;
+  font: 400 8px / 1.4 var(--font-pixel), monospace;
+  text-transform: uppercase;
+  color: #8fb4a1;
+}
+
+.toggleBtn[data-active="true"] .togglePip {
+  border-color: #9f8cff;
+  background: rgba(159, 140, 255, 0.2);
+  color: #d8ceff;
+}
+
+.modalActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 14px;
+  margin-top: 4px;
+  border-top: 1px dashed #294c3d;
+}
+
+@media (max-width: 640px) {
+  .stage {
+    padding: 6.5rem 0.9rem 4rem;
+  }
+}
+
+@container (max-width: 640px) {
+  .hero {
+    padding: 18px 16px;
+  }
+
+  .wingBar {
+    grid-template-columns: 1fr;
+  }
+
+  .deck {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .searchWrap {
+    flex: 1 1 auto;
+  }
+
+  .deckActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .statRows {
+    grid-template-columns: 1fr;
+  }
+
+  .modal {
+    padding: 16px;
+  }
+
+  .modalActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

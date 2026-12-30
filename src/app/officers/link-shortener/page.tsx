@@ -1,38 +1,27 @@
-import { redirect } from 'next/navigation';
-import { auth } from '@/lib/auth';
-import { getDB } from '@/lib/db';
-import { PageHeader } from '@/components/ui/page-header';
-import LinkShortenerClient from './LinkShortenerClient';
+import cms from "../OfficerCms.module.css";
+import { QuestIcon } from "@/components/site/QuestIcon";
+import { requireOfficerOrRedirect } from "@/lib/requireOfficer";
+import LinkShortenerClient from "./LinkShortenerClient";
+import s from "./LinkShortener.module.css";
 
 export default async function LinkShortenerPage() {
-  const session = await auth();
-
-  if (!session?.user?.email) {
-    redirect('/');
-  }
-
-  const DB = await getDB();
-
-  // Check if the user is an officer
-  const result = await DB.prepare(
-    'SELECT id, name, position FROM officers WHERE email = ?'
-  ).bind(session.user.email).first();
-
-  if (!result) {
-    redirect('/');
-  }
+  await requireOfficerOrRedirect();
 
   return (
-    <main className="min-h-screen bg-[#0e1914] pt-40 pb-20 md:pt-28 px-6 text-[#edf8e6]">
-      <div className="max-w-5xl mx-auto">
-        <PageHeader
-          title="Link Shortener"
-          description="Create and manage shortened links for ACCESS resources and events."
-        >
-          <span className="inline-flex items-center border-2 border-[#48654c] bg-[#18281f] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#b3ed79] [font-family:var(--font-pixel,monospace)]">
-            Officer Tools
-          </span>
-        </PageHeader>
+    <main className={`${s.stage} ${cms.console}`}>
+      <div className={s.inner}>
+        <header className={s.hero}>
+          <div className={s.heroLeft}>
+            <span className={s.kicker}>
+              <span className={s.signalDot} aria-hidden />
+              Warp Relay · Switchboard
+            </span>
+            <h1 className={s.title}><QuestIcon href="/officers/link-shortener" />Link Shortener</h1>
+            <p className={s.subtitle}>
+              Route long event forms, Drive folders, and resource decks through custom short slugs with live click telemetry and optional expiration gates.
+            </p>
+          </div>
+        </header>
 
         <LinkShortenerClient />
       </div>

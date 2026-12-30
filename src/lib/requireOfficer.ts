@@ -24,7 +24,14 @@ export async function requireOfficer(): Promise<OfficerContext | null> {
 
   const db = await getDB();
   const officer = await db
-    .prepare("SELECT id, name, email, position FROM officers WHERE email = ?")
+    .prepare(
+      `SELECT id, name, email, position
+         FROM officers
+        WHERE LOWER(email) = LOWER(?)
+          AND (archived = 0 OR LOWER(email) = 'access@dlsu.edu.ph')
+        ORDER BY id DESC
+        LIMIT 1`
+    )
     .bind(email)
     .first<OfficerRecord>();
 
@@ -52,7 +59,14 @@ export async function requireOfficerApi(): Promise<
 
   const db = await getDB();
   const officer = await db
-    .prepare("SELECT id, name, email, position FROM officers WHERE email = ?")
+    .prepare(
+      `SELECT id, name, email, position
+         FROM officers
+        WHERE LOWER(email) = LOWER(?)
+          AND (archived = 0 OR LOWER(email) = 'access@dlsu.edu.ph')
+        ORDER BY id DESC
+        LIMIT 1`
+    )
     .bind(email)
     .first<OfficerRecord>();
 

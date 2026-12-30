@@ -1,42 +1,58 @@
-import PageHeader from "@/components/ui/page-header";
-import Placeholder from "@/components/ui/placeholder";
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
-import { getDB } from "@/lib/db";
+import cms from "../OfficerCms.module.css";
+import { QuestIcon } from "@/components/site/QuestIcon";
+import { requireOfficerOrRedirect } from "@/lib/requireOfficer";
+import DirectoryCmsClient from "./DirectoryCmsClient";
+import s from "./DirectoryCms.module.css";
+
+async function safeCount(
+  db: Awaited<ReturnType<typeof requireOfficerOrRedirect>>["db"],
+  sql: string
+) {
+  try {
+    const row = await db.prepare(sql).first<{ count: number }>();
+    return Number(row?.count ?? 0);
+  } catch {
+    return 0;
+  }
+}
 
 export default async function MemberManagementPage() {
-  const session = await auth();
+  const { officer, db } = await requireOfficerOrRedirect();
 
-  if (!session?.user?.email) {
-    redirect("/");
-  }
-
-  const DB = await getDB();
-
-  // Check if the user is an officer
-  const result = await DB.prepare(
-    "SELECT id, name, position FROM officers WHERE email = ?",
-  )
-    .bind(session.user.email)
-    .first();
-
-  if (!result) {
-    redirect("/");
-  }
+  const [memberCount, officerCount, alumniCount] = await Promise.all([
+    safeCount(db, "SELECT COUNT(*) AS count FROM members"),
+    safeCount(db, "SELECT COUNT(*) AS count FROM officers"),
+    safeCount(db, "SELECT COUNT(*) AS count FROM alumni"),
+  ]);
 
   return (
-    <main className="pt-40 pb-20 md:pt-28 px-6 max-w-7xl mx-auto">
-      <PageHeader
-        title="Member Management"
-        description="Manage ACCESS member records and applications."
-      >
-        <Placeholder
-          icon="UserCheck"
-          title="Member Administration"
-          message="The member management system is under development. Soon you'll be able to review applications, manage member status, and update member information."
-          cardSize="full"
+    <main className={`${s.stage} ${cms.console}`}>
+      <div className={s.inner}>
+        <header className={s.hero}>
+          <div className={s.heroLeft}>
+            <span className={s.kicker}>
+              <span className={s.lanternDot} aria-hidden="true" />
+              RPG Guild Hall · Directory Registry
+            </span>
+            <h1 className={s.title}><QuestIcon href="/officers/members" />Members, Officers &amp; Alumni</h1>
+            <p className={s.subtitle}>
+              Manage guild rosters, officer board clearance, and the alumni network with instant CSV exports.
+            </p>
+          </div>
+          <div className={s.heroChipRow}>
+            <span className={s.crestPill}>Guild Master: {officer.name}</span>
+          </div>
+        </header>
+
+        <DirectoryCmsClient
+          currentOfficerEmail={officer.email}
+          initialCounts={{
+            members: memberCount,
+            officers: officerCount,
+            alumni: alumniCount,
+          }}
         />
-      </PageHeader>
+      </div>
     </main>
   );
 }

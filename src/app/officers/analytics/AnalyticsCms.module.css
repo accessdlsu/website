@@ -1,0 +1,351 @@
+/* 8-bit Mission Control CRT — Organization Analytics */
+.stage {
+  min-height: 100dvh;
+  padding: 9rem 1.5rem 5rem;
+  color: #dcffe6;
+  font-family: var(--font-manrope), sans-serif;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(86, 240, 138, 0.03) 0 1px,
+      transparent 1px 4px
+    ),
+    radial-gradient(circle at 15% 12%, rgba(86, 240, 138, 0.1), transparent 36%),
+    radial-gradient(circle at 86% 20%, rgba(255, 190, 59, 0.09), transparent 34%),
+    linear-gradient(180deg, #060a08 0%, #09120d 55%, #060b08 100%);
+}
+
+@media (min-width: 768px) {
+  :global(html[data-sidebar-pref="true"]) .stage {
+    padding-left: calc(18rem + 1.5rem) !important;
+    padding-right: 1.5rem;
+    padding-top: 0 !important;
+  }
+
+  :global(html[data-sidebar-pref="true"]) .stage > .inner {
+    padding-top: 2rem !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .stage {
+    padding-top: 7rem;
+  }
+}
+
+.inner {
+  container-type: inline-size;
+  max-width: 1140px;
+  margin: 0 auto;
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* CRT Console Header */
+.hero {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px 26px;
+  background:
+    linear-gradient(90deg, rgba(86, 240, 138, 0.08), transparent 60%),
+    #0b1610;
+  border: 2px solid #2b6e44;
+  box-shadow:
+    inset 0 2px rgba(86, 240, 138, 0.25),
+    inset 0 -3px #040906,
+    6px 6px 0 #020503;
+}
+
+.heroLeft {
+  display: grid;
+  gap: 10px;
+  max-width: 44rem;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 5px 10px;
+  background: #050e09;
+  border: 2px solid #56f08a;
+  color: #56f08a;
+  font: 400 8px / 1 var(--font-pixel), monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pulseDot {
+  width: 8px;
+  height: 8px;
+  background: #ffbe3b;
+  box-shadow: 0 0 8px #ffbe3b;
+}
+
+.title {
+  margin: 0;
+  font: 700 clamp(26px, 4vw, 38px) / 1.1 var(--font-poppins), sans-serif;
+  color: #effff4;
+  text-shadow: 3px 3px 0 #040906;
+}
+
+.subtitle {
+  margin: 0;
+  font: 500 15px / 1.5 var(--font-manrope), sans-serif;
+  color: #8cc49e;
+}
+
+.livePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  background: #050d08;
+  border: 2px solid #ffbe3b;
+  color: #ffd373;
+  font: 400 8px / 1 var(--font-pixel), monospace;
+  text-transform: uppercase;
+}
+
+/* Telemetry Readout Grid */
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.kpiCard {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  background: #0a140e;
+  border: 2px solid #245736;
+  box-shadow: 4px 4px 0 #020503;
+}
+
+.kpiCard::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--meter-color, #56f08a);
+}
+
+.kpiCard[data-tone="amber"] {
+  --meter-color: #ffbe3b;
+}
+
+.kpiLabel {
+  font: 400 7.5px / 1.3 var(--font-pixel), monospace;
+  text-transform: uppercase;
+  color: #7eb890;
+}
+
+.kpiValue {
+  font: 700 28px / 1.1 var(--font-manrope), sans-serif;
+  color: #effff4;
+}
+
+.kpiSub {
+  font: 500 14px / 1.3 var(--font-manrope), sans-serif;
+  color: #6d9e7d;
+}
+
+/* Two-Column CRT Panels */
+.panelGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.panelFull {
+  grid-column: 1 / -1;
+}
+
+.panel {
+  background: #0a140e;
+  border: 2px solid #265c39;
+  box-shadow:
+    inset 0 2px rgba(86, 240, 138, 0.14),
+    5px 5px 0 #020503;
+  padding: 18px 20px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed #1e4b2e;
+}
+
+.panelTitle {
+  margin: 0;
+  font: 400 10.5px / 1.3 var(--font-pixel), monospace;
+  text-transform: uppercase;
+  color: #56f08a;
+}
+
+.panelMeta {
+  font: 400 8px / 1.4 var(--font-pixel), monospace;
+  text-transform: uppercase;
+  color: #ffbe3b;
+}
+
+/* Pixel Bar Meters */
+.meterList {
+  display: grid;
+  gap: 12px;
+}
+
+.meterRow {
+  display: grid;
+  gap: 6px;
+}
+
+.meterTop {
+  flex-wrap: wrap;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.meterLabelWrap {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.meterName {
+  font: 700 15px / 1.25 var(--font-manrope), sans-serif;
+  color: #effff4;
+  overflow-wrap: anywhere;
+}
+
+.meterSub {
+  font: 500 14px / 1.2 var(--font-manrope), sans-serif;
+  color: #77a887;
+  overflow-wrap: anywhere;
+}
+
+.meterVal {
+  flex: 0 0 auto;
+  font: 400 9px / 1 var(--font-pixel), monospace;
+  color: #ffbe3b;
+}
+
+.meterTrack {
+  height: 16px;
+  background: #040906;
+  border: 2px solid #1e492d;
+  padding: 2px;
+}
+
+.meterFill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #56f08a 0 10px,
+    #2ab95d 10px 12px
+  );
+  min-width: 4px;
+}
+
+.meterFill[data-tone="amber"] {
+  background: repeating-linear-gradient(
+    90deg,
+    #ffbe3b 0 10px,
+    #d48d11 10px 12px
+  );
+}
+
+.meterFill[data-tone="muted"] {
+  background: repeating-linear-gradient(
+    90deg,
+    #6b8573 0 10px,
+    #45594b 10px 12px
+  );
+}
+
+.statusTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 6px;
+  font: 400 8px / 1.4 var(--font-pixel), monospace;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+}
+
+.statusTag[data-status="published"],
+.statusTag[data-status="active"] {
+  color: #56f08a;
+}
+
+.statusTag[data-status="draft"],
+.statusTag[data-status="pending"] {
+  color: #ffbe3b;
+}
+
+.statusTag[data-status="archived"],
+.statusTag[data-status="inactive"] {
+  color: #9bb3a3;
+}
+
+.empty {
+  padding: 24px 16px;
+  text-align: center;
+  background: #060d09;
+  border: 2px dashed #1f4d2f;
+  color: #7eb28f;
+  font: 500 15px / 1.4 var(--font-manrope), sans-serif;
+}
+
+@container (max-width: 900px) {
+  .panelGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .stage {
+    padding: 6.5rem 0.9rem 4rem;
+  }
+}
+
+@container (max-width: 640px) {
+  .hero {
+    padding: 18px 16px;
+  }
+
+  .kpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .kpiCard {
+    padding: 12px 14px;
+  }
+
+  .kpiValue {
+    font-size: 22px;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+}
