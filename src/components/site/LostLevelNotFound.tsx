@@ -98,12 +98,12 @@ export function LostLevelNotFound({ requestedPath }: { requestedPath?: string })
 
   if (mode === null) {
     return (
-      <section className={s.level} aria-label="404 Page not found" style={{ background: "#0a0c10" }} />
+      <section className={s.level} data-not-found aria-label="404 Page not found" style={{ background: "#0a0c10" }} />
     );
   }
 
   return (
-    <section className={s.level} data-mode={mode} data-won={isWon} aria-label="404 Page not found">
+    <section className={s.level} data-mode={mode} data-won={isWon} data-not-found aria-label="404 Page not found">
       <div className={s.hudBar}>
         <div className={`${s.inner} ${s.hud}`}>
           <span>{currentMeta.world}</span>

@@ -1,5 +1,7 @@
 "use client";
 
+import { WavingAce } from "./WavingAce";
+import { useEffect, useRef } from "react";
 import { useLanguage } from "@/components/site/Language";
 import Link from "next/link";
 import { githubPixelPath } from "./githubPixelPath";
@@ -15,8 +17,21 @@ const socials = [
 
 export function SiteFooter() {
   const language = useLanguage();
+  const footer = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      document.body.toggleAttribute("data-site-footer-visible", entry.isIntersecting);
+    });
+    if (footer.current) observer.observe(footer.current);
+    return () => {
+      observer.disconnect();
+      document.body.removeAttribute("data-site-footer-visible");
+    };
+  }, []);
+
   return (
-    <footer lang={language} className={styles.footer}>
+    <footer ref={footer} lang={language} className={styles.footer}>
       <div aria-hidden className={styles.magma}><span /><span /><span /></div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -24,7 +39,7 @@ export function SiteFooter() {
             <span aria-hidden className={`${styles.emblem} size-8 bg-white`} />
             <span className={styles.wordmark}>ACCESS DLSU</span>
           </Link>
-          <p lang="en" className="text-xs text-[#ebd5b2]">© {new Date().getFullYear()} The Association of Computer Engineering Students</p>
+          <p className="text-xs text-[#ebd5b2]">© {new Date().getFullYear()} The Association of Computer Engineering Students</p>
           <p className="mt-1 text-xs text-[#ebd5b2]/80">
             {language === "fil" ? "Ginawa ang website ni" : "Website made by"}{" "}
             <a
@@ -48,15 +63,7 @@ export function SiteFooter() {
               </svg>
               <svg className={styles.socialEffect} width="40" height="28" viewBox="0 0 20 14" shapeRendering="crispEdges" aria-hidden>
                 {name === "Email" && <g className={styles.mailAce}>
-                  <path fill="#092220" d="M7 0h4v1h1v2h1v3h1v8H3V9h1V6h1V3h1V1h1z" />
-                  <path fill="#16ba83" d="M7 1h4v2h1v4h1v6H4V9h1V7h1V3h1z" />
-                  <path fill="#fff" d="M7 2h4v4H7zm0 6h4v1H7z" />
-                  <path fill="#193455" d="M8 3h2v3H8zM6 7h1v1h4V7h1v1h-1v1H7V8H6z" />
-                  <path fill="#09533f" d="M8 10h2v1h1v2h-1v-1H8v1H7v-2h1z" />
-                  <g className={styles.wave}>
-                    <path fill="#092220" d="M13 9h1V5h1V4h3v1h1v4h-1v2h-2v1h-3z"/>
-                    <path fill="#21d698" d="M13 10h2V6h1V5h1v1h1v2h-1v2h-2v1h-2z"/>
-                  </g>
+                  <WavingAce hand={styles.wave} />
                 </g>}
                 {name === "Facebook" && <>
                   <path className={styles.like} fill="#80c9ff" d="M1 7h2v6H1zm3 0h1V5h1V3h2v4h3v4h-1v2H4z" />

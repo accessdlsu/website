@@ -1,0 +1,148 @@
+.deck {
+  --signal: #bbf879;
+  --lit: #253f25;
+}
+
+.deck[data-amber="true"] {
+  --signal: #ffd074;
+  --lit: #47361d;
+}
+
+.popup {
+  color: #e8f3e7;
+  font: 500 15px/1.45 var(--font-manrope), sans-serif;
+  background: #101e17;
+  border: 2px solid #506b56;
+  border-radius: 4px;
+  box-shadow: inset 0 3px #344b3b, 0 5px #23382a, 0 8px #060c08;
+}
+
+.panel header, .panel footer, .search, .list > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.panel button:hover {
+  border-color: var(--signal);
+}
+
+
+.deck button:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 4px;
+}
+
+.deck small {
+  display: block;
+  color: var(--signal);
+  font: 9px/1.6 var(--font-pixel), monospace;
+  letter-spacing: .06em;
+  margin-bottom: 4px;
+}
+
+.deck svg, .search span, .list b {
+  color: var(--signal);
+  flex: none;
+}
+
+.list span {
+  flex: 1 1 150px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.panel button {
+  color: #d3e2d4;
+  padding: 5px 9px;
+  font: 600 12px/1.5 monospace;
+  background: #0a130e;
+  border: 1px solid #617865;
+  border-bottom-width: 3px;
+  border-radius: 3px;
+}
+
+.popup {
+  width: min(530px, 94vw);
+  max-height: 90dvh;
+  margin: auto;
+  padding: 0;
+}
+
+.popup::backdrop {
+  background: #030906dc;
+}
+
+.panel header, .panel footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+}
+
+.panel header::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--signal);
+  box-shadow: 0 0 9px var(--signal);
+}
+
+.panel header small {
+  margin: 0 auto 0 0;
+}
+
+.panel button {
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.search {
+  margin: 0 12px;
+  padding: 12px;
+  color: var(--signal);
+  background: #060e09;
+  border: 2px solid #435d48;
+  font: bold 17px monospace;
+}
+
+.search:focus-within {
+  border-color: var(--signal);
+}
+
+.search input {
+  min-width: 0;
+  width: 100%;
+  font: 16px/1.5 var(--font-manrope), sans-serif;
+  background: transparent;
+  color: #f3ffef;
+  outline: none;
+}
+
+.search input::placeholder {
+  color: #9fb5a5;
+}
+
+.list {
+  padding: 8px 12px;
+  max-height: 48dvh;
+  overflow: auto;
+}
+
+.list > div {
+  border-left: 3px solid transparent;
+  padding: 10px;
+  cursor: pointer;
+}
+
+.list [aria-selected="true"] {
+  background: var(--lit);
+  border-color: var(--signal);
+}
+
+.panel footer {
+  border-top: 1px solid #375040;
+  color: #b3cbb8;
+  font-size: 12px;
+  gap: 6px;
+}

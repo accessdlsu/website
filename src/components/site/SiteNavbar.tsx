@@ -2,7 +2,9 @@
 
 import { useLanguage } from "@/components/site/Language";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { CommandDeck } from "./CommandDeck";
+import { translator } from "@/lib/locale";
+import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { flushSync } from "react-dom";
 import { Menu } from "lucide-react";
@@ -29,11 +31,11 @@ function subscribeSidebarPref(onChange: () => void) {
     onChange();
   };
   window.addEventListener(SIDEBAR_PREF_EVENT, onChange);
-  window.addEventListener("storage", onChange);
+  window.addEventListener("storage", onMediaChange);
   desktop.addEventListener("change", onMediaChange);
   return () => {
     window.removeEventListener(SIDEBAR_PREF_EVENT, onChange);
-    window.removeEventListener("storage", onChange);
+    window.removeEventListener("storage", onMediaChange);
     desktop.removeEventListener("change", onMediaChange);
   };
 }
@@ -190,6 +192,56 @@ export function SiteNavbar() {
   const sidebar = useSyncExternalStore(subscribeSidebarPref, getSidebarPref, () => false);
   const [animateSidebar, setAnimateSidebar] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+  const searchDialog = useRef<HTMLDialogElement>(null);
+  const [catalog, setCatalog] = useState<{ language: string; translate: (text: string) => string }>();
+  useEffect(() => {
+    if (language !== "zh-Hans" && language !== "zh-Hant") return;
+    let cancelled = false;
+    const messages = language === "zh-Hans" ? import("@/lib/locales/zh-Hans.json") : import("@/lib/locales/zh-Hant.json");
+    void messages.then(({ default: labels }) => {
+      if (!cancelled) setCatalog({ language, translate: translator(labels, language) });
+    });
+    return () => { cancelled = true; };
+  }, [language]);
+
+  const pages = useMemo(() => {
+    const translate = (text: string) => catalog?.language === language ? catalog.translate(text) : text;
+    const pages = activeSections.flatMap(section => {
+      const links = section.href ? [{ label: section.label, href: section.href }]
+        : section.dropdownContent?.flatMap(group => group.items) ?? [];
+      return links.map(({ label, href }) => ({
+        code: translate(section.label), title: translate(label), href, keywords: section.label + " " + label,
+      }));
+    });
+    if (!isCms) pages.unshift({
+      code: "ACCESS", title: translate(fil ? "Simula" : "Home"), href: "/", keywords: "Home",
+    });
+    return pages;
+  }, [activeSections, catalog, language, fil, isCms]);
+
+  function openSearch() {
+    setPanel(null);
+    setError(null);
+    searchDialog.current?.showModal();
+    searchDialog.current?.querySelector("input")?.focus();
+  }
+
+  useEffect(() => {
+    function shortcut(event: KeyboardEvent) {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k" || event.altKey || event.shiftKey) return;
+      if (searchDialog.current?.open) {
+        event.preventDefault();
+        if (!event.repeat) searchDialog.current.close();
+        return;
+      }
+      if (event.repeat || event.defaultPrevented || document.querySelector('dialog[open], [aria-modal="true"]')) return;
+      event.preventDefault();
+      openSearch();
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
   const visiblePanel = useExitingPanel(panel);
   const visibleError = useExitingPanel(error);
 
@@ -425,6 +477,13 @@ export function SiteNavbar() {
           <Menu aria-hidden className="size-5" />
         </button>
       </nav>
+      <button type="button" className={`${styles.pill} ${styles.search} ${focus}`}
+        aria-label={fil ? "Maghanap" : "Search"} title={fil ? "Maghanap (Ctrl/⌘ K)" : "Search (Ctrl/⌘ K)"}
+        aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" onClick={openSearch}>
+        <svg aria-hidden width="24" height="24" viewBox="0 0 12 12" shapeRendering="crispEdges">
+          <path fill="currentColor" fillRule="evenodd" d="M3 1h5v1h1v1h1v5H9v1h1v1h1v2H9v-1H8v-1H7V9H3V8H2V7H1V3h1V2h1zM3 3v4h5V3z" />
+        </svg>
+      </button>
       <AccountPill open={panel === "account"} visible={visiblePanel === "account"} onToggle={() => toggle("account")} />
       {visibleError && (
         <div role="alert" inert={!error} className={`${styles.panel} absolute inset-x-0 top-full z-[60] mt-3`}>
@@ -435,6 +494,7 @@ export function SiteNavbar() {
         </div>
       )}
     </header>
+    <CommandDeck dialog={searchDialog} pages={pages} language={language} navigate={href => router.push(href)} />
     {showTop && !visiblePanel && !visibleError && (
       <button ref={backTop} type="button" lang={language} aria-label={backLabel} title={backLabel}
         className={styles.backTop}

@@ -8,6 +8,21 @@ const glyphs = {
       <path fill="#f2ffdd" d="M2 4h20v1H2zm13 4h3v1h-3z" />
     </>
   ),
+  "/dp-blast": (
+    <>
+      <path fill="#ffd276" d="M2 2h20v20H2z" />
+      <path fill="#14344a" d="M4 4h16v16H4z" />
+      <path fill="#75eac3" d="M9 6h6v6H9zm-2 8h10v2h2v4H5v-4h2z" />
+    </>
+  ),
+  "/bingo": (
+    <>
+      <path fill="#e9c3ff" d="M2 2h20v20H2z" />
+      <path fill="#412852" d="M4 4h16v16H4z" />
+      <path fill="#ffdb76" d="M5 5h4v4H5zm5 5h4v4h-4zm5 5h4v4h-4z" />
+      <path fill="#80ffd1" d="M15 5h4v4h-4zM5 15h4v4H5z" />
+    </>
+  ),
   "/place": (
     <>
       <path fill="#defff3" d="M2 2h20v20H2z" />
@@ -104,7 +119,7 @@ const glyphs = {
       <path fill="#56e0a0" d="M20 4h2v3h-2zM20 9h4v2h-4zM20 13h2v3h-2z" />
     </>
   ),
-  "/events/upcoming": (
+  "/events": (
     <>
       <rect x="3" y="5" width="18" height="16" fill="#123b45" />
       <rect x="5" y="7" width="14" height="12" fill="#46bfd0" />
@@ -119,40 +134,6 @@ const glyphs = {
       <rect x="15" y="15" width="2" height="2" fill="#f48562" />
       <rect x="10" y="1" width="4" height="2" fill="#f4d36a" />
       <rect x="11" y="0" width="2" height="1" fill="#fff3bd" />
-    </>
-  ),
-  "/events/past": (
-    <>
-      <rect x="6" y="3" width="12" height="2" fill="#5d3d7e" />
-      <rect x="4" y="5" width="16" height="3" fill="#754c9e" />
-      <rect x="3" y="8" width="18" height="8" fill="#3c295d" />
-      <rect x="5" y="16" width="14" height="3" fill="#754c9e" />
-      <rect x="7" y="19" width="10" height="2" fill="#5d3d7e" />
-      <rect x="10" y="6" width="4" height="2" fill="#f4d36a" />
-      <rect x="8" y="8" width="8" height="2" fill="#f4d36a" />
-      <rect x="8" y="10" width="2" height="5" fill="#65c9dd" />
-      <rect x="10" y="13" width="5" height="2" fill="#65c9dd" />
-      <rect x="16" y="10" width="2" height="2" fill="#f48562" />
-      <rect x="18" y="12" width="2" height="2" fill="#f48562" />
-      <rect x="20" y="14" width="2" height="2" fill="#f48562" />
-      <rect x="15" y="8" width="2" height="2" fill="#f48562" />
-    </>
-  ),
-  "/events/workshops": (
-    <>
-      <rect x="3" y="4" width="10" height="5" fill="#f0a04b" />
-      <rect x="5" y="2" width="6" height="2" fill="#ffd36a" />
-      <rect x="3" y="9" width="4" height="2" fill="#8a4d28" />
-      <rect x="6" y="10" width="3" height="3" fill="#8a4d28" />
-      <rect x="9" y="12" width="3" height="3" fill="#8a4d28" />
-      <rect x="12" y="14" width="3" height="3" fill="#8a4d28" />
-      <rect x="15" y="16" width="3" height="3" fill="#8a4d28" />
-      <rect x="18" y="18" width="3" height="3" fill="#8a4d28" />
-      <rect x="15" y="5" width="6" height="3" fill="#4fc4cc" />
-      <rect x="13" y="8" width="8" height="3" fill="#4fc4cc" />
-      <rect x="14" y="11" width="6" height="3" fill="#17656e" />
-      <rect x="15" y="14" width="4" height="2" fill="#ffd36a" />
-      <rect x="4" y="20" width="8" height="2" fill="#f0a04b" />
     </>
   ),
   "/events/competitions": (
@@ -356,8 +337,9 @@ const glyphs = {
 };
 
 const aliases: Record<string, keyof typeof glyphs> = {
+  "/officers/dp-blast": "/dp-blast",
   "/officers/announcements": "/announcements",
-  "/officers/events": "/events/upcoming",
+  "/officers/events": "/events",
   "/officers/posts": "/blog",
   "/officers/challenges": "/events/competitions",
   "/officers/polls": "/members/polls",

@@ -1,3 +1,4 @@
+import type { Language } from "@/lib/locale";
 import {
   Info,
   Grid3X3,
@@ -6,8 +7,6 @@ import {
   GraduationCap,
   Users,
   Trophy,
-  History,
-  Wrench,
   Award,
   Library,
   Video,
@@ -23,7 +22,7 @@ import {
 } from "lucide-react";
 import type { NavItem } from "@/components/ui/navbar";
 
-export const getSiteNav = (language: "en" | "fil"): NavItem[] => [
+export const getSiteNav = (language: Language): NavItem[] => [
   {
     id: "about",
     label: language === "fil" ? "Tungkol" : "About Us",
@@ -35,6 +34,14 @@ export const getSiteNav = (language: "en" | "fil"): NavItem[] => [
         items: [
           { label: language === "fil" ? "Tungkol sa ACCESS" : "About ACCESS", href: "/about-us", icon: Info },
           { label: "Blog", href: "/blog", icon: Library },
+
+        ],
+      },
+      {
+        title: language === "fil" ? "Laro at likha" : "Play & create",
+        items: [
+          { label: "DP Blast Maker", href: "/dp-blast", icon: FolderOpen },
+          { label: "Bingo", href: "/bingo", icon: Grid3X3 },
           { label: "Pixel Plaza", href: "/place", icon: Grid3X3 },
         ],
       },
@@ -55,16 +62,9 @@ export const getSiteNav = (language: "en" | "fil"): NavItem[] => [
       {
         title: language === "fil" ? "Mga Kaganapan" : "Browse Events",
         items: [
-          { label: language === "fil" ? "Mga Anunsyo" : "Announcements", href: "/announcements", icon: Megaphone },
-          { label: language === "fil" ? "Mga Nalalapit na Ganap" : "Upcoming Events", href: "/events/upcoming", icon: CalendarDays },
-          { label: language === "fil" ? "Mga Nakaraang Ganap" : "Past Events", href: "/events/past", icon: History },
-        ],
-      },
-      {
-        title: language === "fil" ? "Ayon sa Uri" : "By Type",
-        items: [
-          { label: language === "fil" ? "Mga Pagsasanay" : "Workshops", href: "/events/workshops", icon: Wrench },
+          { label: language === "fil" ? "Mga Ganap" : "Events", href: "/events", icon: CalendarDays },
           { label: language === "fil" ? "Mga Paligsahan" : "Competitions", href: "/events/competitions", icon: Award },
+          { label: language === "fil" ? "Mga Anunsyo" : "Announcements", href: "/announcements", icon: Megaphone },
         ],
       },
     ],
@@ -101,7 +101,6 @@ export const getSiteNav = (language: "en" | "fil"): NavItem[] => [
       {
         title: language === "fil" ? "Talaan" : "Directory",
         items: [
-          { label: language === "fil" ? "Aking dashboard" : "My dashboard", href: "/members", icon: LayoutDashboard },
           { label: language === "fil" ? "Mga Kasapi" : "Members", href: "/members/directory", icon: UserCheck },
           { label: language === "fil" ? "Mga Opisyal" : "Officers", href: "/members/officers", icon: Users },
         ],
@@ -110,7 +109,7 @@ export const getSiteNav = (language: "en" | "fil"): NavItem[] => [
         title: language === "fil" ? "Komunidad" : "Community",
         items: [
           { label: language === "fil" ? "Usapan" : "Chat & forums", href: "/members/community", icon: Users },
-          { label: language === "fil" ? "Sarbey at botohan" : "Surveys & voting", href: "/members/polls", icon: UserCheck },
+          { label: language === "fil" ? "Sarbey at botohan" : "Polls & surveys", href: "/members/polls", icon: UserCheck },
           { label: language === "fil" ? "Mga ambag sa GitHub" : "GitHub contributions", href: "/members/contributions", icon: Network },
           { label: language === "fil" ? "Ugnayan ng mga Alumni" : "Alumni Network", href: "/members/alumni", icon: Network },
         ],
@@ -119,7 +118,7 @@ export const getSiteNav = (language: "en" | "fil"): NavItem[] => [
   },
 ];
 
-export const getCmsNav = (language: "en" | "fil"): NavItem[] => [
+export const getCmsNav = (language: Language): NavItem[] => [
   {
     id: "cms-hub",
     label: language === "fil" ? "Buod" : "Dashboard",
@@ -139,6 +138,7 @@ export const getCmsNav = (language: "en" | "fil"): NavItem[] => [
           { label: language === "fil" ? "Mga Anunsyo" : "Announcements", href: "/officers/announcements", icon: Megaphone },
           { label: language === "fil" ? "Ganap at Pagpaparehistro" : "Events & Registration", href: "/officers/events", icon: CalendarDays },
           { label: language === "fil" ? "Blog at proyekto" : "Blog & projects", href: "/officers/posts", icon: Library },
+          { label: "DP Blast Maker", href: "/officers/dp-blast", icon: FolderOpen },
           { label: language === "fil" ? "Mga hamon" : "Challenges", href: "/officers/challenges", icon: Trophy },
           { label: language === "fil" ? "Paikliin ang Link" : "Link Shortener", href: "/officers/link-shortener", icon: Link2 },
           { label: language === "fil" ? "Mga Gabay at Kagamitan" : "Reviewers & Resources", href: "/officers/resources", icon: Library },

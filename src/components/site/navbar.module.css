@@ -424,7 +424,7 @@ button.pill::before { background-position-x: -189px; }
   opacity: 1;
 }
 
-.dock {
+.search, .dock {
   display: grid;
   place-items: center;
   width: 44px;
@@ -486,46 +486,66 @@ button.pill::before { background-position-x: -189px; }
   opacity: 0;
   pointer-events: none;
 }
+/* Animate the scenery bleed in lockstep with the navigation gutter. */
+@property --sidebar-inset {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+/* Mirror the dock once the remaining content has 60rem of usable width. */
+.header[data-sidebar="true"] ~ :is([data-site-content], .footer, main),
+:global(html[data-sidebar-pref="true"]) :is([data-site-content], .footer) {
+  --sidebar-balance: clamp(0px, 100vw - 78rem, 18rem);
+}
 .header[data-sidebar="true"] ~ .footer,
 :global(html[data-sidebar-pref="true"]) .footer {
   padding-left: 18rem;
+  padding-right: max(20px, var(--sidebar-balance));
 }
-.header[data-sidebar="true"] ~ [data-site-content] main:not(:has(> section[aria-label="ACCESS DLSU"])):not(:has(> section[aria-label="404 Page not found"])),
-.header[data-sidebar="true"] ~ main:not(:has(> section[aria-label="ACCESS DLSU"])):not(:has(> section[aria-label="404 Page not found"])),
-:global(html[data-sidebar-pref="true"]) [data-site-content] main:not(:has(> section[aria-label="ACCESS DLSU"])):not(:has(> section[aria-label="404 Page not found"])) {
-  padding-left: 18rem;
+.header[data-sidebar="true"] ~ [data-site-content] main:not(:has(> section[aria-label="ACCESS DLSU"])):not(:has(> section[data-not-found])),
+.header[data-sidebar="true"] ~ main:not(:has(> section[aria-label="ACCESS DLSU"])):not(:has(> section[data-not-found])),
+:global(html[data-sidebar-pref="true"]) [data-site-content] main:not(:has(> section[aria-label="ACCESS DLSU"])):not(:has(> section[data-not-found])) {
+  --sidebar-hero-gap: clamp(2rem, 5svh, 3.5rem);
+  --sidebar-terminal-gap: 0rem;
+  --sidebar-inset: 18rem;
+  --sidebar-anchor-gap: 1.5rem;
+  padding-left: var(--sidebar-inset);
+  @media (width > 78rem) { padding-right: var(--scene-end, var(--sidebar-balance)); }
   padding-top: 0 !important;
 }
-.header[data-sidebar="true"] ~ [data-site-content] main:has(> section[aria-label="404 Page not found"]) > section > div,
-:global(html[data-sidebar-pref="true"]) [data-site-content] main:has(> section[aria-label="404 Page not found"]) > section > div {
+.header[data-sidebar="true"] ~ [data-site-content] main:has(> section[data-not-found]) > section > div,
+:global(html[data-sidebar-pref="true"]) [data-site-content] main:has(> section[data-not-found]) > section > div {
   padding-left: 18rem;
+  @media (width > 78rem) { padding-right: var(--sidebar-balance); }
 }
-.header[data-sidebar="true"] ~ [data-site-content] main:has(> section[aria-label="404 Page not found"]) > section > :first-child,
-:global(html[data-sidebar-pref="true"]) [data-site-content] main:has(> section[aria-label="404 Page not found"]) > section > :first-child {
+.header[data-sidebar="true"] ~ [data-site-content] main:has(> section[data-not-found]) > section > :first-child,
+:global(html[data-sidebar-pref="true"]) [data-site-content] main:has(> section[data-not-found]) > section > :first-child {
   padding-top: 1.5rem !important;
 }
 .header[data-sidebar="true"] ~ [data-site-content] main:has(> section[aria-label="ACCESS DLSU"]) > section:not([data-collaborators]),
 :global(html[data-sidebar-pref="true"]) [data-site-content] main:has(> section[aria-label="ACCESS DLSU"]) > section:not([data-collaborators]) {
   padding-left: 18rem;
+  @media (width > 78rem) { padding-right: var(--sidebar-balance); }
 }
 .header[data-sidebar="true"] ~ [data-site-content] main section[data-collaborators] > :first-child,
 :global(html[data-sidebar-pref="true"]) [data-site-content] main section[data-collaborators] > :first-child {
-  max-width: calc(1120px + 18rem);
+  max-width: calc(1120px + 18rem + var(--sidebar-balance));
+  padding-right: calc(var(--sidebar-balance) + clamp(16px, 5vw, 64px));
   padding-left: calc(18rem + clamp(16px, 5vw, 64px));
 }
-.header[data-sidebar="true"] ~ [data-site-content] main:not(:has(> section[aria-label="ACCESS DLSU"])):not(:has(> section[aria-label="404 Page not found"])) > :is(div, section, article):first-child,
-:global(html[data-sidebar-pref="true"]) [data-site-content] main:not(:has(> section[aria-label="ACCESS DLSU"])):not(:has(> section[aria-label="404 Page not found"])) > :is(div, section, article):first-child {
+.header[data-sidebar="true"] ~ [data-site-content] main:not(:has(> section[aria-label="ACCESS DLSU"])):not(:has(> section[data-not-found])) > :is(div, section, article):first-child,
+:global(html[data-sidebar-pref="true"]) [data-site-content] main:not(:has(> section[aria-label="ACCESS DLSU"])):not(:has(> section[data-not-found])) > :is(div, section, article):first-child {
   padding-top: 2rem !important;
 }
 @media (prefers-reduced-motion: no-preference) {
   .header[data-sidebar-animate="true"] ~ .footer,
   .header[data-sidebar-animate="true"] ~ [data-site-content] main,
   .header[data-sidebar-animate="true"] ~ [data-site-content] main > :is(div, section, article):first-child,
-  .header[data-sidebar-animate="true"] ~ [data-site-content] main:has(> section[aria-label="404 Page not found"]) > section > div,
+  .header[data-sidebar-animate="true"] ~ [data-site-content] main:has(> section[data-not-found]) > section > div,
   .header[data-sidebar-animate="true"] ~ [data-site-content] main:has(> section[aria-label="ACCESS DLSU"]) > section:not([data-collaborators]),
   .header[data-sidebar-animate="true"] ~ [data-site-content] main section[data-collaborators] > :first-child,
   .header[data-sidebar-animate="true"] ~ main {
-    transition: padding-left 260ms steps(6), padding-top 260ms steps(6);
+    transition: padding-left 260ms steps(6), padding-right 260ms steps(6), padding-top 260ms steps(6), --sidebar-inset 260ms steps(6);
   }
 }
 
@@ -837,7 +857,7 @@ button.pill::before { background-position-x: -189px; }
   transform: none;
   width: min(16rem, calc(100% - 2rem));
   display: grid;
-  grid-template-columns: max-content 44px 1fr;
+  grid-template-columns: minmax(0, 1fr) 44px 44px 54px;
   grid-template-rows: 54px minmax(0, auto);
   max-height: calc(100dvh - 7rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
@@ -865,7 +885,7 @@ button.pill::before { background-position-x: -189px; }
 .header[data-sidebar="true"] button.pill span.label { display: none; }
 .header[data-sidebar="true"] button.pill > span:has(svg) { padding-inline: 0; }
 .header[data-sidebar="true"] > div:has(> button.pill) {
-  grid-area: 1 / 3;
+  grid-area: 1 / 4;
   position: static;
 }
 
@@ -1295,4 +1315,27 @@ button.pill::before { background-position-x: -189px; }
 @media (min-width: 60rem) and (max-width: 74rem) {
   .header[data-sidebar="false"] .block { padding-inline: 8px; gap: 5px; }
   .header[data-sidebar="false"] .block .coin { display: none; }
+}
+
+.header[data-sidebar="true"] .search { grid-area: 1 / 3; }
+.header[data-sidebar="true"] > a { justify-content: center; }
+.header[data-sidebar="true"] .wordmark { display: none; }
+@media (width < 26rem), (60rem <= width < 68rem) {
+  .header .wordmark { display: none; }
+}
+.search:is(:hover, :focus-visible) svg { translate: 0 -2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .search svg { transition: translate 120ms steps(2); }
+}
+
+.header:lang(zh) :is(.block, .caption, .dockHint, .panel .label):not(.wordmark) {
+  font-family: var(--font-press-start-latin), sans-serif;
+  font-size: .9375rem;
+  line-height: 1.4;
+}
+@media (width < 60rem) {
+  .header[data-sidebar="false"]:lang(zh) .block {
+    font-size: .875rem;
+    line-height: 1.15;
+  }
 }

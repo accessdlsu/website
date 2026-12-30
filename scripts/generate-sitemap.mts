@@ -24,6 +24,7 @@ async function generateSitemap() {
     // and the hidden /playground pages (UI showcase + migration explorer)
     .filter(
       (path) =>
+        !/^\/events\/(upcoming|past|workshops)$/.test(path) &&
         !path.includes("[") &&
         !path.includes("(") &&
         !/^\/(playground|cms|officers|members)(\/|$)/.test(path),
