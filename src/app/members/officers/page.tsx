@@ -1,17 +1,20 @@
-import { ComingSoonStage } from "@/components/site/ComingSoonStage";
+import Link from "next/link";
+import { OfficerCredits } from "@/app/about-us/21st-archives/OfficerCredits";
+import { PageHeader } from "@/components/ui/page-header";
+import pixel from "@/components/site/PixelControls.module.css";
+import s from "@/components/site/ArchiveStory.module.css";
 
 export default function OfficersPage() {
   return (
-    <ComingSoonStage
-      variant="officers"
-      title="Officers"
-      description="Meet the ACCESS leadership team."
-      emptyTitle="Officer directory coming soon"
-      emptyDescription="The current officer roster is not available on this page yet. The 21st executive board and committee credits are documented in the archives."
-      primaryHref="/about-us/21st-archives#credits"
-      primaryLabel="21st executive board"
-      secondaryHref="/about-us"
-      secondaryLabel="About ACCESS"
-    />
+    <main className={s.archivePage}>
+      <div className="mx-auto max-w-7xl px-5 pt-28 pb-32">
+        <div className={s.story}>
+          <PageHeader title="Officer directory" description="Meet the executive board and committee officers from the 21st ACCESS year.">
+            <Link href="/about-us/21st-archives" className={pixel.primary}>Explore the 21st archives</Link>
+          </PageHeader>
+          <OfficerCredits />
+        </div>
+      </div>
+    </main>
   );
 }
