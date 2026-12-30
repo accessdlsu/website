@@ -1,0 +1,40 @@
+.schedule {
+  font: 500 1rem/1.6 var(--font-manrope), sans-serif;
+  overflow-wrap: anywhere;
+}
+.notice:not(:empty) {
+  margin-top: 1rem;
+  padding: .8rem 1rem;
+  background: #193c29;
+  color: #d9ffb8;
+  border-left: 4px solid #a3e472;
+}
+.schedule article { min-width: 0; border-top: 4px solid #60ceac; }
+.schedule article img { object-fit: contain; }
+.schedule article p { font-size: 1rem; white-space: pre-wrap; }
+.schedule article h2 + div { font-size: .9375rem; line-height: 1.75; }
+.schedule article h2 + div > div:first-child { color: #ffdf80; }
+.schedule svg { display: inline-block; vertical-align: middle; margin-right: .6rem; }
+.schedule article :is(button,a) { flex: 1 1 8rem; }
+.schedule .dialog {
+  margin: auto;
+  padding: 0;
+  width: min(660px, 100% - 2rem);
+  max-width: none;
+  max-height: 92dvh;
+  background: #12241e;
+  color: #eef9e8;
+  border: 0;
+  box-shadow: 0 6px #050e09;
+  overscroll-behavior: contain;
+}
+.dialog::backdrop { background: rgb(2 11 9 / 84%); }
+.dialog > :is(form,div) { width: 100%; max-height: none; padding: clamp(1rem, 4vw, 1.6rem); }
+.dialog h2, .dialog label { font: 800 1rem/1.45 var(--font-manrope), sans-serif; text-transform: none; }
+.dialog h2 { color: #ffdf80; }
+.dialog fieldset { min-width: 0; }
+.dialog :focus-visible { outline: 3px solid #ffdf80; outline-offset: 3px; }
+@media (max-width: 480px) {
+  .dialog > :is(form,div) > div { flex-wrap: wrap; }
+  .dialog form button { width: 100%; }
+}

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireOfficerApi } from "@/lib/requireOfficer";
 
-const VALID_CATEGORIES = new Set(["general", "workshop", "competition", "assembly"]);
+const VALID_CATEGORIES = new Set(["general", "workshop", "competition", "assembly", "spiritual"]);
 const VALID_REG_MODES = new Set(["builtin", "external", "both", "none"]);
 const VALID_STATUSES = new Set(["draft", "published", "archived"]);
 
@@ -76,6 +76,15 @@ export async function PATCH(
     updates.push("date_end = ?");
     values.push(typeof body.date_end === "string" && body.date_end.trim() ? body.date_end.trim() : null);
   }
+  if ("extra_dates" in body) {
+    const arr = Array.isArray(body.extra_dates)
+      ? body.extra_dates
+          .filter((d): d is string => typeof d === "string" && d.trim().length > 0)
+          .map((d) => d.trim())
+      : [];
+    updates.push("extra_dates = ?");
+    values.push(arr.length > 0 ? JSON.stringify(arr) : null);
+  }
   if (typeof body.location === "string") {
     updates.push("location = ?");
     values.push(body.location.trim());
@@ -90,6 +99,15 @@ export async function PATCH(
     }
     updates.push("poster_url = ?");
     values.push(posterUrl);
+  }
+  if ("sub_pubs" in body) {
+    const arr = Array.isArray(body.sub_pubs)
+      ? body.sub_pubs
+          .filter((u): u is string => typeof u === "string" && u.trim().length > 0 && isSafeUrl(u.trim()))
+          .map((u) => u.trim())
+      : [];
+    updates.push("sub_pubs = ?");
+    values.push(arr.length > 0 ? JSON.stringify(arr) : null);
   }
   if (typeof body.registration_mode === "string" && VALID_REG_MODES.has(body.registration_mode)) {
     updates.push("registration_mode = ?");

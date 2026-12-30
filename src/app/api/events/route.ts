@@ -11,9 +11,9 @@ export async function GET(request: NextRequest) {
   const params: string[] = [];
 
   if (scope === "upcoming") {
-    conditions.push("e.date_start >= datetime('now', '-1 day')");
+    conditions.push("date(COALESCE(NULLIF(e.date_end, ''), e.date_start)) >= date('now', '+8 hours')");
   } else if (scope === "past") {
-    conditions.push("e.date_start < datetime('now', '-1 day')");
+    conditions.push("date(COALESCE(NULLIF(e.date_end, ''), e.date_start)) < date('now', '+8 hours')");
   }
 
   if (category && VALID_CATEGORIES.has(category)) {

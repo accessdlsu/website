@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { getDB } from "@/lib/db";
+import { generateTicketCode } from "@/lib/googleWallet";
 
 export async function GET(
   _request: NextRequest,
@@ -21,7 +22,9 @@ export async function GET(
   try {
     const db = await getDB();
     const row = await db
-      .prepare("SELECT id, registered_at FROM event_registrations WHERE event_id = ? AND email = ?")
+      .prepare(
+        "SELECT id, ticket_code, checked_in_at, registered_at FROM event_registrations WHERE event_id = ? AND email = ?"
+      )
       .bind(eventId, email)
       .first();
 
@@ -55,9 +58,12 @@ export async function POST(
   try {
     body = (await request.json()) as Record<string, unknown>;
   } catch {
-    body = {};
+    return NextResponse.json({ error: "Invalid form data" }, { status: 400 });
   }
 
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Invalid form data" }, { status: 400 });
+  }
   const name =
     typeof body.name === "string" && body.name.trim()
       ? body.name.trim()
@@ -68,6 +74,10 @@ export async function POST(
     typeof body.course === "string" && body.course.trim() ? body.course.trim() : null;
   const notes =
     typeof body.notes === "string" && body.notes.trim() ? body.notes.trim() : null;
+
+  if (name.length > 120 || (idNumber?.length ?? 0) > 30 || (course?.length ?? 0) > 100 || (notes?.length ?? 0) > 2000) {
+    return NextResponse.json({ error: "Registration field too long" }, { status: 400 });
+  }
 
   try {
     const db = await getDB();
@@ -112,15 +122,19 @@ export async function POST(
       return NextResponse.json({ error: "This event has reached full capacity" }, { status: 409 });
     }
 
+    const ticketCode = generateTicketCode(eventId);
     const inserted = await db
       .prepare(
-        `INSERT INTO event_registrations (event_id, email, name, id_number, course, notes)
-         VALUES (?, ?, ?, ?, ?, ?)
-         RETURNING id, event_id, email, name, id_number, course, notes, registered_at`
+        `INSERT INTO event_registrations (event_id, email, name, id_number, course, notes, ticket_code)
+         SELECT id, ?, ?, ?, ?, ?, ? FROM events
+         WHERE id = ? AND status = 'published' AND registration_mode IN ('builtin', 'both')
+           AND (capacity IS NULL OR capacity > (SELECT COUNT(*) FROM event_registrations WHERE event_id = events.id))
+         RETURNING id, event_id, email, name, id_number, course, notes, ticket_code, checked_in_at, registered_at`
       )
-      .bind(eventId, email, name, idNumber, course, notes)
+      .bind(email, name, idNumber, course, notes, ticketCode, eventId)
       .first();
 
+    if (!inserted) return NextResponse.json({ error: "Registration closed or full" }, { status: 409 });
     return NextResponse.json({ registration: inserted }, { status: 201 });
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);

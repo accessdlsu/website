@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireOfficerApi } from "@/lib/requireOfficer";
 
-const VALID_CATEGORIES = new Set(["general", "workshop", "competition", "assembly"]);
+const VALID_CATEGORIES = new Set(["general", "workshop", "competition", "assembly", "spiritual"]);
 const VALID_REG_MODES = new Set(["builtin", "external", "both", "none"]);
 const VALID_STATUSES = new Set(["draft", "published", "archived"]);
 
@@ -31,7 +31,8 @@ export async function GET() {
     const { results } = await authResult.ctx.db
       .prepare(
         `SELECT e.*,
-                COUNT(r.id) AS registration_count
+                COUNT(r.id) AS registration_count,
+                SUM(CASE WHEN r.checked_in_at IS NOT NULL THEN 1 ELSE 0 END) AS checked_in_count
            FROM events e
            LEFT JOIN event_registrations r ON r.event_id = e.id
           GROUP BY e.id
@@ -68,11 +69,23 @@ export async function POST(request: NextRequest) {
   const description = typeof body.description === "string" ? body.description.trim() : "";
   const dateEnd =
     typeof body.date_end === "string" && body.date_end.trim() ? body.date_end.trim() : null;
+  const extraDatesArr = Array.isArray(body.extra_dates)
+    ? body.extra_dates
+        .filter((d): d is string => typeof d === "string" && d.trim().length > 0)
+        .map((d) => d.trim())
+    : [];
+  const extraDates = extraDatesArr.length > 0 ? JSON.stringify(extraDatesArr) : null;
   const location = typeof body.location === "string" ? body.location.trim() : "";
   const posterUrl =
     typeof body.poster_url === "string" && body.poster_url.trim()
       ? body.poster_url.trim()
       : null;
+  const subPubsArr = Array.isArray(body.sub_pubs)
+    ? body.sub_pubs
+        .filter((u): u is string => typeof u === "string" && u.trim().length > 0 && isSafeUrl(u.trim()))
+        .map((u) => u.trim())
+    : [];
+  const subPubs = subPubsArr.length > 0 ? JSON.stringify(subPubsArr) : null;
   const registrationMode =
     typeof body.registration_mode === "string" && VALID_REG_MODES.has(body.registration_mode)
       ? body.registration_mode
@@ -114,10 +127,10 @@ export async function POST(request: NextRequest) {
     const inserted = await authResult.ctx.db
       .prepare(
         `INSERT INTO events (
-          slug, title, category, description, date_start, date_end, location,
-          poster_url, registration_mode, external_registration_url, capacity,
+          slug, title, category, description, date_start, date_end, extra_dates, location,
+          poster_url, sub_pubs, registration_mode, external_registration_url, capacity,
           status, created_by
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         RETURNING *`
       )
       .bind(
@@ -127,8 +140,10 @@ export async function POST(request: NextRequest) {
         description,
         dateStart,
         dateEnd,
+        extraDates,
         location,
         posterUrl,
+        subPubs,
         registrationMode,
         externalUrl,
         capacity,
