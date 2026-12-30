@@ -76,3 +76,35 @@ test("rank only linked GitHub users while retaining all commits", async t => {
   assert.deepEqual(projects?.contributors.map(person => [person.login, person.commits]), [["Ace", 1]]);
   assert.equal(projects?.commits.length, authors.length);
 });
+
+test("limit the combined feed to the newest 30 commits across branches", async t => {
+  t.mock.method(globalThis, "fetch", (input: string) => {
+    const url = new URL(input);
+    if (url.pathname.endsWith("/repos")) return Response.json([{ name: "website", private: false }]);
+    if (url.pathname.endsWith("/branches")) return Response.json([
+      { name: "main", commit: { sha: "a" } },
+      { name: "feature/ui", commit: { sha: "b" } },
+    ]);
+    if (!url.pathname.endsWith("/commits")) return Response.json([]);
+    const tip = url.searchParams.get("sha");
+    return Response.json(Array.from({ length: tip === "a" ? 35 : 1 }, (_, i) => ({
+      sha: tip + String(i), author: null,
+      commit: { author: { name: "Ace" }, message: "Update", committer: { date: tip === "a" ? "2026-02-01" : "2026-03-01" } },
+    })));
+  });
+  const { projects } = await getActivity();
+  assert.equal(projects?.commits.length, 30);
+  assert.deepEqual(projects?.commits[0].branches, ["feature/ui"]);
+});
+
+test("handle unavailable branch history", async t => {
+  t.mock.method(globalThis, "fetch", (input: string) => {
+    const path = new URL(input).pathname;
+    if (path.endsWith("/repos")) return Response.json([{ name: "website", private: false }]);
+    if (path.endsWith("/branches")) return Response.json([{ name: "test", commit: { sha: "abc" } }]);
+    return new Response(null, { status: 403 });
+  });
+  const { projects } = await getActivity();
+  assert.deepEqual(projects?.commits, []);
+  assert.equal(projects?.incompleteCommits, true);
+});

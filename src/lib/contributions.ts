@@ -1,3 +1,5 @@
+import { githubToken } from "./githubApp.ts";
+
 type Repo = {
   name: string; description: string | null; language: string | null; private: boolean;
   stargazers_count: number; forks_count: number; pushed_at: string; default_branch: string;
@@ -25,9 +27,13 @@ type Issue = {
 
 async function github<T>(path: string): Promise<T | null> {
   try {
+    const token = await githubToken();
     const response = await fetch("https://api.github.com/" + path, {
-      headers: { Accept: "application/vnd.github+json", "User-Agent": "ACCESS-DLSU" },
-      next: { revalidate: path.includes("/commits?") ? 86400 : 600 },
+      headers: {
+        Accept: "application/vnd.github+json", "User-Agent": "ACCESS-DLSU",
+        ...(token ? { Authorization: "Bearer " + token } : {}),
+      },
+      cache: "no-store",
       signal: AbortSignal.timeout(6000),
     });
     // GitHub returns 202 while computing repository statistics.
@@ -65,6 +71,9 @@ async function discussions(kind: "issue" | "pr") {
 
 type Branch = { name: string; commit: { sha: string } };
 
+// A full commit SHA pins immutable history. Limit retained pages on warm workers.
+const pages = new Map<string, Commit[]>();
+
 async function branchHistory(base: string, fallback: string) {
   const tips = new Map<string, string[]>();
   let incomplete = false;
@@ -87,7 +96,12 @@ async function branchHistory(base: string, fallback: string) {
   await Promise.all([...tips].map(async ([tip, branches]) => {
     for (let page = 1; ; page++) {
       const params = new URLSearchParams({ sha: tip, per_page: "100", page: String(page) });
-      const batch = await github<Commit[]>(base + "/commits?" + params);
+      const path = base + "/commits?" + params;
+      const batch = pages.get(path) ?? await github<Commit[]>(path);
+      if (batch && /^[a-f0-9]{40}$/.test(tip) && !pages.has(path)) {
+        if (pages.size >= 64) pages.delete(pages.keys().next().value!);
+        pages.set(path, batch);
+      }
       if (!Array.isArray(batch)) {
         incomplete = true;
         break;
@@ -148,7 +162,9 @@ async function projectActivity() {
   return {
     repos: projects.map(row => row.project),
     contributors: [...people.values()].sort((a, b) => b.commits - a.commits || a.login.localeCompare(b.login)),
-    commits: projects.flatMap(row => row.commits.map(commit => ({ ...commit, repo: row.project.name, branches: commit.branches.sort() }))).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30),
+    commits: projects.flatMap(({ project, commits }) =>
+      commits.map(commit => ({ ...commit, repo: project.name, branches: commit.branches.sort() }))
+    ).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30),
     incompleteStats: projects.some(row => row.incomplete || !row.stats),
     incompleteCommits: projects.some(row => row.incomplete),
   };

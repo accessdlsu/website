@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { getActivity } from "@/lib/contributions";
+import { readActivity } from "@/lib/activityCache";
+import { getDB } from "@/lib/db";
 import { githubPixelPath } from "@/components/site/githubPixelPath";
 import Activity from "./Activity";
 import s from "./activity.module.css";
@@ -9,7 +10,7 @@ import s from "./activity.module.css";
 export const metadata = { title: "GitHub contributions | ACCESS DLSU" };
 
 async function Dashboard() {
-  return <Activity data={await getActivity()} />;
+  return <Activity data={await readActivity(await getDB())} />;
 }
 
 export default async function ContributionsPage() {

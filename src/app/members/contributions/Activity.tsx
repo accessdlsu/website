@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { BookMarked, Users, GitCommitHorizontal, CircleDot, GitPullRequest, GitMerge, Star, GitFork, GitBranch, MessageSquare, CheckCircle2 } from "./Pixels";
 import type { ActivityData } from "@/lib/contributions";
 import s from "./activity.module.css";
@@ -17,11 +18,22 @@ const org = "https://github.com/accessdlsu/";
 const format = new Intl.NumberFormat("en-US");
 
 export default function Activity({ data }: { data: ActivityData }) {
+  const router = useRouter();
+  useEffect(() => {
+    const refresh = () => { if (!document.hidden) router.refresh(); };
+    const timer = window.setInterval(refresh, 30_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [router]);
   const [tab, select] = useState(0);
   const { projects, issues, pulls } = data;
+  const commits = projects?.commits;
   const rows = tab === 3 ? issues : pulls;
-  const items = [projects?.repos, projects?.contributors, projects?.commits, issues, pulls][tab];
-  const partial = (tab === 1 && projects?.incompleteStats) || (tab === 2 && projects?.incompleteCommits);
+  const items = [projects?.repos, projects?.contributors, commits, issues, pulls][tab];
+  const partial = tab === 1 && projects?.incompleteStats;
   return (
     <>
       <div role="tablist" aria-label="GitHub contributions" className={s.tabs}>
@@ -49,9 +61,9 @@ export default function Activity({ data }: { data: ActivityData }) {
           {items && <span className={s.badge}>{items.length}</span>}
         </div>
         {tab === 1 && <p>Ranked by unique commits across all branches. Lines added and removed cover default branches only.</p>}
-        {tab >= 2 && <p>{tab === 2 ? "Latest 30 commits across all branches" : "Last 30 updated across all projects"}</p>}
+        {tab >= 3 && <p>Last 30 updated across all projects</p>}
         {partial && <p role="status">Some project data is pending from GitHub. Try again later.</p>}
-        {!items ? <p className={s.notice}>GitHub activity is unavailable. Try again later.</p>
+        {!items || (tab === 2 && !items.length && projects?.incompleteCommits) ? <p className={s.notice}>GitHub activity is unavailable. Try again later.</p>
           : !items.length && !partial && <p className={s.notice}>No activity yet.</p>}
         {tab === 0 && <div className={s.grid}>
           {projects?.repos.map(repo => (
@@ -93,7 +105,7 @@ export default function Activity({ data }: { data: ActivityData }) {
               </div>
             </li>
           ))}
-          {tab === 2 && projects?.commits.map(commit => (
+          {tab === 2 && commits?.map(commit => (
             <li key={commit.repo + commit.sha}>
               <GitCommitHorizontal size={20} aria-hidden />
               <div className={s.details} translate="no">
