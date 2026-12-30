@@ -15,19 +15,21 @@
 		"binding": "ASSETS"
 	},
 	"build": {
-		"command": "node scripts/generate-sitemap.mjs"
+		"command": "node scripts/generate-sitemap.mts"
 	},
 	"observability": {
 		"logs": {
 			"enabled": true
 		}
 	},
+	"ai": { "binding": "AI" },
 	"vars": {
 		"AUTH_URL": "https://accessdlsu.com",
 		"AUTH_TRUST_HOST": "true"
 	},
 	"env": {
 		"staging": {
+			"ai": { "binding": "AI" },
 			"vars": {
 				"AUTH_URL": "https://staging.accessdlsu.com",
 				"AUTH_TRUST_HOST": "true"

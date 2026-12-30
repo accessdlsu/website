@@ -4,7 +4,7 @@
   "description": "The official website of ACCESS DLSU.",
   "license": "AGPL-3.0-or-later",
   "scripts": {
-    "dev": "next dev",
+    "dev": "node --import ./scripts/dev-temp.mts ./node_modules/next/dist/bin/next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -14,6 +14,7 @@
     "typecheck": "npm run cf-typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@accessdlsu/ui": "file:vendor/accessdlsu-ui-0.1.0.tgz",
     "framer-motion": "^15.0.2",
     "lucide-react": "^1.89.0",
     "next": "^16.5.1",
@@ -30,6 +31,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
+    "jiti": "^2.7.0",
     "eslint-config-next": "^16.5.1",
     "glob": "^15.0.3",
     "tailwindcss": "^4.3.5",
