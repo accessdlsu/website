@@ -1,0 +1,100 @@
+.board {
+  color-scheme: dark;
+  accent-color: #b3ed79;
+  font: 500 1rem/1.55 var(--font-manrope), sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.board h1, .board h2 {
+  font: 400 0.85rem/1.6 var(--font-pixel), monospace;
+  color: #b3ed79;
+}
+
+.board h1 {
+  font-size: clamp(1rem, 2.5vw, 1.6rem);
+  padding-bottom: 1rem;
+  border-bottom: 4px dashed #63944b;
+  margin-bottom: 1rem;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 29rem), 1fr));
+  align-items: start;
+  gap: 2rem;
+  margin-top: 1rem;
+
+}
+
+.panel, .list {
+  display: grid;
+  min-width: 0;
+  gap: 0.8rem;
+}
+
+.panel {
+  background: #111c16;
+  border: 2px solid #528243;
+  box-shadow: 5px 5px #050a07;
+  padding: clamp(0.8rem, 2vw, 1.4rem);
+}
+
+.panel strong, .panel p {
+  color: #bed5ba;
+  font-size: 0.94rem;
+}
+
+.panel strong {
+  color: #b3ed79;
+  text-transform: uppercase;
+}
+
+.panel h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.panel .message {
+  color: inherit;
+  white-space: pre-wrap;
+}
+
+.panel label, .panel input, .panel select, .panel textarea {
+  min-width: 0;
+  font-size: 1rem;
+}
+
+.panel input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  vertical-align: middle;
+}
+
+.board :focus-visible {
+  outline: 3px solid #ffe37e;
+  outline-offset: 3px;
+}
+
+form.panel { container-type: inline-size; }
+
+@container (width < 32rem) {
+  .panel .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.board h1 { display: flex; gap: 14px; align-items: center; }
+.board h1 svg { flex: none; width: 36px; height: 36px; }
+.board h2, .board [role="status"], .panel strong[data-status="Scheduled"] { color: #ffdc86; }
+.panel strong:is([data-status="Draft"], [data-status="Expired"]) { color: #c3d1c7; }
+.list .panel {
+  background: transparent;
+  border: 0;
+  border-top: 2px dashed #507356;
+  box-shadow: none;
+  padding-inline: 0;
+}
+.panel label { font-weight: 800; }
+.panel label:has([type="checkbox"]) { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.panel :is(input:not([type="checkbox"]), select, textarea) { margin-top: 6px; scroll-margin-top: 10rem; }
+.panel textarea { line-height: 1.65; }
