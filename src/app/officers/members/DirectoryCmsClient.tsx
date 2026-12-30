@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { memberEditions, officerEdition } from "@/lib/cardEditions";
+import { blankProfile, profileFields, profileFlags, type Profile } from "@/lib/alumni";
 import { X } from "lucide-react";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import s from "./DirectoryCms.module.css";
@@ -8,6 +10,7 @@ import s from "./DirectoryCms.module.css";
 type DirectoryTab = "members" | "officers" | "alumni";
 
 interface MemberRow {
+  card_edition: string | null;
   id: number;
   name: string;
   email: string;
@@ -21,6 +24,7 @@ interface MemberRow {
 }
 
 interface OfficerRow {
+  publish_card: number;
   id: number;
   name: string;
   email: string;
@@ -39,11 +43,14 @@ interface AlumniRow {
   linkedin_url: string | null;
   bio: string | null;
   featured: number;
+  profile: string;
 }
 
 type AnyRow = MemberRow | OfficerRow | AlumniRow;
 
 interface FormState {
+  card_edition: string;
+  publish_card: boolean;
   name: string;
   email: string;
   position: string;
@@ -58,9 +65,12 @@ interface FormState {
   linkedin_url: string;
   bio: string;
   featured: boolean;
+  profile: Profile;
 }
 
 const EMPTY_FORM: FormState = {
+  card_edition: "",
+  publish_card: false,
   name: "",
   email: "",
   position: "",
@@ -75,6 +85,7 @@ const EMPTY_FORM: FormState = {
   linkedin_url: "",
   bio: "",
   featured: false,
+  profile: blankProfile,
 };
 
 type OfficerTier = "president" | "evp" | "committee" | "other";
@@ -362,6 +373,7 @@ export default function DirectoryCmsClient({
       setCommitteeName(parsed.committeeName);
       setForm({
         ...EMPTY_FORM,
+        publish_card: !!o.publish_card,
         name: o.name,
         email: o.email,
         position: o.position,
@@ -379,11 +391,13 @@ export default function DirectoryCmsClient({
         linkedin_url: a.linkedin_url ?? "",
         bio: a.bio ?? "",
         featured: Boolean(a.featured),
+        profile: { ...blankProfile, ...JSON.parse(a.profile || "{}") },
       });
     } else {
       const m = row as MemberRow;
       setForm({
         ...EMPTY_FORM,
+        card_edition: m.card_edition ?? "",
         name: m.name,
         email: m.email,
         id_number: m.id_number ?? "",
@@ -697,7 +711,7 @@ export default function DirectoryCmsClient({
                   )}
                   {tab === "alumni" && Boolean((row as AlumniRow).featured) && (
                     <span className={s.statusBadge} data-status="featured">
-                      Featured
+                      Published
                     </span>
                   )}
                 </div>
@@ -859,7 +873,7 @@ export default function DirectoryCmsClient({
               )}
               {tab === "alumni" && form.featured && (
                 <span className={s.statusBadge} data-status="featured">
-                  Featured
+                  Published
                 </span>
               )}
             </div>
@@ -1047,6 +1061,12 @@ export default function DirectoryCmsClient({
                       </div>
                     )}
 
+                    <button type="button" className={s.toggleBtn} role="switch" data-active={form.publish_card}
+                      aria-checked={form.publish_card} onClick={() => setForm({ ...form, publish_card: !form.publish_card })}>
+                      <span>Publish officer card</span>
+                      <span>{officerEdition(form.position)}</span>
+                      <span className={s.togglePip}>{form.publish_card ? "ON" : "OFF"}</span>
+                    </button>
                     {fieldErrors.position && (
                       <span className={s.fieldError}>{fieldErrors.position}</span>
                     )}
@@ -1055,6 +1075,18 @@ export default function DirectoryCmsClient({
 
                 {tab === "members" && (
                   <>
+                    <div className={`${s.field} ${s.fullSpan}`}>
+                      <span className={s.fieldLabel}>Member card</span>
+                      <div className={s.roleChipRow} role="group" aria-label="Member card">
+                        {["", ...memberEditions].map(edition => (
+                          <button key={edition} type="button" className={s.roleChip} data-active={form.card_edition === edition}
+                            aria-pressed={form.card_edition === edition} onClick={() => setForm({ ...form, card_edition: edition })}>
+                            {edition || "Automatic"}
+                          </button>
+                        ))}
+                      </div>
+                      <p>Honorary cards recognize contributions to ACCESS. Only listed profiles appear in the directory.</p>
+                    </div>
                     <div className={s.field}>
                       <label htmlFor="dir-id" className={s.fieldLabel}>
                         ID Number
@@ -1197,7 +1229,18 @@ export default function DirectoryCmsClient({
                         />
                       </div>
                     </div>
+                    {(Object.keys(profileFields) as (keyof typeof profileFields)[]).map(key => (
+                      <div key={key} className={`${s.field} ${s.fullSpan}`}>
+                        <label className={s.fieldLabel} htmlFor={"alumni-" + key}>{profileFields[key]}</label>
+                        <div className={`${s.socket} ${s.socketArea}`}>
+                          <textarea id={"alumni-" + key} rows={key === "career" || key === "positions" ? 3 : 1}
+                            maxLength={key === "industry" ? 100 : 2000} value={form.profile[key]}
+                            onChange={e => setForm({ ...form, profile: { ...form.profile, [key]: e.target.value } })} />
+                        </div>
+                      </div>
+                    ))}
                     <div className={`${s.field} ${s.fullSpan}`}>
+                      <p>Only share details approved by the graduate. Email stays private.</p>
                       <button
                         type="button"
                         role="switch"
@@ -1209,6 +1252,14 @@ export default function DirectoryCmsClient({
                         <span>Show name, batch, role, company and bio in the DLSU alumni network</span>
                         <span className={s.togglePip}>{form.featured ? "ON" : "OFF"}</span>
                       </button>
+                      {(Object.keys(profileFlags) as (keyof typeof profileFlags)[]).map(key => (
+                        <button key={key} type="button" role="switch" className={s.toggleBtn}
+                          aria-checked={form.profile[key]} data-active={form.profile[key]}
+                          onClick={() => setForm({ ...form, profile: { ...form.profile, [key]: !form.profile[key] } })}>
+                          <span>{profileFlags[key]}</span>
+                          <span className={s.togglePip}>{form.profile[key] ? "ON" : "OFF"}</span>
+                        </button>
+                      ))}
                     </div>
                   </>
                 )}

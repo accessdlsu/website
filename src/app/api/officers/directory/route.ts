@@ -1,3 +1,5 @@
+import { validEdition } from "@/lib/cardEditions";
+import { linkedIn, parseProfile } from "@/lib/alumni";
 import { NextRequest, NextResponse } from "next/server";
 import { requireOfficerApi } from "@/lib/requireOfficer";
 import { getCurrentAcademicYear, isPastAcademicYear, isValidAcademicYear } from "@/lib/academicYear";
@@ -70,10 +72,10 @@ export async function GET(request: NextRequest) {
 
     const sql =
       tab === "officers"
-        ? "SELECT id, name, email, position, academic_year, archived FROM officers ORDER BY archived ASC, academic_year DESC, id ASC"
+        ? "SELECT id, name, email, position, academic_year, archived, publish_card FROM officers ORDER BY archived ASC, academic_year DESC, id ASC"
         : tab === "alumni"
-          ? "SELECT id, name, email, batch, company, role, linkedin_url, bio, featured, created_at FROM alumni ORDER BY batch DESC, name ASC"
-          : "SELECT id, name, email, id_number, batch, committee, status, notes, academic_year, archived, created_at FROM members ORDER BY archived ASC, academic_year DESC, created_at DESC";
+          ? "SELECT id, name, email, batch, company, role, linkedin_url, bio, featured, profile, created_at FROM alumni ORDER BY batch DESC, name ASC"
+          : "SELECT id, name, email, id_number, batch, committee, status, notes, academic_year, archived, card_edition, created_at FROM members ORDER BY archived ASC, academic_year DESC, created_at DESC";
 
     const { results } = await db.prepare(sql).all();
     return NextResponse.json({ tab, currentAy, rows: results ?? [] });
@@ -126,11 +128,11 @@ export async function POST(request: NextRequest) {
         isPastAcademicYear(academicYear, currentAy) && email !== "access@dlsu.edu.ph" ? 1 : 0;
       const inserted = await authResult.ctx.db
         .prepare(
-          `INSERT INTO officers (name, email, position, academic_year, archived)
-           VALUES (?, ?, ?, ?, ?)
+          `INSERT INTO officers (name, email, position, academic_year, archived, publish_card)
+           VALUES (?, ?, ?, ?, ?, ?)
            RETURNING id, name, email, position, academic_year, archived`
         )
-        .bind(name, email, position, academicYear, archived)
+        .bind(name, email, position, academicYear, archived, Number(body.publish_card === true))
         .first();
       return NextResponse.json({ row: inserted }, { status: 201 });
     }
@@ -151,18 +153,23 @@ export async function POST(request: NextRequest) {
         );
       }
 
+      const profile = parseProfile(body.profile ?? {});
+      if (!profile || (profile.showLinkedIn && !linkedIn(linkedinUrl)))
+        return NextResponse.json({ error: "Check profile fields and use a valid HTTPS LinkedIn profile URL." }, { status: 400 });
+
       const inserted = await authResult.ctx.db
         .prepare(
-          `INSERT INTO alumni (name, email, batch, company, role, linkedin_url, bio, featured)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+          `INSERT INTO alumni (name, email, batch, company, role, linkedin_url, bio, featured, profile)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
            RETURNING *`
         )
-        .bind(name, email || null, batch, company, role, linkedinUrl, bio, featured)
+        .bind(name, email || null, batch, company, role, linkedinUrl, bio, featured, JSON.stringify(profile))
         .first();
       return NextResponse.json({ row: inserted }, { status: 201 });
     }
 
     // members
+    if (!validEdition(body.card_edition)) return NextResponse.json({ error: "Invalid card edition" }, { status: 400 });
     if (!email) {
       return NextResponse.json({ error: "Email is required" }, { status: 400 });
     }
@@ -178,11 +185,11 @@ export async function POST(request: NextRequest) {
 
     const inserted = await authResult.ctx.db
       .prepare(
-        `INSERT INTO members (name, email, id_number, batch, committee, status, notes, academic_year, archived)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO members (name, email, id_number, batch, committee, status, notes, academic_year, archived, card_edition)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          RETURNING *`
       )
-      .bind(name, email, idNumber, batch, committee, status, notes, academicYear, archived)
+      .bind(name, email, idNumber, batch, committee, status, notes, academicYear, archived, body.card_edition || null)
       .first();
     return NextResponse.json({ row: inserted }, { status: 201 });
   } catch (error) {

@@ -1,3 +1,5 @@
+import { validEdition } from "@/lib/cardEditions";
+import { linkedIn, parseProfile } from "@/lib/alumni";
 import { NextRequest, NextResponse } from "next/server";
 import { requireOfficerApi } from "@/lib/requireOfficer";
 import { getCurrentAcademicYear, isPastAcademicYear, isValidAcademicYear } from "@/lib/academicYear";
@@ -61,6 +63,10 @@ export async function PATCH(
   const currentAy = getCurrentAcademicYear();
 
   if (tab === "officers") {
+    if (typeof body.publish_card === "boolean") {
+      updates.push("publish_card = ?");
+      values.push(Number(body.publish_card));
+    }
     const existingOfficer = await authResult.ctx.db
       .prepare("SELECT email FROM officers WHERE id = ?")
       .bind(rowId)
@@ -106,6 +112,13 @@ export async function PATCH(
       }
     }
   } else if (tab === "alumni") {
+    if ("profile" in body) {
+      const profile = parseProfile(body.profile);
+      if (!profile || (profile.showLinkedIn && !linkedIn(typeof body.linkedin_url === "string" ? body.linkedin_url : null)))
+        return NextResponse.json({ error: "Check profile fields and use a valid HTTPS LinkedIn profile URL." }, { status: 400 });
+      updates.push("profile = ?");
+      values.push(JSON.stringify(profile));
+    }
     if (typeof body.email === "string") {
       updates.push("email = ?");
       values.push(body.email.trim().toLowerCase() || null);
@@ -144,6 +157,11 @@ export async function PATCH(
     updates.push("updated_at = datetime('now')");
   } else {
     // members
+    if ("card_edition" in body) {
+      if (!validEdition(body.card_edition)) return NextResponse.json({ error: "Invalid card edition" }, { status: 400 });
+      updates.push("card_edition = ?");
+      values.push(typeof body.card_edition === "string" && body.card_edition || null);
+    }
     if (typeof body.email === "string") {
       const email = body.email.trim().toLowerCase();
       if (!email) return NextResponse.json({ error: "Email cannot be empty" }, { status: 400 });

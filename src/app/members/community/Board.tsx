@@ -74,7 +74,7 @@ function Conversation({ topic, url, revision, send, busy, officer }: {
         {rows?.map(post => (
           <article key={post.id} data-mine={!!post.mine}>
             <strong>{post.author}</strong> <small>{time(post.created)}</small>
-            <p>{post.body}</p>
+            <p translate="no">{post.body}</p>
             {(!!post.mine || officer) && <button className={s.remove} disabled={busy}
               onClick={() => confirm("Delete this post?") && send({ action: "deletePost", id: post.id })}>
               Delete post
@@ -159,10 +159,10 @@ export default function Board({ tutoring, officer }: { tutoring: boolean; office
           {tutoring && <strong className={s.schedule}>
             <QuestIcon href="/academics/mentorship" />{time(topic.starts)}
           </strong>}
-          <h2>{topic.title}</h2>
+          <h2 translate="no">{topic.title}</h2>
           <small>{topic.author}{!tutoring && " · " + time(topic.created)}
             {tutoring && " · " + topic.attendees + " joined"}</small>
-          <p>{topic.body}</p>
+          <p translate="no">{topic.body}</p>
           <div className={s.row}>
             {tutoring ? <>
               {topic.discord && <a className={pixel.primary} href={topic.discord} target="_blank" rel="noopener noreferrer">Join Discord call ↗</a>}

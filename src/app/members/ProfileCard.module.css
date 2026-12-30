@@ -1,0 +1,156 @@
+.deck {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(min(100%,16rem),1fr));
+  gap: 24px;
+  margin-block: 24px;
+}
+.deck article.card {
+  --accent: #9afac1;
+  --base: #10382e;
+  --foil: linear-gradient(120deg,#258b61,#bbffd2 20%,#43cb98 35%,#d9ffe9 55%,#39856d 74%,#79efad);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  margin: 0;
+  padding: 7px;
+  border: 0;
+  min-width: 0;
+  background: var(--foil);
+  box-shadow: 0 0 0 3px #071322, 0 7px #050d18;
+  color: #f6faff;
+  font: 500 1rem/1.45 var(--font-manrope),sans-serif;
+  overflow-wrap: anywhere;
+}
+.deck .card[data-edition=Officer] {
+  --accent: #ffdf88;
+  --base: #482945;
+  --foil: linear-gradient(123deg,#a8612e,#fff4b2 17%,#ffb753 30%,#fff8c9 46%,#ef8a4c 62%,#ffe99b 80%,#b06821);
+}
+.deck .card[data-edition=Alumni] {
+  --accent: #b9e5ff;
+  --base: #202951;
+  --foil: linear-gradient(135deg,#76bcff,#e0fcff 15%,#b294ff 32%,#ffbbe8 48%,#a8fff7 66%,#84b4ff 81%,#ddaaff);
+}
+.face {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border: 2px solid #071322;
+  background: linear-gradient(var(--base),#0d1827 80%);
+}
+.title, .seal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--accent);
+  font: 11px/1.6 var(--font-pixel),monospace;
+}
+.sparkles { font: 18px/1 monospace; }
+.art {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  margin: 12px 0 16px;
+  height: 9rem;
+  overflow: hidden;
+  border: 3px solid #071322;
+  outline: 2px solid var(--accent);
+  background:
+    radial-gradient(#ffffff54 1px,transparent 1.5px) center / 13px 13px,
+    repeating-conic-gradient(from 15deg at 50% 72%,#ffffff12 0deg 12deg,transparent 12deg 24deg),
+    radial-gradient(ellipse at 50% 80%,var(--accent),var(--base) 76%);
+}
+.art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(120deg,#71fff536,transparent 16%,#ff8ed34a 32%,#fff87b47 42%,transparent 54%);
+  mix-blend-mode: screen;
+}
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 35%,#fff7 42%,#c1fff96b 46%,#fff2 52%,transparent 59%);
+  background-size: 320% 100%;
+  background-position: 100% 0;
+}
+.card:is(:hover,:focus-within) .art::after { background-position: 0 0; }
+.sprite { position: relative; height: 120px; width: 120px; filter: drop-shadow(0 5px #07132255); }
+.copy { display: grid; gap: 8px; align-content: start; }
+.copy h3 { margin: 0; color: #fff; font: 800 1.2rem/1.25 var(--font-manrope),sans-serif; }
+.detail { color: var(--accent); font-weight: 700; }
+.deck .copy p { white-space: pre-line; margin: 0; color: #d6e3f1; font-size: .9375rem; }
+.seal {
+  margin-top: auto;
+  padding-top: 20px;
+  font-size: 9px;
+}
+.seal::before { content: ""; width: 100%; height: 2px; background: var(--foil); margin-bottom: 5px; }
+.seal span:last-child { font: 750 .875rem/1.4 var(--font-manrope),sans-serif; }
+@media (prefers-reduced-motion: no-preference) {
+  .card { transition: translate 160ms steps(4); }
+  .card:is(:hover,:focus-within) { translate: 0 -4px; }
+  .art::after { transition: background-position 650ms ease; }
+}
+
+.deck .card[data-edition="New Member"] {
+  --accent: #caff8e;
+  --base: #21522d;
+  --foil: linear-gradient(135deg,#66b14b,#e6ffb3 20%,#6de794 42%,#fff8a1 55%,#84df58 88%);
+}
+.deck .card[data-edition="Old Member"] {
+  --accent: #79ffdd;
+  --base: #104347;
+  --foil: repeating-linear-gradient(117deg,#198574,#54e5b8 12%,#d3fffb 17%,#238881 29%);
+}
+.deck .card[data-edition="Honorary Member"] {
+  --accent: #ffc4b9;
+  --base: #54233e;
+  --foil: conic-gradient(from 35deg,#ff9fab,#ffefb4,#eb748b,#ffce91,#ffeeeb,#ff9fab);
+}
+.deck .card[data-edition="Junior Officer"] {
+  --accent: #ffbe8c;
+  --base: #513026;
+  --foil: linear-gradient(115deg,#ad5436,#ffb879 26%,#ffe8be 42%,#c76a44 68%,#ffc98a);
+}
+.deck .card[data-edition="Committee Officer"] {
+  --accent: #d5eeff;
+  --base: #334465;
+  --foil: repeating-linear-gradient(135deg,#7892b4,#e4faff 11%,#a7bfd8 16%,#fafbff 22%,#7b97ad 32%);
+}
+.deck .card[data-edition="Assistant Vice President"] {
+  --accent: #92dbff;
+  --base: #172f69;
+  --foil: linear-gradient(140deg,#388bff,#cffcff 16%,#639cff 35%,#6153ee 60%,#a7faff 85%,#377bd3);
+}
+.deck .card[data-edition="Vice President"] {
+  --accent: #e1b7ff;
+  --base: #451d65;
+  --foil: repeating-linear-gradient(65deg,#9058e9,#ffc5fb 14%,#ad95ff 23%,#744cd9 33%);
+}
+.deck .card[data-edition="Executive Vice President"] {
+  --accent: #ff9eae;
+  --base: #651d3e;
+  --foil: conic-gradient(from 25deg,#f34577,#ffd6ca,#bc225e,#ffc685,#f84375,#ffc9e6,#f34577);
+}
+.deck .card[data-edition="President"] {
+  --accent: #ffe078;
+  --base: #49311c;
+  --foil: repeating-conic-gradient(from 30deg,#d99424,#fff7a4 9deg,#ffc451 19deg,#fff2ba 26deg,#d99424 36deg);
+}
+.deck .card[data-edition="Honorary Alumni"] {
+  --accent: #a4fff6;
+  --base: #38266a;
+  --foil: conic-gradient(#8fffe2,#e3a5ff,#fff2bf,#80eeff,#aa83ff,#feadcf,#8fffe2);
+}
+.card[data-edition^="Honorary"] .art, .card[data-edition="President"] .art {
+  box-shadow: inset 0 0 0 3px #ffda79, inset 0 0 28px #ffc64b88;
+}
+.honor { color: #ffe099; font-weight: 700; border-left: 3px solid; padding-left: 8px; }
+.title > span:first-child { max-width: 100%; }

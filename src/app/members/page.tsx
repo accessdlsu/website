@@ -9,7 +9,7 @@ export const metadata = { title: "My dashboard | ACCESS", robots: { index: false
 
 const links = [
   ["Community", "/members/community", "/members/alumni"],
-  ["Surveys & voting", "/members/polls", "/cms"],
+  ["Polls & surveys", "/members/polls", "/members/polls"],
   ["Open source", "/members/contributions", "/academics/projects"],
   ["Challenges & rewards", "/events/competitions"],
   ["Peer tutoring", "/academics/mentorship"],
@@ -107,7 +107,7 @@ export default async function Dashboard({
               <div className={s.meta}>
                 {t.course} · {t.done ? "Completed" : t.due < today ? "Overdue" : "Due"} · <time>{t.due}</time>
               </div>
-              <h3>{t.title}</h3>
+              <h3 translate="no">{t.title}</h3>
               <form action={updateWorkspace} className={s.row}>
                 <input type="hidden" name="id" value={t.id} />
                 <button className={pixel.secondary} name="action" value={t.done ? "reopen" : "complete"}>
@@ -124,17 +124,17 @@ export default async function Dashboard({
         </section>
         <div className={s.stack}>
           <section className={pixel.panel} id="events">
-            <h2><QuestIcon href="/events/upcoming" />My events</h2>
+            <h2><QuestIcon href="/events" />My events</h2>
             {events.results.length ? (
               events.results.map((event, i) => (
                 <p key={i} className={s.event}>
-                  <time>{event.date_start.slice(0, 10)}</time> {event.title}
+                  <time>{event.date_start.slice(0, 10)}</time> <span translate="no">{event.title}</span>
                 </p>
               ))
             ) : (
               <p className={s.empty}>No upcoming registrations.</p>
             )}
-            <Link href="/events/upcoming">View events and tickets</Link>
+            <Link href="/events">View events and tickets</Link>
           </section>
           <section className={pixel.panel} id="rewards">
             <h2><QuestIcon href="/events/competitions" />Skills & rewards</h2>
