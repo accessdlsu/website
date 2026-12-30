@@ -78,3 +78,101 @@ details.card { padding-block: .5rem; }
   background: #162e25;
 }
 .stack form [role=status] { color: #ffda80; }
+
+.page {
+  --ink: #071412;
+  --frame: 0 -3px var(--ink), 3px 0 var(--ink), -3px 0 var(--ink), 0 5px var(--ink);
+  padding: 9rem max(18px,4vw) 8rem;
+  min-height: 100dvh;
+  background: linear-gradient(#528e7214 1px,transparent 1px) center/28px 28px,
+    linear-gradient(90deg,#528e7214 1px,transparent 1px) center/28px 28px, light-dark(#ebf4e9,#0a1515);
+  font: 500 1rem/1.55 var(--font-manrope),sans-serif;
+  color: #f6ffed;
+  overflow-wrap: anywhere;
+}
+.board { max-width: 60rem; margin: auto; display: grid; grid-template-columns: minmax(0,1fr); gap: 24px; }
+.hero, .ticket, .blank, .tools {
+  padding: clamp(16px,3vw,28px);
+  background: #13272a;
+  box-shadow: var(--frame), inset 0 4px #ffffff21, inset 0 -5px #0004;
+}
+.hero {
+  background: repeating-linear-gradient(#12392e 0 3px,#123528 3px 4px);
+  border-top: 5px solid #91ed98;
+}
+.hero .heading { font: clamp(1rem,2.6vw,1.5rem)/1.65 var(--font-pixel),monospace; letter-spacing: normal; }
+.hero svg { width: clamp(44px,8vw,76px); height: auto; overflow: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero .paper { animation: dropBallot 3s steps(5) infinite; }
+}
+@keyframes dropBallot {
+  0%, 75% { transform: translateY(-3px); }
+  90%, 95% { transform: translateY(7px); }
+}
+.hero dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-top: 22px; }
+.hero dl div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: start;
+  align-items: center;
+  gap: 6px;
+  background: #081c1b;
+  padding: 16px 4px;
+  text-align: center;
+  font-weight: 700;
+  border-top: 4px solid currentColor;
+  color: #9af498;
+}
+.hero dl div:nth-child(2) { color: #86d9ff; }
+.hero dl div:nth-child(3) { color: #ffda79; }
+.hero dd { font: clamp(1rem,3vw,1.5rem)/1.4 var(--font-pixel),monospace; }
+.filters, .tools, .info, .progress, .ticket header { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.filters button {
+  background: #1c3734;
+  box-shadow: var(--frame), inset 0 3px #47635b, inset 0 -5px #102221;
+  min-height: 48px;
+  padding: 10px;
+  flex: 1 1 auto;
+  cursor: pointer;
+  font-weight: 800;
+}
+.filters button[aria-pressed=true] {
+  color: #102214;
+  background: #b7ef81;
+  box-shadow: var(--frame), inset 0 4px #dfffb7, inset 0 -5px #73ad55;
+}
+.page :focus-visible, .filters button:hover { outline: 3px solid #ffcb65; outline-offset: 3px; }
+.tools { align-items: end; gap: 18px; padding-block: 16px 20px; }
+.tools > div:first-child { flex: 3 1 19rem; margin: 0; min-width: 0; max-width: none; }
+.tools > div:last-child { flex: 1 1 12rem; min-width: 0; }
+.disclosure { color: light-dark(#284937,#cedfd5); border-left: 4px solid #68a46c; padding-left: 14px; font-size: .94rem; }
+.ticket {
+  --accent: #8cf2ac;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0,1fr);
+  border-top: 5px solid var(--accent);
+}
+.ticket[data-state=write] { --accent: #88d9ff; background: #132a40; }
+.ticket[data-state=closed] { --accent: #c2cdda; background: #202933; }
+.ticket[data-state=done] { --accent: #ffdc83; }
+.ticket header { color: var(--accent); font: .75rem/1.6 var(--font-pixel),monospace; }
+.ticket header code { margin-left: auto; font: bold 1rem monospace; }
+.ticket h2, .blank h2 { font-size: clamp(1.125rem,3vw,1.5rem); font-weight: 800; line-height: 1.4; }
+.info, .progress { justify-content: space-between; color: #c0d9dc; font-size: .9375rem; }
+.ticket > .info { border-bottom: 2px dashed #476165; padding-bottom: 16px; }
+.ticket .choice { box-shadow: 0 4px #061512; min-height: 52px; }
+.ticket .choice:has(:checked) { color: #c4ffac; box-shadow: inset 5px 0 #91e996; }
+.ticket textarea { display: block; width: 100%; resize: vertical; }
+.progress { margin-top: 8px; }
+.progress progress { accent-color: #83d9ff; width: min(50%,18rem); }
+.stamp { justify-self: start; color: #ffdc83; border: 3px double; padding: 6px 12px; text-transform: uppercase; }
+.bar { height: 12px; background: #41505b; mask: repeating-linear-gradient(90deg,black 0 9px,transparent 9px 12px); }
+.bar div { height: 100%; background: #8cf2ac; }
+.blank { display: grid; justify-items: center; gap: 16px; text-align: center; padding-block: 40px; }
+.blank p { color: #c0d9dc; }
+@media (width < 36rem) {
+  .hero dl { gap: 5px; font-size: .8125rem; }
+  .filters { gap: 10px; }
+  .filters button { padding-inline: 8px; }
+}

@@ -110,3 +110,24 @@ test("survey feedback stays out of the member projection", async () => {
   assert.ok(typeof row === "object");
   assert.equal(row.answer, "Private");
 });
+
+test("ballot settings keep totals private until voting and enforce deadlines on writes", async () => {
+  const { memberBallots } = await import("../src/lib/polls.ts");
+  assert.equal((await memberBallots(db, voter)).find(item => item.id === 1)?.votes, null);
+  sql.exec(readFileSync(new URL("../database/023_poll_settings.sql", import.meta.url), "utf8"));
+  email = admin;
+  await post(officer, { ...create, deadline: 1 }, 400);
+  await post(officer, { ...create, choices: null, share: true }, 400);
+  await post(officer, { ...create, deadline: Math.floor(Date.now()/1000) + 3600, share: true }, 201);
+  const { id } = (await officerPolls(db)).results[0];
+  assert.ok(!(await memberBallots(db, voter)).some(item => item.id === id));
+  await post(officer, { action: "open", id }, 200);
+  email = voter;
+  await post(member, { id, answer: "Friday" }, 201);
+  assert.deepEqual((await memberBallots(db, voter))[0].votes, [0, 1]);
+  email = "survey@dlsu.edu.ph";
+  assert.equal((await memberBallots(db, email))[0].votes, null);
+  sql.prepare("UPDATE polls SET closes_at = 1 WHERE id = ?").run(id);
+  await post(member, { id, answer: "Friday" }, 409);
+  assert.equal((await officerPolls(db)).results[0].status, "closed");
+});

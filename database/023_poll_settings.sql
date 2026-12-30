@@ -1,0 +1,2 @@
+ALTER TABLE polls ADD COLUMN closes_at INTEGER;
+ALTER TABLE polls ADD COLUMN share_results INTEGER NOT NULL DEFAULT 0 CHECK (share_results IN (0, 1));

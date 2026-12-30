@@ -26,6 +26,8 @@ export default function PollForm({ action, id, label, children }: Props) {
       const fields = new FormData(form);
       const body = member ? { id, answer: fields.get("answer") }
         : action === "create" ? {
+          ...(fields.get("deadline") ? { deadline: Date.parse(fields.get("deadline") + ":00+08:00") / 1000 } : {}),
+          ...(fields.has("share") ? { share: true } : {}),
           action, question: fields.get("question"),
           choices: fields.has("choices") ? String(fields.get("choices")).trim().split(/\r?\n/) : null,
         } : { action, id };
