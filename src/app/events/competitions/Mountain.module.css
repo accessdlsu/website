@@ -1,0 +1,84 @@
+.scene {
+  position: relative;
+  isolation: isolate;
+  margin-left: calc(0px - var(--sidebar-inset, 0px));
+  overflow: hidden;
+  background: linear-gradient(#365787, #b17b9b 62%, #101c32);
+}
+
+.scene > svg {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  image-rendering: pixelated;
+}
+
+@container (max-width: 680px) {
+  .scene > svg {
+    width: clamp(100%, 40rem, 135%);
+    position: relative;
+    left: 50%;
+    translate: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aurora { animation: shimmer 12s steps(12) infinite alternate; }
+  .stars { animation: starlight 3s steps(5) infinite alternate; }
+  .moon { animation: moonlight 4s steps(6) infinite alternate; }
+  .cloud { animation: drift 28s linear infinite alternate; }
+  .float { animation: bob 4s steps(8) infinite alternate; }
+  .water { animation: flow .7s steps(9) infinite; }
+  .fireflies rect { animation: firefly 1.4s steps(4) infinite; }
+  .fireflies rect:nth-child(2n) { animation-delay: -.6s; }
+  .fireflies rect:nth-child(3n) { animation-delay: -1s; }
+  .smoke { animation: chimney 4s steps(12) infinite; }
+  .lantern { animation: lantern 1.2s steps(4) infinite alternate; }
+  .crown { animation: crown 2s steps(4) infinite alternate; }
+}
+
+@keyframes shimmer {
+  to { transform: translateX(34px); opacity: .7; }
+}
+
+@keyframes starlight {
+  to { opacity: .72; }
+}
+
+@keyframes moonlight {
+  to { opacity: .82; }
+}
+
+@keyframes drift {
+  to { transform: translateX(90px); }
+}
+
+@keyframes bob {
+  to { transform: translateY(-6px); }
+}
+
+@keyframes flow {
+  to { stroke-dashoffset: -27px; }
+}
+
+@keyframes firefly {
+  0%, 100% { opacity: .3; }
+  50% { opacity: 1; }
+}
+
+@keyframes lantern {
+  to { opacity: .58; }
+}
+
+@keyframes crown {
+  to { opacity: .72; }
+}
+
+.smoke { opacity: .28; }
+@keyframes chimney {
+  from { opacity: 0; transform: translate(0, 2px); }
+  25% { opacity: .42; }
+  to { opacity: 0; transform: translate(13px, -22px); }
+}
