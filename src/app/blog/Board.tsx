@@ -1,4 +1,5 @@
 import pixel from "@/components/site/PixelControls.module.css";
+import { Ace } from "@/components/site/Ace";
 import { QuestIcon } from "@/components/site/QuestIcon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,15 +13,10 @@ export type Query = { searchParams: Promise<Params> };
 
 export default async function Board({ kind, query }: { kind: Kind; query: Params }) {
   const db = await getDB();
-  const heading = kind === "blog" ? "ACCESS Blog" : "Project Gallery";
-  const base = kind === "blog" ? "/blog" : "/academics/projects";
-  const icon = kind === "project" ? <QuestIcon href={base} /> : (
-    <svg aria-hidden width="24" height="24" viewBox="0 0 24 24" shapeRendering="crispEdges">
-      <path fill="#ffda78" d="M3 2h15v4h3v16H3z" />
-      <path fill="#fff6ce" d="M5 4h10v5h4v10H5z" />
-      <path fill="#20533a" d="M7 6h6v3H7zM7 11h10v2H7zM7 15h7v2H7z" />
-    </svg>
-  );
+  const blog = kind === "blog";
+  const heading = blog ? "ACCESS Dispatch" : "Project Gallery";
+  const base = blog ? "/blog" : "/academics/projects";
+  const icon = <QuestIcon href={base} />;
   if (query.id !== undefined) {
     const id = postId(query.id);
     if (!id) notFound();
@@ -30,9 +26,10 @@ export default async function Board({ kind, query }: { kind: Kind; query: Params
       <main className={s.page} data-kind={kind}>
         <Link className={s.back} href={base}>{icon} ← {heading}</Link>
         <article className={s.card}>
-          <time>{post.published_at?.slice(0, 10)}</time>
-          <h1>{post.title}</h1>
-          <p>{post.body}</p>
+          {blog && <span className={s.kicker}>ACCESS DLSU • Newsletter</span>}
+          {post.published_at && <Published stamp={post.published_at} blog={blog} />}
+          <h1 translate="no">{post.title}</h1>
+          <p translate="no">{post.body}</p>
           {post.url && <a className={pixel.primary} href={post.url} rel="noreferrer">Visit project ↗ {new URL(post.url).hostname}</a>}
           <Share title={post.title} path={postPath(kind, id)} />
         </article>
@@ -46,14 +43,42 @@ export default async function Board({ kind, query }: { kind: Kind; query: Params
   if (page > 1 && !results.length) notFound();
   return (
     <main className={s.page} data-kind={kind}>
-      <header>{icon}<h1>{heading}</h1></header>
+      {blog ? (
+        <header className={s.masthead}>
+          <div>
+            <span className={s.kicker}>DLSU • Computer Engineering</span>
+            <h1>ACCESS <span>Dispatch</span></h1>
+            <p>News and stories from the ACCESS community.</p>
+          </div>
+          <div className={s.stamp} aria-hidden><Ace index={0} /></div>
+        </header>
+      ) : <header>{icon}<h1>{heading}</h1></header>}
+      {blog && <div className={s.edition}>
+        <span>{page === 1 ? "Latest stories" : "From the archives"}</span>
+        <span>Page {String(page).padStart(2, "0")}</span>
+      </div>}
       <div className={s.feed}>
-        {!results.length && <p className={s.empty}>No {kind === "blog" ? "posts" : "projects"} published yet.</p>}
+        {!results.length && (blog ? (
+          <section className={s.empty}>
+            <svg aria-hidden width="64" height="48" viewBox="0 0 32 24" shapeRendering="crispEdges">
+              <path fill="currentColor" d="M1 10h2V8h3V6h3V4h3V2h8v2h3v2h3v2h3v2h2v14H1z"/>
+              <path fill="#fff6d6" d="M6 3h20v17H6z"/>
+              <path fill="#195437" d="M9 6h14v2H9zm0 4h10v2H9z"/>
+              <path fill="#ecaa42" d="M3 12h3v2h4v2h4v2h4v-2h4v-2h4v-2h3v10H3z"/>
+            </svg>
+            <h2>No stories published yet</h2>
+            <p>Catch up on campus announcements or find the next ACCESS event.</p>
+            <nav aria-label="More from ACCESS">
+              <Link className={pixel.primary} href="/announcements">Announcements</Link>
+              <Link className={pixel.secondary} href="/events">Events</Link>
+            </nav>
+          </section>
+        ) : <p className={s.empty}>No projects published yet.</p>)}
         {results.slice(0, 12).map(item => (
           <article key={item.id} className={s.card}>
-            <time>{item.published_at.slice(0, 10)}</time>
-            <h2><Link href={postPath(kind, item.id)}>{item.title}</Link></h2>
-            <p>{item.excerpt}</p>
+            <Published stamp={item.published_at} blog={blog} />
+            <h2><Link href={postPath(kind, item.id)}><span translate="no">{item.title}</span>{blog && <span className={s.read}>Read story →</span>}</Link></h2>
+            <p translate="no">{item.excerpt}</p>
           </article>
         ))}
       </div>
@@ -63,4 +88,12 @@ export default async function Board({ kind, query }: { kind: Kind; query: Params
       </nav>}
     </main>
   );
+}
+
+
+const publishedDate = new Intl.DateTimeFormat("en-PH", {dateStyle: "long", timeZone: "Asia/Manila"});
+
+function Published({stamp, blog}: {stamp: string; blog: boolean}) {
+  const iso = stamp.replace(" ", "T") + "Z";
+  return <time dateTime={iso}>{blog ? publishedDate.format(new Date(iso)) : stamp.slice(0, 10)}</time>;
 }
