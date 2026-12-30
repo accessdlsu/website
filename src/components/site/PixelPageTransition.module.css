@@ -219,3 +219,5 @@
     opacity: 0;
   }
 }
+
+:global(html[data-motion="reduce"]) .overlay { display: none; }

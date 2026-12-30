@@ -1,8 +1,12 @@
+"use client";
+
+import { useLanguage } from "@/components/site/Language";
 import Link from "next/link";
 import { githubPixelPath } from "./githubPixelPath";
 import styles from "./navbar.module.css";
 
 const socials = [
+  ["Email", "mailto:access@dlsu.edu.ph", "M1 3h14v10H1zM2 5v1h2v2h2v2h4V8h2V6h2V5h-2v1h-2v2H6V6H4V5z"],
   ["Facebook", "https://www.facebook.com/AccessDLSU/", "M6 15V9H3V6h3V4h1V2h2V1h4v3h-3v2h3v2h-1v1h-2v6z"],
   ["Instagram", "https://www.instagram.com/dlsu_access/", "M3 1h10v1h1v1h1v10h-1v1h-1v1H3v-1H2v-1H1V3h1V2h1zM3 3v10h10V3zM6 5h4v1h1v4h-1v1H6v-1H5V6h1zM7 7v2h2V7zM11 4h1v1h-1z"],
   ["GitHub", "https://github.com/accessdlsu", githubPixelPath],
@@ -10,18 +14,19 @@ const socials = [
 ];
 
 export function SiteFooter() {
+  const language = useLanguage();
   return (
-    <footer className={styles.footer}>
+    <footer lang={language} className={styles.footer}>
       <div aria-hidden className={styles.magma}><span /><span /><span /></div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link href="/" data-antipode-trigger className={`${styles.label} inline-flex items-center gap-3 text-sm`}>
+          <Link href="/" aria-label={language === "fil" ? "ACCESS DLSU – Unang pahina" : "ACCESS DLSU home"} data-antipode-trigger className={`${styles.label} inline-flex items-center gap-3 text-sm`}>
             <span aria-hidden className={`${styles.emblem} size-8 bg-white`} />
             <span className={styles.wordmark}>ACCESS DLSU</span>
           </Link>
-          <p className="text-xs text-[#ebd5b2]">© {new Date().getFullYear()} The Association of Computer Engineering Students</p>
+          <p lang="en" className="text-xs text-[#ebd5b2]">© {new Date().getFullYear()} The Association of Computer Engineering Students</p>
           <p className="mt-1 text-xs text-[#ebd5b2]/80">
-            Website made by{" "}
+            {language === "fil" ? "Ginawa ang website ni" : "Website made by"}{" "}
             <a
               href="https://www.linkedin.com/in/win-sy/"
               target="_blank"
@@ -30,16 +35,29 @@ export function SiteFooter() {
             >
               Win Clarence Sy
             </a>{" "}
-            (20th EVP for Internals).
+            ({language === "fil" ? "Ika-20 na EVP para sa mga Panloob na Usapin" : "20th EVP for Internals"}).
           </p>
         </div>
-        <nav aria-label="Social media" className={styles.socials}>
+        <nav aria-label={language === "fil" ? "Makipag-ugnayan at social media" : "Contact and social media"} className={styles.socials}>
           {socials.map(([name, href, path]) => (
-            <a key={name} href={href} aria-label={name} title={name}>
+            <a key={name} href={href} data-network={name}
+              aria-label={name === "Email" ? (language === "fil" ? "Mag-email sa ACCESS DLSU" : "Email ACCESS DLSU") : name}
+              title={name === "Email" ? href.slice(7) : name}>
               <svg width="24" height="24" viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden>
                 <path d={path} fill="currentColor" fillRule="evenodd" />
               </svg>
               <svg className={styles.socialEffect} width="40" height="28" viewBox="0 0 20 14" shapeRendering="crispEdges" aria-hidden>
+                {name === "Email" && <g className={styles.mailAce}>
+                  <path fill="#092220" d="M7 0h4v1h1v2h1v3h1v8H3V9h1V6h1V3h1V1h1z" />
+                  <path fill="#16ba83" d="M7 1h4v2h1v4h1v6H4V9h1V7h1V3h1z" />
+                  <path fill="#fff" d="M7 2h4v4H7zm0 6h4v1H7z" />
+                  <path fill="#193455" d="M8 3h2v3H8zM6 7h1v1h4V7h1v1h-1v1H7V8H6z" />
+                  <path fill="#09533f" d="M8 10h2v1h1v2h-1v-1H8v1H7v-2h1z" />
+                  <g className={styles.wave}>
+                    <path fill="#092220" d="M13 9h1V5h1V4h3v1h1v4h-1v2h-2v1h-3z"/>
+                    <path fill="#21d698" d="M13 10h2V6h1V5h1v1h1v2h-1v2h-2v1h-2z"/>
+                  </g>
+                </g>}
                 {name === "Facebook" && <>
                   <path className={styles.like} fill="#80c9ff" d="M1 7h2v6H1zm3 0h1V5h1V3h2v4h3v4h-1v2H4z" />
                   <path className={styles.heart} fill="#ff5874" d="M12 4h3v1h1V4h3v1h1v3h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1V9h-1V8h-1V5h1z" />

@@ -11,7 +11,7 @@ export function Potato() {
         shapeRendering="crispEdges"
         xmlns="http://www.w3.org/2000/svg"
       >
-        <g className={styles.sparkles}>
+        <g>
           <path className={`${styles.sparkle} ${styles.sparkleOne}`} fill="#FFF1A8" d="M16 12h4v4h-4zm-2 4h8v4h-8zm2 4h4v4h-4z" />
           <path className={`${styles.sparkle} ${styles.sparkleTwo}`} fill="#A8F1D0" d="M93 10h4v4h-4zm-2 4h8v4h-8zm2 4h4v4h-4z" />
           <path className={`${styles.sparkle} ${styles.sparkleThree}`} fill="#F5A6D8" d="M101 48h3v3h-3zm-2 3h7v3h-7zm2 3h3v3h-3z" />
@@ -34,7 +34,7 @@ export function Potato() {
           <path fill="#FFE08A" d="M91 43h4v3h-4z" />
         </g>
 
-        <g className={styles.feet}>
+        <g>
           <g className={styles.footLeft}>
             <path fill="#6D3D17" d="M31 77h16v10h-4v5H30v-5h-5v-5h6z" />
             <path fill="#A9601D" d="M32 79h13v8h-4v3H29v-4h3z" />

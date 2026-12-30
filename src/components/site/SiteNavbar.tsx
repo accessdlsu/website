@@ -1,12 +1,15 @@
 "use client";
 
+import { useLanguage } from "@/components/site/Language";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { flushSync } from "react-dom";
 import { Menu } from "lucide-react";
 import { DockIcon } from "./DockIcon";
-import { Suspense, useEffect, useRef, useState, useSyncExternalStore, type AnimationEvent } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type AnimationEvent } from "react";
 import { AuthErrorHandler } from "./AuthErrorHandler";
-import { NAV_CONFIG } from "./navConfig";
+import { getCmsNav, getSiteNav } from "./navConfig";
 import type { NavItem } from "@/components/ui/navbar";
 import { AccountPill } from "./AccountPill";
 import { QuestIcon } from "./QuestIcon";
@@ -14,7 +17,6 @@ import { Ambient } from "./Ambient";
 import { ScrollRail } from "./ScrollRail";
 import styles from "./navbar.module.css";
 
-const sections = NAV_CONFIG.filter((item) => !item.requiresOfficer);
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5fa526]";
 
 const SIDEBAR_PREF_KEY = "access:sidebar-mode";
@@ -56,22 +58,25 @@ function setSidebarPref(next: boolean) {
 }
 
 function PanelHeading({ title, onClose }: { title: string; onClose: () => void }) {
+  const language = useLanguage();
   return (
     <div className={styles.panelHeading}>
       <span className={`${styles.label} text-[11px]`}>{title}</span>
-      <button type="button" className={styles.close} aria-label={`Close ${title}`} onClick={onClose} />
+      <button type="button" className={styles.close} aria-label={language === "fil" ? `Isara ang ${title}` : `Close ${title}`} onClick={onClose} />
     </div>
   );
 }
 
-function SectionLinks({ item }: { item: NavItem }) {
+function SectionLinks({ item, onNavigate }: { item: NavItem; onNavigate: () => void }) {
+  const pathname = usePathname();
   return item.dropdownContent?.map((group) => (
     <div key={group.title} className={styles.section}>
       <p className={`${styles.label} ${styles.caption} px-2 py-1.5 text-[9px]`}>
         {group.title}
       </p>
       {group.items.map((link) => (
-        <Link key={link.href} href={link.href}
+        <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined}
+          onClick={onNavigate}
           onPointerDown={(event) => {
             if (event.button === 0) event.currentTarget.dataset.warp = "true";
           }}
@@ -81,7 +86,7 @@ function SectionLinks({ item }: { item: NavItem }) {
           onAnimationEnd={(event) => delete event.currentTarget.dataset.warp}
           className={`${styles.destination} ${styles.label} relative flex min-h-11 items-center gap-3 px-2 text-[10px] ${focus}`}>
           <span className={styles.slot}><QuestIcon href={link.href} /></span>
-          {link.label}
+          <span className={styles.destinationName}>{link.label}</span>
           <span aria-hidden className={styles.pixel} />
         </Link>
       ))}
@@ -110,13 +115,18 @@ function Chase() {
   );
 }
 
+function reduceMotion() {
+  return document.documentElement.dataset.motion === "reduce" ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 function useExitingPanel(value: string | null) {
   const [last, setLast] = useState(value);
   if (value !== null && value !== last) setLast(value);
 
   useEffect(() => {
     if (value !== null || last === null) return;
-    const animate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const animate = !reduceMotion();
     const timeout = window.setTimeout(() => setLast(null), animate ? 160 : 0);
     return () => window.clearTimeout(timeout);
   }, [value, last]);
@@ -137,6 +147,39 @@ function pixelWipe(vertical: boolean, opening: boolean) {
 }
 
 export function SiteNavbar() {
+  const language = useLanguage();
+  const fil = language === "fil";
+  const backLabel = fil ? "Bumalik sa itaas" : "Back to top";
+  const pathname = usePathname();
+  const { data: session } = useSession();
+  const isSignedIn = Boolean(session?.user?.email);
+  const isRootAccess = session?.user?.email?.toLowerCase() === "access@dlsu.edu.ph";
+  const isCms =
+    pathname === "/cms" ||
+    pathname.startsWith("/cms/") ||
+    pathname === "/officers" ||
+    pathname.startsWith("/officers/");
+  const activeSections = useMemo(() => {
+    if (isCms) {
+      const cms = getCmsNav(language);
+      if (isRootAccess) return cms;
+      return cms.map((item) => {
+        if (!item.dropdownContent) return item;
+        return {
+          ...item,
+          dropdownContent: item.dropdownContent.map((group) => ({
+            ...group,
+            items: group.items.filter((link) => link.href !== "/officers/database"),
+          })),
+        };
+      });
+    }
+    const sections = getSiteNav(language).filter((item) => !item.requiresOfficer);
+    if (!isSignedIn) {
+      return sections.filter((item) => item.id !== "members");
+    }
+    return sections;
+  }, [isCms, isRootAccess, isSignedIn, language]);
   const header = useRef<HTMLElement>(null);
   const backTop = useRef<HTMLButtonElement>(null);
   const dockExit = useRef<Animation | null>(null);
@@ -227,7 +270,7 @@ export function SiteNavbar() {
     }
     const root = header.current!;
     const nav = root.querySelector<HTMLElement>(`.${styles.nav}`)!;
-    const canAnimate = () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const canAnimate = () => !reduceMotion();
     if (canAnimate()) {
       const exit = nav.animate(pixelWipe(sidebar, false), { duration: 160, easing: "steps(8, start)", fill: "forwards" });
       dockExit.current = exit;
@@ -269,7 +312,9 @@ export function SiteNavbar() {
   return (
     <>
     <header
+      lang={language}
       ref={header}
+      data-cms={isCms ? "true" : undefined}
       data-dock-hidden={dockHidden && !visiblePanel && !visibleError}
       data-sidebar={sidebar}
       data-sidebar-animate={animateSidebar ? "true" : undefined}
@@ -291,7 +336,7 @@ export function SiteNavbar() {
         if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
         const section = (event.target as HTMLElement).closest<HTMLElement>("[data-section]");
         const id = section?.dataset.section;
-        if (!section || !id) return;
+        if (!section || !id || !section.querySelector("button[aria-expanded]")) return;
         event.preventDefault();
         setPanel(id);
         const key = event.key;
@@ -309,11 +354,11 @@ export function SiteNavbar() {
       <Suspense fallback={null}><AuthErrorHandler onAuthError={setError} /></Suspense>
       {!sidebar && <ScrollRail />}
       <button type="button" className={`${styles.pill} ${styles.dock} ${focus}`} onClick={switchDock}
-        aria-label={sidebar ? "Switch to top app bar" : "Switch to sidebar"}>
+        aria-label={fil ? (sidebar ? "Ilipat ang menu sa itaas" : "Ilipat ang menu sa gilid") : (sidebar ? "Switch to top app bar" : "Switch to sidebar")}>
         <DockIcon sidebar={!sidebar} />
-        <span aria-hidden className={styles.dockHint}>{sidebar ? "Top bar" : "Sidebar"}</span>
+        <span aria-hidden className={styles.dockHint}>{fil ? (sidebar ? "Sa itaas" : "Sa gilid") : (sidebar ? "Top bar" : "Sidebar")}</span>
       </button>
-      <Link href="/" data-secret-brand aria-label="ACCESS DLSU home"
+      <Link href={isCms ? "/cms" : "/"} data-secret-brand={!isCms || undefined} aria-label={fil ? (isCms ? "Unang pahina ng ACCESS CMS" : "Unang pahina ng ACCESS DLSU") : (isCms ? "ACCESS CMS home" : "ACCESS DLSU home")}
         className={`${styles.pill} ${focus} flex h-[54px] shrink-0 items-center gap-2.5 px-4`}>
         <span aria-hidden className={styles.sprout} />
         <span aria-hidden className={styles.sky}>
@@ -322,41 +367,56 @@ export function SiteNavbar() {
         </span>
         <Chase />
         <span aria-hidden className={`${styles.emblem} h-8 w-7 bg-white`} />
-        <span className={`${styles.label} ${styles.wordmark} text-[11px] sm:text-xs`}>ACCESS</span>
+        <span className={`${styles.label} ${styles.wordmark} text-[11px] sm:text-xs`}>{isCms ? "ACCESS CMS" : "ACCESS"}</span>
       </Link>
-      <nav aria-label="Primary" className={`${styles.pill} ${styles.nav} flex h-[54px] items-center p-[5px]`}>
+      <nav aria-label={fil ? (isCms ? "Menu ng CMS para sa mga opisyal" : "Pangunahing menu") : (isCms ? "Officer CMS navigation" : "Primary")} className={`${styles.pill} ${styles.nav} flex h-[54px] items-center p-[5px]`}>
         {!sidebar && <><Ambient /><Chase /></>}
-        <div className={styles.links} inert={compact} data-open={sections.some((item) => visiblePanel === item.id)}>
+        <div className={styles.links} inert={compact} data-open={activeSections.some((item) => visiblePanel === item.id)}>
           <div className="flex items-center gap-1">
-            {sections.map((item, index) => (
+            {activeSections.map((item, index) => (
               <div key={item.id} data-section={item.id} className="relative"
                 onBlur={(event) => {
-                  if (!sidebar && panel === item.id && event.relatedTarget instanceof Node &&
+                  if (!sidebar && item.isDropdown && panel === item.id && event.relatedTarget instanceof Node &&
                     !event.currentTarget.contains(event.relatedTarget)) setPanel(null);
                 }}>
-                <button type="button" aria-expanded={panel === item.id}
-                  aria-controls={panel === item.id ? `nav-${item.id}` : undefined}
-                  onClick={() => toggle(item.id)}
-                  className={`${styles.block} ${styles.label} flex h-11 items-center gap-2 rounded-md px-4 text-[10px] transition-colors hover:bg-black/10 aria-expanded:bg-black/20 ${focus}`}>
-                  <span aria-hidden className={styles.coin} />
-                  {sidebar && <span aria-hidden className={styles.level}>{String(index + 1).padStart(2, "0")}</span>}
-                  {!sidebar && <span className={styles.tabIcon}><QuestIcon href={item.dropdownContent?.[0]?.items[0]?.href ?? "/about-us"} /></span>}
-                  {item.label}
-                  <span aria-hidden className={styles.pixel} />
-                </button>
-                {visiblePanel === item.id && (
-                  <div id={`nav-${item.id}`} role="region" aria-label={item.label} inert={!panel}
-                    className={`${styles.panel} absolute top-[calc(100%+16px)] left-1/2 w-72 -translate-x-1/2`}>
-                    {!sidebar && <PanelHeading title={item.label} onClose={closePanel} />}
-                    <SectionLinks item={item} />
-                  </div>
+                {!item.isDropdown && item.href ? (
+                  <Link href={item.href}
+                    onClick={() => setPanel(null)}
+                    aria-current={pathname === item.href ? "page" : undefined}
+                    className={`${styles.block} ${styles.label} flex h-11 items-center gap-2 rounded-md px-4 text-[10px] transition-colors hover:bg-black/10 aria-[current=page]:bg-black/20 ${focus}`}>
+                    <span aria-hidden className={styles.coin} />
+                    {sidebar && <span aria-hidden className={styles.level}>{String(index + 1).padStart(2, "0")}</span>}
+                    {!sidebar && <span className={styles.tabIcon}><QuestIcon href={item.href} /></span>}
+                    {item.label}
+                  </Link>
+                ) : (
+                  <>
+                    <button type="button" aria-expanded={panel === item.id}
+                      data-current={item.dropdownContent?.some(group => group.items.some(link => link.href === pathname))}
+                      aria-controls={panel === item.id ? `nav-${item.id}` : undefined}
+                      onClick={() => toggle(item.id)}
+                      className={`${styles.block} ${styles.label} flex h-11 items-center gap-2 rounded-md px-4 text-[10px] transition-colors hover:bg-black/10 aria-expanded:bg-black/20 ${focus}`}>
+                      <span aria-hidden className={styles.coin} />
+                      {sidebar && <span aria-hidden className={styles.level}>{String(index + 1).padStart(2, "0")}</span>}
+                      {!sidebar && <span className={styles.tabIcon}><QuestIcon href={item.dropdownContent?.[0]?.items[0]?.href ?? "/about-us"} /></span>}
+                      {item.label}
+                      <span aria-hidden className={styles.pixel} />
+                    </button>
+                    {visiblePanel === item.id && (
+                      <div id={`nav-${item.id}`} role="region" aria-label={item.label} inert={!panel}
+                        className={`${styles.panel} absolute top-[calc(100%+16px)] left-1/2 w-72 -translate-x-1/2`}>
+                        {!sidebar && <PanelHeading title={item.label} onClose={closePanel} />}
+                        <SectionLinks item={item} onNavigate={() => setPanel(null)} />
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             ))}
           </div>
         </div>
         <button type="button" className={`${styles.expand} size-11 place-items-center rounded-md hover:bg-black/10 ${focus}`}
-          aria-label="Expand navigation" onClick={() => {
+          aria-label={fil ? "Palawakin ang menu" : "Expand navigation"} onClick={() => {
             setPanel(null);
             setCompact(false);
             requestAnimationFrame(() => header.current?.querySelector<HTMLButtonElement>(`.${styles.links} button`)?.focus());
@@ -368,17 +428,19 @@ export function SiteNavbar() {
       <AccountPill open={panel === "account"} visible={visiblePanel === "account"} onToggle={() => toggle("account")} />
       {visibleError && (
         <div role="alert" inert={!error} className={`${styles.panel} absolute inset-x-0 top-full z-[60] mt-3`}>
-          <PanelHeading title="Sign-in issue" onClose={() => setError(null)} />
-          <p className="p-4">{visibleError}</p>
+          <PanelHeading title={fil ? "Problema sa pag-sign in" : "Sign-in issue"} onClose={() => setError(null)} />
+          <p className="p-4">{fil && visibleError === "Only DLSU email addresses (@dlsu.edu.ph) are allowed to sign in."
+            ? "Tanging mga email address ng DLSU (@dlsu.edu.ph) ang puwedeng gamitin sa pag-sign in."
+            : visibleError}</p>
         </div>
       )}
     </header>
     {showTop && !visiblePanel && !visibleError && (
-      <button ref={backTop} type="button" aria-label="Back to top" title="Back to top"
+      <button ref={backTop} type="button" lang={language} aria-label={backLabel} title={backLabel}
         className={styles.backTop}
         onClick={() => {
           header.current?.querySelector("a")?.focus({ preventScroll: true });
-          window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+          window.scrollTo({ top: 0, behavior: reduceMotion() ? "instant" : "smooth" });
         }}>
         <svg aria-hidden width="24" height="24" viewBox="0 0 12 12" shapeRendering="crispEdges">
           <path fill="currentColor" d="M5 1h2v1h1v1h1v1h1v1h1v2H8v4H4V7H1V5h1V4h1V3h1V2h1z" />

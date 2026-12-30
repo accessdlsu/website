@@ -1,7 +1,10 @@
+import { initPreferences } from "@/lib/init-prefs";
 import type { Metadata, Viewport } from "next";
 import { Poppins, Manrope, Press_Start_2P } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+import { AccessibilitySettings } from "@/components/site/AccessibilitySettings";
+import { AnnouncementPopup } from "@/components/site/Announcements";
 import { SessionProvider } from "next-auth/react";
 
 const poppins = Poppins({
@@ -51,9 +54,11 @@ export default function RootLayout({
       <body
         className={`${poppins.variable} ${manrope.variable} ${pressStart.variable} antialiased`}
       >
-        <Script id="access-init-prefs" src="/init-prefs.js" strategy="afterInteractive" />
+        <Script id="access-init-prefs" strategy="beforeInteractive">{`(${initPreferences.toString()})();`}</Script>
         <SessionProvider>
+          <AccessibilitySettings />
           {children}
+          <AnnouncementPopup />
         </SessionProvider>
       </body>
     </html>

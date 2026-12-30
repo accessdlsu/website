@@ -170,6 +170,7 @@ export function AntipodeTunnel() {
       style={{ height: `${height}px` }}
       aria-label="Upside-down world tunnel"
       aria-hidden={height === 0}
+      inert={height === 0}
       onTransitionEnd={(event) => {
         if (event.propertyName === "height") {
           stopFollow();

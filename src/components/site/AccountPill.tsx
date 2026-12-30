@@ -2,9 +2,11 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
+import { useLanguage } from "@/components/site/Language";
 import Link from "next/link";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { signIn, signOut, useSession } from "next-auth/react";
+import { QuestIcon } from "./QuestIcon";
 import account from "./account.module.css";
 import styles from "./navbar.module.css";
 
@@ -13,14 +15,26 @@ const caption = Inter({ subsets: ["latin"], weight: "400" });
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4e8d1f]";
 
 export function AccountPill({ open, visible, onToggle }: { open: boolean; visible: boolean; onToggle: () => void }) {
+  const language = useLanguage();
+  const fil = language === "fil";
+  const login = fil ? "Mag-sign in" : "Login";
+  const profile = fil ? "Profile ng kasapi" : "Member profile";
+  const loadingLabel = fil ? "Nilo-load ang account" : "Loading account";
   const { data: session, status } = useSession();
   const [failedImage, setFailedImage] = useState<string>();
   const [isOfficer, setIsOfficer] = useState(false);
   const panelId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const actionButton = useRef<HTMLButtonElement>(null);
   const loading = status === "loading";
   const user = session?.user;
   const email = user?.email;
+  const isLogin = !user && !loading;
+
+  useEffect(() => {
+    if (open && isLogin) actionButton.current?.focus({ preventScroll: true });
+  }, [open, isLogin]);
 
   useEffect(() => {
     if (!email) return;
@@ -53,11 +67,12 @@ export function AccountPill({ open, visible, onToggle }: { open: boolean; visibl
   );
 
   return (
-    <div className="shrink-0 min-[60rem]:relative">
+    <div lang={language} className="shrink-0 min-[60rem]:relative">
       <button
         ref={trigger}
         type="button"
-        aria-label={loading ? "Loading account" : user ? "Member profile" : "Login"}
+        aria-label={loading ? loadingLabel : user ? profile : login}
+        aria-haspopup={isLogin ? "dialog" : undefined}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         disabled={loading}
@@ -81,21 +96,32 @@ export function AccountPill({ open, visible, onToggle }: { open: boolean; visibl
               <path fill="#241b15" d="M6 8h4v4H6z" />
               <path fill="#ffda56" d="M7 9h2v2H7z" />
             </svg>
-            {!user && <span className={`${styles.label} hidden text-[10px] min-[22rem]:inline`}>Login</span>}
+            {!user && <span className={`${styles.label} hidden text-[10px] min-[22rem]:inline`}>{login}</span>}
           </span>
         )}
       </button>
       {visible && (
-        <section inert={!open} id={panelId} data-account-panel="true" aria-labelledby={`${panelId}-title`}
+        <section role={isLogin ? "dialog" : undefined}
+          aria-describedby={isLogin ? `${panelId}-description` : undefined}
+          onKeyDown={(event) => {
+            if (!isLogin || event.key !== "Tab") return;
+            const first = closeButton.current;
+            const last = actionButton.current;
+            if (event.target === (event.shiftKey ? first : last)) {
+              event.preventDefault();
+              (event.shiftKey ? last : first)?.focus();
+            }
+          }}
+          inert={!open} id={panelId} data-account-panel="true" aria-labelledby={`${panelId}-title`}
           className={`${styles.panel} absolute right-0 top-full z-50 mt-3 w-80 max-w-[calc(100vw-2rem)] text-left text-sm`}>
           <div className={styles.panelHeading}>
             <h2 id={`${panelId}-title`} className={`${styles.label} text-[10px]`}>
-              {user ? "Member profile" : loading ? "Account" : "Member login"}
+              {user ? profile : loading ? "Account" : fil ? "Pag-sign in ng kasapi" : "Member login"}
             </h2>
-            <button type="button" aria-label="Close account panel" className={styles.close}
+            <button ref={closeButton} type="button" aria-label={fil ? "Isara ang panel ng account" : "Close account panel"} className={styles.close}
               onClick={() => { onToggle(); trigger.current?.focus(); }} />
           </div>
-          {loading ? <p role="status" className="p-4">Loading account…</p> : (
+          {loading ? <p role="status" className="p-4">{loadingLabel}…</p> : (
             <div className="px-4 pb-3 pt-7">
               <div className={user ? account.profile : "flex items-center gap-3"}>
                 <div className={user ? account.portrait : account.emblem}>
@@ -109,38 +135,39 @@ export function AccountPill({ open, visible, onToggle }: { open: boolean; visibl
                 </div>
                 <div className="min-w-0 wrap-anywhere">
                   <p className={`${heading.className} text-lg leading-6 font-bold`}>
-                    {user ? user.name || "Member" : "Unlock member resources"}
+                    {user ? user.name || (fil ? "Kasapi" : "Member")
+                      : fil ? "Buksan ang mga kagamitan para sa mga kasapi" : "Unlock member resources"}
                   </p>
-                  <p className={`mt-1 text-sm ${styles.caption} ${caption.className}`}>
-                    {user ? user.email : "Use your @dlsu.edu.ph Google account."}
+                  <p id={`${panelId}-description`} className={`mt-1 text-sm ${styles.caption} ${caption.className}`}>
+                    {user ? user.email : fil ? "Gamitin ang iyong Google account na @dlsu.edu.ph." : "Use your @dlsu.edu.ph Google account."}
                   </p>
                 </div>
               </div>
-              {user && isOfficer && (
-                <Link
-                  href="/cms"
-                  onClick={onToggle}
-                  className={`${focus} ${account.cmsBtn} mt-4 flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left no-underline`}
-                >
-                  <svg aria-hidden width="22" height="22" viewBox="0 0 16 16" shapeRendering="crispEdges" className="shrink-0">
-                    <path fill="#1a1208" d="M1 4h2v2h2V4h2V2h2v2h2v2h2V4h2v8H1z" />
-                    <path fill="#ffcb61" d="M2 6h2v2h2V6h1V4h2v2h1v2h2V6h2v5H2z" />
-                    <path fill="#fff3b0" d="M7 5h2v2H7zm-4 3h2v1H3zm8 0h2v1h-2z" />
-                    <path fill="#d48a28" d="M2 10h12v1H2z" />
-                  </svg>
-                  <span className="min-w-0 flex-1">
-                    <span className={`${styles.label} block text-[9px] text-[#fffce8]`}>Officer CMS</span>
-                    <span className="block text-[10px] font-semibold tracking-wide text-[#c2f598]">Command Portal</span>
-                  </span>
-                  <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="currentColor" shapeRendering="crispEdges" className={account.cmsChevron}>
-                    <path d="M2 3h3v2h2v2h2v2H7v2H5v2H2v-2h2V9h2V7H4V5H2zm7 0h2v2h2v2h2v2h-2v2h-2v2H9v-2h2V9h2V7h-2V5H9z" fillRule="evenodd" />
-                  </svg>
-                </Link>
+              {user && (
+                <div className={account.shortcuts}>
+                  <Link href="/members" onClick={onToggle} className={`${focus} ${account.dashboard}`}>
+                    <QuestIcon href="/members" />
+                    <span>
+                      <strong className={styles.label}>{fil ? "Aking dashboard" : "My dashboard"}</strong>
+                      <small>{fil ? "Profile, iskedyul at mga gantimpala" : "Profile, planner & rewards"}</small>
+                    </span>
+                  </Link>
+                  {isOfficer && (
+                    <Link href="/cms" onClick={onToggle} className={`${focus} ${account.cmsBtn}`}>
+                      <QuestIcon href="/cms" />
+                      <span>
+                        <strong className={styles.label}>{fil ? "CMS ng mga opisyal" : "Officer CMS"}</strong>
+                        <small>{fil ? "Portal ng pamamahala" : "Command portal"}</small>
+                      </span>
+                    </Link>
+                  )}
+                </div>
               )}
               <button
                 type="button"
+                ref={actionButton}
                 onClick={() => user ? signOut() : signIn("google")}
-                className={`${focus} ${user && isOfficer ? "mt-2.5" : "mt-4"} flex min-h-11 w-full items-center justify-center gap-2 font-semibold ${user ? account.action : account.google}`}
+                className={`${focus} mt-4 flex min-h-11 w-full items-center justify-center gap-2 font-semibold ${user ? account.action : account.google}`}
               >
                 {user ? (
                   <>
@@ -155,7 +182,7 @@ export function AccountPill({ open, visible, onToggle }: { open: boolean; visibl
                       </g>
                       <path className={account.arrow} fill="#fff6ce" d="M9 7h3V5h1v1h1v1h1v2h-1v1h-1v1h-1V9H9z" />
                     </svg>
-                    <span className={`${styles.label} text-[10px]`}>Sign out</span>
+                    <span className={`${styles.label} text-[10px]`}>{fil ? "Mag-sign out" : "Sign out"}</span>
                   </>
                 ) : (
                   <>
@@ -165,7 +192,7 @@ export function AccountPill({ open, visible, onToggle }: { open: boolean; visibl
                       <path fill="#34a853" d="M1 8h2v1h1v1h4V9h1v1h1v1H9v1H3v-1H2v-1H1z" />
                       <path fill="#4285f4" d="M6 5h6v3h-1v2H9V9H8V8h1V7H6z" />
                     </svg>
-                    <span className={styles.label}>Sign in with Google</span>
+                    <span className={styles.label}>{fil ? "Mag-sign in gamit ang Google" : "Sign in with Google"}</span>
                   </>
                 )}
               </button>

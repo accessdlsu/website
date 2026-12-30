@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/site/Language";
 import Link from "next/link";
 import { useId, useState, useSyncExternalStore } from "react";
 import { Ace } from "@/components/site/Ace";
@@ -8,6 +9,11 @@ import s from "./CampusHero.module.css";
 type TimeOfDay = "dawn" | "day" | "sunset" | "night";
 type TimeMode = "auto" | TimeOfDay;
 type Weather = "clear" | "rain" | "snow";
+
+const filipinoLabels = {
+  dawn: "MADALING-ARAW", day: "ARAW", sunset: "TAKIPSILIM", night: "GABI",
+  clear: "MAALIWALAS", rain: "ULAN", snow: "NIYEBE",
+};
 
 const TIME_ORDER: TimeMode[] = ["auto", "dawn", "day", "sunset", "night"];
 const WEATHER_ORDER: Weather[] = ["clear", "rain", "snow"];
@@ -421,6 +427,8 @@ function Campus({ timeOfDay, weather }: { timeOfDay: TimeOfDay; weather: Weather
 }
 
 export function CampusHero() {
+  const language = useLanguage();
+  const fil = language === "fil";
   const localTime = useSyncExternalStore(subscribeTime, getLocalTimeOfDay, () => "sunset" as TimeOfDay);
   const randomWeather = useSyncExternalStore(subscribeNever, getInitialRandomWeather, () => "clear" as Weather);
   const hudUnlocked = useSyncExternalStore(subscribePotatoUnlock, getPotatoUnlocked, () => false);
@@ -447,19 +455,19 @@ export function CampusHero() {
   }
 
   return (
-    <section className={s.hero} aria-label="ACCESS DLSU">
+    <section lang={language} className={s.hero} aria-label="ACCESS DLSU">
       <Campus timeOfDay={activeTime} weather={activeWeather} />
       {hudUnlocked && (
-        <div className={s.hud} role="group" aria-label="Campus atmosphere">
-          <button type="button" onClick={cycleTime} title="Switch time of day">
+        <div className={s.hud} role="group" aria-label={fil ? "Oras at panahon sa kampus" : "Campus atmosphere"}>
+          <button type="button" onClick={cycleTime} title={fil ? "Palitan ang oras" : "Switch time of day"}>
             <span className={s.hudDot} data-mode={activeTime} aria-hidden="true" />
-            {timeMode === "auto" ? `AUTO · ${activeTime.toUpperCase()}` : timeMode.toUpperCase()}
+            {timeMode === "auto" && "AUTO · "}{fil ? filipinoLabels[activeTime] : activeTime.toUpperCase()}
           </button>
-          <button type="button" onClick={cycleWeather} title="Switch weather">
-            {activeWeather.toUpperCase()}
+          <button type="button" onClick={cycleWeather} title={fil ? "Palitan ang panahon" : "Switch weather"}>
+            {fil ? filipinoLabels[activeWeather] : activeWeather.toUpperCase()}
           </button>
-          <button type="button" onClick={disableHud} title="Hide atmosphere switches">
-            HIDE
+          <button type="button" onClick={disableHud} title={fil ? "Itago ang mga kontrol sa oras at panahon" : "Hide atmosphere switches"}>
+            {fil ? "ITAGO" : "HIDE"}
           </button>
         </div>
       )}
@@ -472,14 +480,14 @@ export function CampusHero() {
           DE LA SALLE UNIVERSITY
         </div>
         <h1 className={s.logo}>ACCESS<span> DLSU</span></h1>
-        <p>Association of Computer Engineering Students at De La Salle University</p>
+        <p>{fil ? "Samahan ng mga mag-aaral ng Computer Engineering sa De La Salle University" : "Association of Computer Engineering Students at De La Salle University"}</p>
         <div className={s.actions}>
           <Link href="/academics/resources">
             <svg aria-hidden="true" width="18" height="16" viewBox="0 0 9 8" fill="currentColor"><path d="M0 0h4v1h4v2H1v4l1-3h7L8 8H0z"/></svg>
-            Browse resources
+            {fil ? "Mga materyal sa pag-aaral" : "Browse resources"}
           </Link>
           <Link href="/about-us">
-            About ACCESS
+            {fil ? "Tungkol sa ACCESS" : "About ACCESS"}
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 8 8" fill="currentColor"><path d="M3 0h1v1h1v1h1v1h2v2H6v1H5v1H4v1H3V6h1V5H0V3h4V2H3z"/></svg>
           </Link>
         </div>

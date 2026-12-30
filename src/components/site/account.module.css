@@ -41,37 +41,57 @@
 }
 
 .action:is(:hover, :focus-visible) { background: #b14229; }
+.shortcuts {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+.dashboard {
+  --light: #84ebdc;
+  --base: #1c6263;
+  --deep: #123b4b;
+  --detail: #baf9f3;
+}
 .cmsBtn {
-  color: #ffd26b;
+  --light: #a6e86c;
+  --base: #2b5916;
+  --deep: #1c3b0f;
+  --detail: #d7f9a3;
+}
+.shortcuts a {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 14px;
+  gap: 10px;
+  align-items: center;
+  min-height: 62px;
+  padding: 12px 12px 14px;
+  color: #fffce8;
+  text-shadow: 0 2px #0d201e;
   background:
-    repeating-linear-gradient(90deg, #f1c274 0 4px, transparent 4px 9px) bottom / 100% 4px no-repeat,
-    linear-gradient(180deg, #2b5916 0%, #1c3b0f 100%);
-  box-shadow:
-    inset 0 3px #a6e86c,
-    inset 0 -5px #102409,
-    0 -2px #0f1a0a,
-    2px 0 #0f1a0a,
-    -2px 0 #0f1a0a,
-    0 4px #0f1a0a;
+    repeating-linear-gradient(90deg, var(--light) 0 4px, transparent 4px 9px) bottom / 100% 3px no-repeat,
+    linear-gradient(var(--base), var(--deep));
+  box-shadow: inset 0 3px var(--light), inset 0 -5px #071915,
+    0 -2px #0c1016, 2px 0 #0c1016, -2px 0 #0c1016, 0 4px #0c1016;
 }
-.cmsBtn:is(:hover, :focus-visible) {
-  background:
-    repeating-linear-gradient(90deg, #ffe28a 0 4px, transparent 4px 9px) bottom / 100% 4px no-repeat,
-    linear-gradient(180deg, #39741f 0%, #244d13 100%);
-  box-shadow:
-    inset 0 3px #c2f598,
-    inset 0 -5px #102409,
-    0 0 0 2px #ffd26b,
-    0 4px #0f1a0a;
+.shortcuts strong { display: block; font-size: 10px; line-height: 1.6; overflow-wrap: anywhere; }
+.shortcuts small {
+  display: block;
+  margin-top: 3px;
+  font: 700 13px/1.35 var(--font-manrope), sans-serif;
+  color: var(--detail);
 }
-.cmsChevron {
-  flex: none;
-  color: #ffd26b;
+.shortcuts a::after {
+  content: "";
+  width: 12px;
+  height: 16px;
+  background: #ffe38c;
+  clip-path: polygon(0 0, 50% 0, 50% 20%, 75% 20%, 75% 40%, 100% 40%, 100% 60%, 75% 60%, 75% 80%, 50% 80%, 50% 100%, 0 100%, 0 80%, 25% 80%, 25% 60%, 50% 60%, 50% 40%, 25% 40%, 25% 20%, 0 20%);
 }
+.shortcuts a:is(:hover,:focus-visible) { outline: 2px solid #ffd26b; filter: brightness(1.12); }
 @media (prefers-reduced-motion: no-preference) {
-  .cmsChevron { transition: transform 140ms steps(3); }
-  .cmsBtn:is(:hover, :focus-visible) .cmsChevron { transform: translateX(3px); }
-  .cmsBtn:active { translate: 0 2px; }
+  .shortcuts a::after { transition: translate 140ms steps(3); }
+  .shortcuts a:is(:hover,:focus-visible)::after { translate: 3px 0; }
+  .shortcuts a:active { translate: 0 2px; }
 }
 .door { transform-origin: 3px 8px; }
 .action:is(:hover, :focus-visible, :active) .door { transform: scaleX(.33); }

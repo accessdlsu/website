@@ -11,7 +11,7 @@ interface TemplateProps {
 
 export default function Template({ children }: TemplateProps) {
   const pathname = usePathname();
-  if (pathname === '/playground/navbar') {
+  if (pathname === '/playground/navbar' || pathname === '/place') {
     return children;
   }
 

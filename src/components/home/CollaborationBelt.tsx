@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/site/Language";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -39,13 +40,15 @@ const collaborators: Collaborator[] = [
 ];
 
 export function CollaborationBelt() {
+  const language = useLanguage();
+  const fil = language === "fil";
   const [paused, setPaused] = useState(false);
   return (
-    <section className={s.belt} aria-label="Collaborators" data-paused={paused}>
+    <section data-collaborators lang={language} className={s.belt} aria-label={fil ? "Mga katuwang" : "Collaborators"} data-paused={paused}>
       <div className={s.header}>
-        <h2>Our collaborators</h2>
+        <h2>{fil ? "Mga katuwang namin" : "Our collaborators"}</h2>
         <Link href="/about-us/21st-archives" className={s.pixelKey}>
-          21st archives
+          {fil ? "Arkibo ng 21st ACCESS" : "21st archives"}
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" shapeRendering="crispEdges">
             <path d="M2 3h3v2h2v2h2v2H7v2H5v2H2v-2h2V9h2V7H4V5H2zm7 0h2v2h2v2h2v2h-2v2h-2v2H9v-2h2V9h2V7h-2V5H9z" fillRule="evenodd" />
           </svg>
@@ -53,7 +56,9 @@ export function CollaborationBelt() {
         <button
           type="button"
           onClick={() => setPaused(!paused)}
-          aria-label={paused ? "Play collaborator conveyor" : "Pause collaborator conveyor"}
+          aria-label={fil
+            ? (paused ? "Ituloy ang paggalaw ng mga logo" : "Ihinto muna ang paggalaw ng mga logo")
+            : (paused ? "Play collaborator conveyor" : "Pause collaborator conveyor")}
           className={`${s.pixelKey} ${s.pixelIconKey}`}
         >
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 8 8" fill="currentColor" shapeRendering="crispEdges">

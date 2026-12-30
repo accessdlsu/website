@@ -504,32 +504,32 @@ button.pill::before { background-position-x: -189px; }
 :global(html[data-sidebar-pref="true"]) [data-site-content] main:has(> section[aria-label="404 Page not found"]) > section > :first-child {
   padding-top: 1.5rem !important;
 }
-.header[data-sidebar="true"] ~ [data-site-content] main:has(> section[aria-label="ACCESS DLSU"]) > section:not([aria-label="Collaborators"]),
-:global(html[data-sidebar-pref="true"]) [data-site-content] main:has(> section[aria-label="ACCESS DLSU"]) > section:not([aria-label="Collaborators"]) {
+.header[data-sidebar="true"] ~ [data-site-content] main:has(> section[aria-label="ACCESS DLSU"]) > section:not([data-collaborators]),
+:global(html[data-sidebar-pref="true"]) [data-site-content] main:has(> section[aria-label="ACCESS DLSU"]) > section:not([data-collaborators]) {
   padding-left: 18rem;
 }
-.header[data-sidebar="true"] ~ [data-site-content] main section[aria-label="Collaborators"] > :first-child,
-:global(html[data-sidebar-pref="true"]) [data-site-content] main section[aria-label="Collaborators"] > :first-child {
+.header[data-sidebar="true"] ~ [data-site-content] main section[data-collaborators] > :first-child,
+:global(html[data-sidebar-pref="true"]) [data-site-content] main section[data-collaborators] > :first-child {
   max-width: calc(1120px + 18rem);
   padding-left: calc(18rem + clamp(16px, 5vw, 64px));
 }
-.header[data-sidebar="true"] ~ [data-site-content] main:not(:has(> section[aria-label="ACCESS DLSU"])):not(:has(> section[aria-label="404 Page not found"])) > :is(div, section, article):first-of-type,
-:global(html[data-sidebar-pref="true"]) [data-site-content] main:not(:has(> section[aria-label="ACCESS DLSU"])):not(:has(> section[aria-label="404 Page not found"])) > :is(div, section, article):first-of-type {
+.header[data-sidebar="true"] ~ [data-site-content] main:not(:has(> section[aria-label="ACCESS DLSU"])):not(:has(> section[aria-label="404 Page not found"])) > :is(div, section, article):first-child,
+:global(html[data-sidebar-pref="true"]) [data-site-content] main:not(:has(> section[aria-label="ACCESS DLSU"])):not(:has(> section[aria-label="404 Page not found"])) > :is(div, section, article):first-child {
   padding-top: 2rem !important;
 }
 @media (prefers-reduced-motion: no-preference) {
   .header[data-sidebar-animate="true"] ~ .footer,
   .header[data-sidebar-animate="true"] ~ [data-site-content] main,
-  .header[data-sidebar-animate="true"] ~ [data-site-content] main > :is(div, section, article):first-of-type,
+  .header[data-sidebar-animate="true"] ~ [data-site-content] main > :is(div, section, article):first-child,
   .header[data-sidebar-animate="true"] ~ [data-site-content] main:has(> section[aria-label="404 Page not found"]) > section > div,
-  .header[data-sidebar-animate="true"] ~ [data-site-content] main:has(> section[aria-label="ACCESS DLSU"]) > section:not([aria-label="Collaborators"]),
-  .header[data-sidebar-animate="true"] ~ [data-site-content] main section[aria-label="Collaborators"] > :first-child,
+  .header[data-sidebar-animate="true"] ~ [data-site-content] main:has(> section[aria-label="ACCESS DLSU"]) > section:not([data-collaborators]),
+  .header[data-sidebar-animate="true"] ~ [data-site-content] main section[data-collaborators] > :first-child,
   .header[data-sidebar-animate="true"] ~ main {
     transition: padding-left 260ms steps(6), padding-top 260ms steps(6);
   }
 }
 
-.socials { display: flex; gap: 12px; margin-left: auto; }
+.socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-left: auto; }
 .socials a {
   position: relative;
   width: 44px;
@@ -538,10 +538,11 @@ button.pill::before { background-position-x: -189px; }
   box-shadow: inset 0 3px #ffffff52, inset 0 -4px #0004,
     0 -3px #130f18, 3px 0 #130f18, -3px 0 #130f18, 0 5px #130f18;
 }
-.socials a:nth-child(1) { --tile: #2054bf; }
-.socials a:nth-child(2) { --tile: linear-gradient(150deg, #693ec5, #bc2463 60%, #ff993c); }
-.socials a:nth-child(3) { --tile: #49435f; }
-.socials a:nth-child(4) { --tile: #00679d; }
+.socials a[data-network="Email"] { --tile: #087355; }
+.socials a[data-network="Facebook"] { --tile: #2054bf; }
+.socials a[data-network="Instagram"] { --tile: linear-gradient(150deg, #693ec5, #bc2463 60%, #ff993c); }
+.socials a[data-network="GitHub"] { --tile: #49435f; }
+.socials a[data-network="LinkedIn"] { --tile: #00679d; }
 .socials a:focus-visible { outline: 2px solid #ffda85; outline-offset: 4px; }
 .magma {
   position: absolute;
@@ -588,6 +589,14 @@ button.pill::before { background-position-x: -189px; }
   pointer-events: none;
   filter: drop-shadow(0 2px #130f18);
 }
+@keyframes mailPeek {
+  from { translate: 0 10px; opacity: 0; }
+  to { translate: 0 0; opacity: 1; }
+}
+@keyframes aceWave {
+  25% { rotate: -22deg; }
+  75% { rotate: 18deg; }
+}
 @keyframes reactUp {
   from { translate: 0 12px; opacity: 0; }
   30%, 70% { opacity: 1; }
@@ -616,9 +625,11 @@ button.pill::before { background-position-x: -189px; }
   .magma span:nth-child(3) { animation-delay: -2.8s; }
   .magma span::before { animation: emberRise 1.4s steps(5) infinite; animation-delay: inherit; }
   .socials a:is(:hover, :focus-visible) .socialEffect { display: block; }
+  .mailAce { animation: mailPeek 180ms steps(4) both; }
+  .wave { transform-origin: 14px 10px; animation: aceWave 440ms steps(4) 160ms 3; }
   .like { animation: reactUp 740ms steps(10) both; }
   .heart { animation: reactUp 740ms steps(10) 150ms both; }
-  .socials a:nth-child(2):is(:hover, :focus-visible) svg:first-child { animation: shutter 320ms steps(6); }
+  .socials a[data-network="Instagram"]:is(:hover, :focus-visible) svg:first-child { animation: shutter 320ms steps(6); }
   .snapshot { animation: printPhoto 360ms steps(8) 180ms both; transform-origin: center; }
   .branch { animation: commit 540ms steps(10) both; }
   .connections { animation: connect 360ms steps(6) both; }
@@ -1118,6 +1129,44 @@ button.pill::before { background-position-x: -189px; }
   box-shadow: inset 0 2px #120406;
 }
 
+/* CMS Content and Directory */
+.header [data-section="content"] .panel {
+  --rim: #368ac6;
+  --accent: #85e3ff;
+  --surface: #12365b;
+  --pattern: repeating-linear-gradient(135deg, transparent 0 8px, #19456e 8px 12px);
+}
+.header [data-section="directory"] .panel {
+  --rim: #ad568d;
+  --accent: #ffadd6;
+  --surface: #49203e;
+  --pattern: repeating-conic-gradient(#622850 0 25%, transparent 0 50%) 0 0 / 16px 16px;
+}
+.header .links :is([data-section="content"], [data-section="directory"]) .panel {
+  --seam: var(--rim);
+  background: var(--pattern), var(--surface);
+  box-shadow: inset 0 2px var(--accent), 0 0 0 3px var(--rim), 0 6px #090918;
+}
+.header :is([data-section="content"], [data-section="directory"]) .panelHeading {
+  background: var(--surface);
+  border-block: 3px solid var(--accent);
+  color: white;
+}
+.header :is([data-section="content"], [data-section="directory"]) .destination {
+  background: var(--surface);
+  border: 2px solid var(--rim);
+  box-shadow: inset 0 -3px #0005, 0 3px #090918;
+}
+.header :is([data-section="content"], [data-section="directory"]) .destination:is(:hover, :focus-visible) {
+  background: #141326;
+  border-color: var(--accent);
+  color: white;
+}
+.header :is([data-section="content"], [data-section="directory"]) .slot {
+  background: #141326;
+  border: 2px solid var(--accent);
+}
+
 /* Profile — The End / Star Road (Eye of Ender gems, end-stone checkerboard, void sparkles) */
 .header .panel[data-account-panel="true"] {
   --rim: #9b5de5;
@@ -1221,4 +1270,29 @@ button.pill::before { background-position-x: -189px; }
 
 @media (prefers-reduced-motion: reduce) {
   .header *, .header *::before, .header *::after { transition: none !important; }
+}
+
+.destinationName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-transform: none;
+  font: 750 15px/1.35 var(--font-manrope), sans-serif;
+  padding-block: 7px;
+}
+.header .destination[aria-current="page"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+  color: var(--accent);
+}
+.destination[aria-current="page"] .pixel { opacity: 1; }
+.header .block[data-current="true"] { color: #ffed9b; text-decoration: underline; text-underline-offset: 4px; }
+@media (width < 60rem) {
+  .header[data-sidebar="false"] .block { white-space: normal; text-align: center; }
+  .header[data-sidebar="false"] .destinationName { font-size: 14px; }
+  .header[data-sidebar="false"] .nav .section { grid-template-columns: repeat(auto-fit, minmax(min(100%, 154px), 1fr)); }
+  .header[data-sidebar="false"] .nav .section > .destination:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
+}
+@media (min-width: 60rem) and (max-width: 74rem) {
+  .header[data-sidebar="false"] .block { padding-inline: 8px; gap: 5px; }
+  .header[data-sidebar="false"] .block .coin { display: none; }
 }

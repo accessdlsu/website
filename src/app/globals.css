@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source "../../node_modules/@accessdlsu/ui/dist/index.js";
 
 @custom-variant dark {
     &:where([data-theme="dark"], [data-theme="dark"] *) {
@@ -3826,3 +3827,78 @@ body {
 /* Split-portrait (hinge horizontal, top/bottom segments) needs no
    overrides: the header sits in the top segment, the bottom bar in the
    bottom one, and no centre-anchored chrome crosses the hinge. */
+
+/* Accessibility preferences */
+:root[data-text-size="112"] { --reading-scale: 1.12; }
+:root[data-text-size="125"] { --reading-scale: 1.25; }
+:root[data-text-size="150"] { --reading-scale: 1.5; }
+:root[data-text-size="200"] { --reading-scale: 2; }
+
+/* Scale fixed-pixel typography too, without changing canvas pointer coordinates. */
+:root[data-text-size] :is([data-site-content], body > div > footer) {
+    zoom: var(--reading-scale);
+}
+
+:root[data-text-size] [data-site-content] main {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+:root body :focus-visible {
+    outline: 3px solid #ffcc35 !important;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 7px #101814 !important;
+}
+
+:root[data-motion="reduce"],
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+}
+
+@media (forced-colors: none) {
+    :root[data-contrast="high"] {
+        color-scheme: dark;
+        --background: #000;
+        --foreground: #fff;
+    }
+
+    :root[data-contrast="high"] body :is(main, section, article, aside, header, footer, nav, dialog,
+        form, fieldset, table, th, td, details, summary, label, input, textarea, select,
+        h1, h2, h3, h4, h5, h6, p, li, time, output, strong, dt, dd, a,
+        button:not([style*="background"]), span:not([aria-hidden]):not([style*="background"])) {
+        background: #000 !important;
+        color: #fff !important;
+        border-color: #fff !important;
+        text-shadow: none !important;
+    }
+
+    :root[data-contrast="high"] body :is(a[href], a[href] span:not([aria-hidden])) {
+        color: #7ffaff !important;
+        text-decoration: underline !important;
+    }
+
+    :root[data-contrast="high"] body :is(button, input, textarea, select, summary) {
+        outline: 1px solid white;
+        outline-offset: -1px;
+    }
+
+    :root[data-contrast="high"] body :is([aria-pressed="true"], [aria-current="page"], [data-active="true"]) {
+        outline: 3px solid #ffdf00;
+        outline-offset: -3px;
+        text-decoration: underline;
+    }
+
+    :root[data-contrast="high"] body :is(input, textarea)::placeholder {
+        color: #ddd;
+        opacity: 1;
+    }
+
+    :root[data-contrast="high"] body :disabled { opacity: 0.75; }
+}
