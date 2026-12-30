@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useSession } from 'next-auth/react';
+import { signIn, useSession } from 'next-auth/react';
 import { PageHeader } from '@/components/ui/page-header';
 import { Notification } from '@/components/ui/notification';
 import { useNotification } from '@/components/ui/notification/useNotification';
-import { ProgressBar } from '@accessdlsu/ui';
-import { PixelSearch } from '@/app/playground/migration/PixelSearch';
+import { AuthLockNotice, ProgressBar } from '@/components/ui/feedback';
+import { PixelSearch } from '@/components/site/PixelSearch';
 import s from './resources.module.css';
 
 const categories = [
@@ -221,11 +221,11 @@ function ResourceCard({
   onDownload: (fileId: string, fileName: string) => void;
   onLocked: () => void;
 }) {
-  const [showArchive, setShowArchive] = useState(false);
-  const currentYear = years.find((y) => y.yearTag === CURRENT_ACADEMIC_YEAR_TAG) ?? years[0];
-  const pastYears = years.filter((y) => y.yearTag !== currentYear.yearTag);
+  const currentYear = years.find((y) => y.yearTag === CURRENT_ACADEMIC_YEAR_TAG) ?? null;
+  const pastYears = currentYear ? years.filter((y) => y.yearTag !== CURRENT_ACADEMIC_YEAR_TAG) : years;
   const totalFiles = years.reduce((sum, y) => sum + y.files.length, 0);
   const hasArchive = pastYears.length > 0;
+  const [showArchive, setShowArchive] = useState(!currentYear);
 
   return (
     <article
@@ -237,18 +237,22 @@ function ResourceCard({
     >
       <div className={s.rotor}>
         <div className={s.face} inert={showArchive}>
-          <header>
-            <h3>{courseCode}</h3>
-            <p>{currentYear.label}</p>
-          </header>
-          <div className={s.body}>
-            <FileGroups
-              files={currentYear.files}
-              hasSession={hasSession}
-              onDownload={onDownload}
-              onLocked={onLocked}
-            />
-          </div>
+          {currentYear && (
+            <>
+              <header>
+                <h3>{courseCode}</h3>
+                <p>{currentYear.label}</p>
+              </header>
+              <div className={s.body}>
+                <FileGroups
+                  files={currentYear.files}
+                  hasSession={hasSession}
+                  onDownload={onDownload}
+                  onLocked={onLocked}
+                />
+              </div>
+            </>
+          )}
         </div>
         {hasArchive && (
           <div className={s.reverse} inert={!showArchive}>
@@ -271,7 +275,7 @@ function ResourceCard({
       </div>
       <footer>
         <span>{totalFiles} {totalFiles === 1 ? 'file' : 'files'}</span>
-        {hasArchive && (
+        {currentYear && hasArchive && (
           <button
             type="button"
             className={s.flipBtn}
@@ -290,21 +294,18 @@ function ResourceCard({
 }
 
 export default function ResourcesPage() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [files, setFiles] = useState<DriveFile[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [resourcesError, setResourcesError] = useState<string | null>(null);
   const { notification, showNotification, hideNotification } = useNotification();
-  const [showAuthWarning, setShowAuthWarning] = useState(true);
 
   useEffect(() => {
-    if (!session?.user || !showAuthWarning) return;
-    const timeout = setTimeout(() => setShowAuthWarning(false), 500);
+    if (!session?.user) return;
     fetch('/api/set-user-info').catch(() => {});
-    return () => clearTimeout(timeout);
-  }, [session, showAuthWarning]);
+  }, [session]);
 
   useEffect(() => {
     (async () => {
@@ -471,19 +472,16 @@ export default function ResourcesPage() {
           </div>
         </div>
 
-        {showAuthWarning && (
-          <div className={s.auth} role={session?.user ? undefined : 'status'}>
-            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 16 16" fill="currentColor" shapeRendering="crispEdges">
-              <path d="M4 7V5h1V3h2V2h2v1h2v2h1v2h2v8H2V7zm2-2v2h4V5H9V4H7v1zM7 9h2v3H7z" />
-            </svg>
-            <div>
-              <h2>{session?.user ? 'DLSU access connected' : 'Some files need DLSU sign-in'}</h2>
-              <p>
-                {session?.user
-                  ? 'Restricted materials are unlocked for this session.'
-                  : 'Use your @dlsu.edu.ph email through the site sign-in to unlock restricted materials.'}
-              </p>
-            </div>
+        {status === 'unauthenticated' && (
+          <div className="mt-6">
+            <AuthLockNotice
+              title="Restricted vault locked"
+              description="Some reviewers and exams are sealed for Lasallians. Sign in with your @dlsu.edu.ph account to unlock downloads."
+              actionLabel="Unlock with Google"
+              reason="@dlsu.edu.ph"
+              code="401"
+              onAction={() => void signIn('google')}
+            />
           </div>
         )}
 
