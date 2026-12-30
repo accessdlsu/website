@@ -1,5 +1,6 @@
 "use client";
 
+import { languageOf } from "@/lib/locale";
 import { useSyncExternalStore } from "react";
 
 function subscribe(listener: () => void) {
@@ -7,11 +8,10 @@ function subscribe(listener: () => void) {
   return () => window.removeEventListener("access-preferences", listener);
 }
 
-export function useLanguage(): "en" | "fil" {
-  const filipino = useSyncExternalStore(
+export function useLanguage() {
+  return useSyncExternalStore(
     subscribe,
-    () => document.documentElement.dataset.language === "fil",
-    () => false,
+    () => languageOf(document.documentElement.dataset.language || document.documentElement.dataset.browserLanguage),
+    () => languageOf(),
   );
-  return filipino ? "fil" : "en";
 }

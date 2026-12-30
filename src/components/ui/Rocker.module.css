@@ -1,0 +1,80 @@
+.rocker {
+  --accent: var(--tint, #b4f489);
+  --lamp: #c0cfdd;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 68px;
+  padding: 9px 12px 11px 9px;
+  background: linear-gradient(#23374a, #172839);
+  border: 2px solid #536880;
+  box-shadow: inset 0 3px #ffffff18, inset 0 -4px #0d1925, 0 4px #050c16;
+  text-align: left;
+  color: #fffaf0;
+  font: 750 .96em/1.4 var(--font-manrope), sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.rocker:is(:hover, :focus-visible, [aria-checked="true"]) {
+  border-color: var(--accent);
+}
+.rocker[aria-checked="true"] {
+  --lamp: var(--accent);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 18%, #152436), #152436 85%);
+}
+.sprite {
+  flex: none;
+  width: 42px;
+  padding: 7px;
+  background: #0a1120;
+  border: 2px solid var(--accent);
+  box-shadow: inset 0 3px #ffffff24, 0 3px #050b11;
+}
+.caption { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.caption small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+  font: 700 max(10px, .65em)/1.5 var(--font-pixel), monospace;
+  color: var(--lamp);
+}
+.caption small::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  box-shadow: 0 0 0 2px #08101a;
+}
+.socket {
+  flex: none;
+  width: 68px;
+  height: 36px;
+  padding: 4px;
+  border: 2px solid var(--lamp);
+  background: repeating-linear-gradient(90deg, #35465c 0 4px, transparent 4px 8px) center / 52px 6px no-repeat, #070f1c;
+  box-shadow: inset 0 3px #03070d, 0 2px #526477;
+}
+.socket i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: #101d2a;
+  background: var(--lamp);
+  box-shadow: inset 0 4px #ffffff80, inset 0 -4px #0003, 0 2px #02060c;
+}
+.rocker[aria-checked="true"] .socket i { translate: 32px 0; }
+.rocker:active .socket i { transform: translateY(2px); }
+@media (prefers-reduced-motion: no-preference) {
+  .socket i { transition: translate 140ms steps(4); }
+}
+@media (max-width: 25rem) {
+  .rocker { gap: 8px; padding-inline: 7px; }
+  .sprite { width: 32px; padding: 4px; }
+}
+@media (forced-colors: active) {
+  .socket i { background: ButtonText; color: ButtonFace; forced-color-adjust: none; }
+}

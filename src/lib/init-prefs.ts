@@ -10,9 +10,24 @@ export function initPreferences() {
     theme: ["light", "dark"],
     contrast: ["high"],
     textSize: ["112", "125", "150", "200"],
-    language: ["fil"],
+    language: ["en", "fil", "zh-Hans", "zh-Hant"],
     motion: ["reduce"],
   };
+  function browserLanguage() {
+    for (const tag of navigator.languages?.length ? navigator.languages : [navigator.language]) {
+      const locale = new Intl.Locale(tag);
+      if (locale.language === "en") return "en";
+      if (locale.language === "fil" || locale.language === "tl") return "fil";
+      if (locale.language === "zh") return locale.maximize().script === "Hant" ? "zh-Hant" : "zh-Hans";
+    }
+    return "en";
+  }
+  function syncLanguage() {
+    root.dataset.browserLanguage = browserLanguage();
+    root.lang = root.dataset.language || root.dataset.browserLanguage;
+    window.dispatchEvent(new Event("access-preferences"));
+  }
+  window.addEventListener("languagechange", syncLanguage);
   function restore() {
     try {
       for (const [name, values] of Object.entries(choices)) {
@@ -20,8 +35,8 @@ export function initPreferences() {
         if (saved && values.includes(saved)) root.dataset[name] = saved;
         else delete root.dataset[name];
       }
-      window.dispatchEvent(new Event("access-preferences"));
     } catch {}
+    syncLanguage();
   }
   restore();
   window.addEventListener("storage", (event) => {

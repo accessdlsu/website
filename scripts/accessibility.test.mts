@@ -22,11 +22,13 @@ test("restore supported preferences and reset across tabs", () => {
   };
   runInNewContext(`(${initPreferences.toString()})();`, {
     window,
+    navigator: { languages: ["en-US"] },
     document: { documentElement: { dataset } },
     Event,
     localStorage: { getItem: (key: string) => saved.get(key) },
   });
   assert.deepEqual(dataset, {
+    browserLanguage: "en",
     systemTheme: "dark",
     theme: "dark",
     contrast: "high",
@@ -38,5 +40,5 @@ test("restore supported preferences and reset across tabs", () => {
   saved.set("access-ui-textSize", "9999");
   assert.ok(storage);
   storage({ key: null });
-  assert.deepEqual(dataset, { systemTheme: "dark" });
+  assert.deepEqual(dataset, { systemTheme: "dark", browserLanguage: "en" });
 });

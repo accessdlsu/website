@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Plus, Search, RotateCcw } from "lucide-react";
 import * as UI from "@accessdlsu/ui";
+import { Rocker } from "@/components/ui/Rocker";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Placeholder } from "@/components/ui/placeholder";
@@ -96,6 +97,7 @@ function Examples({
   const [active, open] = useState("");
   const [message, report] = useState("");
   const [count, setCount] = useState(0);
+  const [rocker, setRocker] = useState(false);
   const [allow, setAllow] = useState(false);
   const [nav, setNav] = useState(false);
   const close = () => open("");
@@ -322,9 +324,10 @@ function Examples({
       ProgressBar: <UI.ProgressBar value={value} label="Upload" />,
       BarSpinner: <UI.BarSpinner label="Loading projects" />,
       SkeletonBlock: <UI.SkeletonBlock />,
-      NotFound: <UI.NotFound variant="card" homeHref="/" exploreHref="/events/upcoming" />,
+      NotFound: <UI.NotFound variant="card" homeHref="/" exploreHref="/events" />,
     },
     Website: {
+      Rocker: <Rocker label="Reduce motion" checked={rocker} onCheckedChange={setRocker} />,
       Card: <Card>Site card</Card>,
       Button: <Button href="/playground/navbar">Navbar playground</Button>,
       PageHeader: <PageHeader title="Academics" />,

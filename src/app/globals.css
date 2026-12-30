@@ -145,6 +145,7 @@ body {
        real --font-* variables there, not on :root */
     --font-display: var(--font-poppins);
     --font-interx: var(--font-manrope);
+    --font-press-start: var(--font-press-start-latin);
     --font-pixel: var(--font-press-start);
     background: var(--background);
     color: var(--foreground);
@@ -3901,4 +3902,28 @@ body {
     }
 
     :root[data-contrast="high"] body :disabled { opacity: 0.75; }
+}
+
+/* Pixel labels use small type. Enlarge only CJK glyphs, preserving the Latin wordmark. */
+@font-face {
+    font-family: "ACCESS SC";
+    src: local("Microsoft YaHei"), local("PingFang SC"), local("Noto Sans CJK SC"), local("Noto Sans SC");
+    unicode-range: U+3000-303F, U+3400-9FFF, U+F900-FAFF, U+FF01-FF60;
+    size-adjust: 135%;
+}
+@font-face {
+    font-family: "ACCESS TC";
+    src: local("Microsoft JhengHei"), local("PingFang TC"), local("Noto Sans CJK TC"), local("Noto Sans TC");
+    unicode-range: U+3000-303F, U+3400-9FFF, U+F900-FAFF, U+FF01-FF60;
+    size-adjust: 135%;
+}
+html[lang="zh-Hans"] body {
+    --font-press-start: "ACCESS SC", var(--font-press-start-latin), sans-serif;
+}
+html[lang="zh-Hant"] body {
+    --font-press-start: "ACCESS TC", var(--font-press-start-latin), sans-serif;
+}
+html:lang(zh) body :is(p, li, small).text-xs {
+    font-size: .875rem;
+    line-height: 1.55;
 }

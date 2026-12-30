@@ -1,3 +1,4 @@
+import { LocalizedSite } from "@/components/site/LocalizedSite";
 import { initPreferences } from "@/lib/init-prefs";
 import type { Metadata, Viewport } from "next";
 import { Poppins, Manrope, Press_Start_2P } from "next/font/google";
@@ -26,7 +27,7 @@ const manrope = Manrope({
 const pressStart = Press_Start_2P({
   subsets: ["latin"],
   weight: "400",
-  variable: "--font-press-start",
+  variable: "--font-press-start-latin",
   display: "swap",
 });
 
@@ -56,6 +57,7 @@ export default function RootLayout({
       >
         <Script id="access-init-prefs" strategy="beforeInteractive">{`(${initPreferences.toString()})();`}</Script>
         <SessionProvider>
+          <LocalizedSite />
           <AccessibilitySettings />
           {children}
           <AnnouncementPopup />
