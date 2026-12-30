@@ -34,7 +34,7 @@ const crests: Record<Edition, string> = {
   President: crown, Alumni: cap, "Honorary Alumni": cap,
 };
 
-function Sprite({ name, edition }: { name: string; edition: Edition }) {
+export function Sprite({ name, edition }: { name: string; edition: Edition }) {
   const seed = Array.from(name).reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 0);
   const suit = ["#53dab0", "#8bc5ff", "#ff997d", "#c3a2ff", "#fbc95c", "#a9e470"][seed % 6];
   return (

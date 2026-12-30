@@ -1,37 +1,34 @@
-import { directoryCards, type MemberEdition } from "@/lib/cardEditions";
+import { directoryCards, officerEdition, type MemberEdition } from "@/lib/cardEditions";
 import { getCurrentAcademicYear } from "@/lib/academicYear";
-import { ProfileCard } from "../ProfileCard";
-import cards from "../ProfileCard.module.css";
-import Link from "next/link";
-import { PageHeader } from "@/components/ui/page-header";
+import { memberProfile, type AlumniRecord } from "@/lib/alumni";
 import { member } from "../actions";
-import pixel from "@/components/site/PixelControls.module.css";
-import { QuestIcon } from "@/components/site/QuestIcon";
-import s from "../workspace.module.css";
+import Binder, { type Card } from "./Binder";
+
+export const metadata = { title: "Member directory | ACCESS DLSU", robots: { index: false } };
 
 export default async function Directory() {
-  const { db } = await member();
-  const { results } = await db
-    .prepare(directoryCards).bind(getCurrentAcademicYear())
-    .all<{ edition: MemberEdition | "Member"; display_name: string; program: string; bio: string }>();
-  return (
-    <main className={s.page}>
-      <PageHeader centered={false}
-        title="Member directory"
-        description="Profiles shared by DLSU users. Names and programs are self-reported."
-      />
-      <nav className={s.row} aria-label="Member tools">
-        <Link className={pixel.secondary} href="/members"><QuestIcon href="/cms" />My dashboard</Link>
-        <Link className={pixel.primary} href="/members#profile">Edit my profile and visibility</Link>
-      </nav>
-      {!results.length && <p>No profiles have been shared yet.</p>}
-      <div className={cards.deck}>
-        {results.map((profile, i) => (
-          <ProfileCard edition={profile.edition} key={i} name={profile.display_name} detail={profile.program}>
-            {profile.bio && <p translate="no">{profile.bio}</p>}
-          </ProfileCard>
-        ))}
-      </div>
-    </main>
-  );
+  const { db, email } = await member();
+  const year = getCurrentAcademicYear();
+  const [members, officers, alumni] = await Promise.all([
+    db.prepare(directoryCards).bind(year, email)
+      .all<{ edition: MemberEdition; display_name: string; program: string; bio: string; mine: number }>(),
+    db.prepare("SELECT name, position FROM officers WHERE archived=0 AND publish_card=1 AND academic_year=? ORDER BY name COLLATE NOCASE")
+      .bind(year).all<{ name: string; position: string }>(),
+    db.prepare("SELECT id, name, batch, role, company, bio, linkedin_url, profile FROM alumni WHERE featured=1 ORDER BY name COLLATE NOCASE")
+      .all<AlumniRecord>(),
+  ]);
+  const cards: Card[] = [
+    ...members.results.map<Card>(({ display_name, program, bio, edition, mine }) => ({
+      group: "Members", name: display_name, detail: program, edition, bio, mine: !!mine,
+    })),
+    ...officers.results.map<Card>(({ name, position }) => ({
+      group: "Officers", name, detail: position, edition: officerEdition(position), bio: "Academic year " + year,
+    })),
+    ...alumni.results.map(memberProfile).map<Card>(person => ({
+      group: "Alumni", name: person.name, detail: [person.role, person.company].filter(Boolean).join(" · "),
+      edition: person.honorary ? "Honorary Alumni" : "Alumni",
+      bio: [person.bio, person.positions].filter(Boolean).join("\n"), batch: person.batch, linkedin: person.linkedin,
+    })),
+  ];
+  return <Binder cards={cards} year={year} />;
 }

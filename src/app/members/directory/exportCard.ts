@@ -1,0 +1,46 @@
+import type { Card } from "./Binder";
+
+export async function exportCard(dialog: HTMLDialogElement, card: Card) {
+  const face = dialog.querySelector("article");
+  const sprite = face?.querySelector("svg")?.cloneNode(true) as SVGSVGElement | undefined;
+  if (!card.mine || !face || !sprite) return;
+  const style = getComputedStyle(face);
+  const accent = style.getPropertyValue("--accent").trim();
+  const base = style.getPropertyValue("--base").trim();
+  sprite.style.setProperty("--accent", accent);
+  sprite.setAttribute("width", "512");
+  sprite.setAttribute("height", "512");
+  const image = new Image();
+  image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(sprite));
+  await image.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = 900;
+  canvas.height = 1260;
+  const ctx = canvas.getContext("2d")!;
+  const foil = ctx.createLinearGradient(0, 0, 900, 1260);
+  [accent, "#ffffff", base, accent, "#ffffff", accent].forEach((color, i) => foil.addColorStop(i / 5, color));
+  ctx.fillStyle = foil;
+  ctx.fillRect(0, 0, 900, 1260);
+  ctx.fillStyle = "#0c1929";
+  ctx.fillRect(24, 24, 852, 1212);
+  ctx.fillStyle = base;
+  ctx.fillRect(60, 148, 780, 600);
+  ctx.fillStyle = accent;
+  for (let i = 0; i < 75; i++) ctx.fillRect(80 + (i * 137) % 735, 170 + (i * i * 11) % 550, 5, 5);
+  ctx.drawImage(image, 194, 192, 512, 512);
+  ctx.textAlign = "center";
+  ctx.font = "bold 42px monospace";
+  ctx.fillText(card.edition.toUpperCase(), 450, 104, 760);
+  ctx.fillText(card.detail, 450, 1000, 760);
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 64px sans-serif";
+  ctx.fillText(card.name, 450, 900, 760);
+  ctx.fillStyle = foil;
+  ctx.fillRect(60, 1090, 780, 6);
+  ctx.font = "bold 48px monospace";
+  ctx.fillText("★ ACCESS ★", 450, 1182);
+  const link = document.createElement("a");
+  link.href = canvas.toDataURL("image/png");
+  link.download = "ACCESS-card.png";
+  link.click();
+}
