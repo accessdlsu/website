@@ -4,7 +4,9 @@
  */
 {
 	"name": "website",
-	"main": ".open-next/worker.js",
+	"main": "worker.ts",
+	"migrations": [{ "tag": "plaza-v1", "new_sqlite_classes": ["PlazaHub"] }],
+	"triggers": { "crons": ["* * * * *"] },
 	"compatibility_date": "2026-12-08",
 	"compatibility_flags": [
 		"nodejs_compat",
@@ -22,6 +24,7 @@
 			"enabled": true
 		}
 	},
+	"durable_objects": { "bindings": [{ "name": "PLAZA", "class_name": "PlazaHub" }] },
 	"ai": { "binding": "AI" },
 	"vars": {
 		"AUTH_URL": "https://accessdlsu.com",
@@ -29,6 +32,8 @@
 	},
 	"env": {
 		"staging": {
+			"triggers": { "crons": ["* * * * *"] },
+			"durable_objects": { "bindings": [{ "name": "PLAZA", "class_name": "PlazaHub" }] },
 			"ai": { "binding": "AI" },
 			"vars": {
 				"AUTH_URL": "https://staging.accessdlsu.com",
