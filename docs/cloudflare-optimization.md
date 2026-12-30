@@ -29,7 +29,7 @@ Enforcement habit: after any wrangler.jsonc or route change, `npm run preview` (
 - Next.js 16 App Router compiled by `@opennextjs/cloudflare` into `.open-next/worker.js`, deployed via wrangler (`wrangler.jsonc`).
 - D1 binding `DB` (`access_dlsu_db`) accessed through `await getCloudflareContext()` → `env.DB`.
 - `open-next.config.ts` wires the **static-assets incremental cache** override (read-only, served from the `ASSETS` binding; R2 is only a future option if ISR/revalidation is ever added).
-- `scripts/generate-sitemap.mjs` runs as the wrangler `build.command`.
+- `scripts/generate-sitemap.mts` runs as the wrangler `build.command`.
 - `initOpenNextCloudflareForDev()` in `next.config.ts` provides bindings locally — never remove.
 
 ## Issues found in this repo (fix these first)

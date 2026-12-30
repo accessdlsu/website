@@ -127,13 +127,66 @@ Historical browser evidence for these experiments is recorded in `docs/PROGRESS.
 older temporary probes. It is not evidence for the latest production-page changes. No UI checks
 were run for the production migration.
 
+## Accessibility preferences
+
+The floating accessibility button opens a native settings dialog. Preferences use browser storage and restore through `src/lib/init-prefs.ts`. The page content and footer support 100–200% scaling. Pixel Plaza keeps its own canvas zoom. English and Filipino cover settings, homepage, navigation, account controls, footer and announcement controls. Other pages and officer-written posts retain their original language. Test restoration with `node --test scripts/accessibility.test.mts`. Keyboard, screen reader, mobile reflow and visual contrast checks remain with the user.
+
+## Officer CMS Portal completed
+
+Pixel Plaza (`/place`, About Us menu) uses `/api/place` and migrations `012`, `013` and `015`. Anyone can view the 3000×2000 board. The client loads the shared board in batches, then requests changes with `?since=<cursor>` every three seconds while visible. DLSU users can place one pixel every 30 seconds. White clears a pixel. This route uses a full-screen canvas with floating controls instead of the shared navbar and footer. Drag to pan and tap the coordinates for precision controls.
+
+All Officer CMS modules are live locally under `/cms` and `/officers/*`, each with its own
+distinct 8-bit theme, sidebar-mode spacing alignment (`padding-left: calc(18rem + 1.5rem)`),
+migration-playground `ButtonActions` keys (`terrain.svg` / `lava.svg` / gold-pin navy),
+stepped `.socket` + `.tag` inputs, `noValidate` inline validation, and `@media (max-width: 640px)`
+mobile layouts. No CMS subpage includes a `← CMS Hub` link; navigation uses the CMS navbar.
+
+- **CMS Navbar & Access Gating** (`src/components/site/navConfig.ts`, `SiteNavbar.tsx`):
+  - Switches to `CMS_NAV_CONFIG` on `/cms`, `/cms/*`, `/officers`, `/officers/*`.
+  - Hides **Database** (`/officers/database`) in both `/cms` and the CMS navbar unless signed in as `access@dlsu.edu.ph`.
+  - Hides the **Members** dropdown on the main site when signed out (`/members/*` is auth-gated).
+- **Announcements** (migration `014`). Officers manage drafts, schedules and optional pop-ups at `/officers/announcements` under Content. The form uses the officer’s local time. Events default to `/events/upcoming`. Visitors can find the public board at `/announcements` under Events. Public pages refresh once per minute while visible. Pop-ups exclude the board, CMS and playground. Dismissal lasts per browser until an officer revises the post. Run `node --test scripts/announcements.test.mts` for isolated API tests.
+- **Dashboard Hub** (`/cms`, `src/app/cms/page.tsx`): Live D1 counts and module cards.
+- **Link Shortener — Warp Relay Switchboard** (`/officers/link-shortener`): 5s live hit polling, edit modal, officer display name (`created_by_name`), custom 8-bit sort dropdown, inline URL validation.
+- **Reviewers & Resources — Arcane Library** (`/officers/resources`, `src/lib/cpeCourses.ts`, `src/lib/googleDrive.ts`): 43 CpE major courses with fuzzy autocomplete, external HTTP(S) links (migration `011` distinguishes pasted URLs from managed files), direct Google Drive upload/edit/override (`COURSE_YY-YY-T#_TITLE.ext`), per-A.Y. wooden bookshelves sorted newest first, animated 8-bit Volume Inspection overlay, and auto-archive for non-current A.Y.
+- **Events & Registration — Festival Stage & Live Check-In Desk** (`/officers/events`, `src/lib/googleWallet.ts`):
+  - Horizontal calendar lineup rail, live check-in desk, camera QR scanner (`BarcodeDetector`), CSV attendance export, and Google Wallet RS256 `savetowallet` tickets (reuses Drive service account; requires `GOOGLE_WALLET_ISSUER_ID`).
+  - 3-tab editor modal (**Event Details**, **Posters**, **Description**), custom `PixelDatePicker` and `TimeSelect` popover (both main date/time and additional sessions), rich description editor with Full Page mode, `spiritual` category, and Drive pub uploads.
+  - All event pub containers and hints are sized for **1080 × 1350 px (4:5 portrait)**.
+- **Members, Officers & Alumni — RPG Guild Hall** (`/officers/members`):
+  - Tabbed **Members / Officers / Alumni** wings with avatar-badge roster cards, live search, CSV export, and Migration EntryForms Add/Edit modal with **Live Guild Badge** preview, 8-bit status chips, and Alumni Featured toggle.
+  - Structured **Officer role selection**: `President`, `EVP` (`Internals`, `Externals`, `Operations`), `Committee` (`Academics`, `HR`, `Promotions`, `Logistics`, `Documentation`, `Finance`, `Affiliations`, `Events`, `Alliances` × `Vice President`, `Assistant Vice President`, `Junior Officer`, `Committee Officer`), and `Other`.
+  - **Committee** field removed from the Members tab (cards, modal, CSV export).
+  - **Root account protection**: `access@dlsu.edu.ph` cannot be deleted (UI locked as `Root`; API returns `403`) or have its email changed (`403` / `readOnly`).
+  - **Per-Academic-Year auto-archiving** (`database/010_add_directory_academic_year.sql`, `src/lib/academicYear.ts`, `src/lib/requireOfficer.ts`): `members` and `officers` carry `academic_year`, `archived`, and `UNIQUE(email, academic_year)`. During the next AY (starts September), prior-AY rows auto-archive on `GET` (excluding root `access@dlsu.edu.ph`), allowing members/officers to be re-enlisted for the new AY. Officer auth checks require `archived = 0` (or root email).
+- **Analytics Dashboard — Mission Control CRT** (`/officers/analytics`): Live D1 KPIs and segmented pixel bar meters for top short links, recent events turnout, resources by category, and members by status.
+- **Database Center — Mainframe Vault Core** (`/officers/database`, `/api/officers/database/export`): Restricted to `access@dlsu.edu.ph` (redirect to `/cms` on page, `403` on API), displays D1 schema inventory cards and `<Link prefetch={false}>` JSON backup download.
+- **Reusable 8-bit Confirm Dialog** (`src/components/ui/ConfirmDialog.tsx`, `ConfirmDialog.module.css`): Replaced all browser `confirm()` calls in Events, Link Shortener, Resources, and Directory CMS.
+
+## Member features and publishing
+
+On 2026-12-30, all 20 open issues in accessdlsu/website received implementation notes and were marked Done. This reflects local implementation. The changes have not been pushed or deployed. Before deploying, verify each remote schema and apply only missing migrations in order.
+
+- `016` supports DLSU chat rooms and discussions at `/members/community`. Peer tutoring at `/academics/mentorship` reveals Discord links only to hosts and participants. Feeds cap at 100 items.
+- `017` supports one response per current-year member at `/members/polls`. Officers manage single-choice voting and written feedback at `/officers/polls`. Responses are linked to accounts in storage.
+- `018` powers `/blog` and `/academics/projects` with sharing controls. Officers manage publication at `/officers/posts`.
+- `019` supports challenges at `/events/competitions`. Officers review evidence at `/officers/challenges`. Approval grants points, a badge and a private printable certificate.
+- `020` limits Ace to 10 attempts per account each UTC day. `/academics/ace` sends prompts to Workers AI using the AI binding for questions or five-question practice exams. Provider calls were mocked in tests.
+- `021` supports personal public GitHub PR tracking at `/members/contributions`. Tracking does not establish authorship.
+- `022` adds private profile settings, opt-in directory listing and coursework planning at `/members`. The dashboard also shows event registrations and earned awards.
+- Registration forms refer to built-in event sign-ups. The server checks capacity at insert time.
+- The root CMS JSON export covers selected tables. It excludes personal planners, profiles, contribution trackers, poll answers and usage counters. Use a full D1 backup for recovery.
+
 ## Authentication, data, and deployment contracts
 
 - Google OAuth is restricted to `@dlsu.edu.ph` in `src/lib/auth.ts`.
 - `src/proxy.ts` gates `/members/*` and `/officers/*`. Officer pages separately verify
-  privilege through the D1 `officers` table; login alone is not officer authorization.
+  privilege through the D1 `officers` table (`archived = 0` or `access@dlsu.edu.ph`); login alone is not officer authorization.
 - D1 access goes through `getDB()` in `src/lib/db.ts`. Never read `process.env.DB`.
-- `database/001–004` migrations are authoritative. `init_db.sql` contradicts them.
+- `database/001–022` migrations are authoritative. `init_db.sql` contradicts them.
+- **D1 migration status**:
+  - Local (`access_dlsu_db --local`): `001`–`022` applied.
+  - Remote (`access_dlsu_db_staging` & `access_dlsu_db`): `005`–`006` applied. **`007` through `022` still need to be applied with `--remote` before deploying.**
 - Schema changes require manual D1 migration to both `access_dlsu_db_staging` and
   `access_dlsu_db`; code edits alone do nothing.
 - Pushing `test` deploys staging. Pushing `public` deploys production. Run `npm run preview`
@@ -160,6 +213,10 @@ shell slots historically; inspect source and exports for current truth.
 
 ## Latest website checks
 
+The issue implementation pass passed `npm run build`, TypeScript, scoped ESLint and 19 non-UI tests via `node --test scripts/*.test.mts scripts/test-ace-api.mts`. The production build no longer starts the local Cloudflare development proxy. The local D1 schema and dashboard queries were checked. Live OAuth, Discord, GitHub PR retrieval, social sharing, Workers AI, assistive technology, browser behavior and production Workers remain unverified.
+
+### Earlier checks
+
 Run from `website\`:
 
 ```bash
@@ -168,37 +225,22 @@ npx eslint src/app/academics/resources src/app/about-us src/app/academics/projec
 git diff --check
 ```
 
-All passed after the production migration. Static asset checks found no missing archive or
-partner images. No automated test framework exists.
+All passed after the Officer CMS Portal updates (with `src/app/cms`, `src/app/officers/*`, `src/app/api/officers/*`, `src/components/ui/ConfirmDialog.tsx`, `src/components/site/SiteNavbar.tsx`, `src/lib/academicYear.ts`, and `src/lib/requireOfficer.ts` all exiting `0` on both `node node_modules/typescript/bin/tsc --noEmit` and `node node_modules/eslint/bin/eslint.js`). Static asset checks found no missing archive or partner images. Node test scripts have since been added.
 
-`npm run build` was attempted and stopped before compilation with:
-
-```text
-MiniflareCoreError [ERR_RUNTIME_FAILURE]
-CreateDirectory: #5 Access is denied.; path = miniflare-email-store
-```
-
-This is the known local Windows Miniflare problem, not a reported TypeScript or lint failure.
+Note on local Windows Miniflare: `MiniflareCoreError: CreateDirectory: #5 Access is denied.; path = miniflare-email-store` is resolved when running `npm run dev` by redirecting `TEMP` and `TMP` to `d:\Dev\Projects\ACCESS\website\.wrangler\tmp`.
 `next build` does not typecheck. A successful local build would not prove Workers bindings or
 deployment health.
 
 ## Next steps
 
-1. Let the user review the new homepage and main pages in the browser. Fix reported visual or
-   interaction issues without adding unsolicited UI verification.
-2. Replace cropped conveyor logos with official originals and correct inferred names if needed.
-3. Continue moving migration specimens into real pages only where real content and behavior
-   exist. Prioritize officer tools and the link-shortener interface; do not turn demo records
-   into production data.
-4. Audit old `header.tsx`, global glass/navbar CSS, and website UI duplicates after all callers
-   are moved. `AGENTS.md` still describes the older glass design system and needs a deliberate
-   update once the new system is approved.
-5. Reconcile `website\src\components\ui` with `ui\src\components\ui`, including deleted
-   package shell components and the experimental alias/source directives.
-6. Resolve the Miniflare email-store permission issue, then run the site build, OpenNext preview,
-   and staging checks. No current production migration has been deployed.
-7. Commit only after the user authorizes it. Keep website and package changes in their own
-   repositories and preserve unrelated dirty work.
+1. Apply pending D1 migrations **`007`, `008`, `009`, and `010`** to both `access_dlsu_db_staging` and `access_dlsu_db` via `--remote` before deploying.
+2. Configure `GOOGLE_WALLET_ISSUER_ID` in Worker env/secrets if enabling live Google Wallet passes (Drive SA email/private key are reused automatically).
+3. Let the user review the CMS pages and main site in the browser. Fix reported visual or interaction issues without adding unsolicited UI verification.
+4. Replace cropped conveyor logos with official originals and correct inferred names if needed.
+5. Audit old `header.tsx`, global glass/navbar CSS, and website UI duplicates after all callers are moved. `AGENTS.md` still describes the older glass design system and needs a deliberate update once the new system is approved.
+6. Reconcile `website\src\components\ui` with `ui\src\components\ui`, including deleted package shell components and the experimental alias/source directives.
+7. Run `npm run preview` and staging checks before promoting `test` to `public`.
+8. Commit only after the user authorizes it. Keep website and package changes in their own repositories and preserve unrelated dirty work.
 
 ## Operational gotchas
 
@@ -214,3 +256,9 @@ deployment health.
 - `/officers/` is the real route. The historic `/offcers/` spelling is incorrect.
 - Historical local route smoke results and auth checks are in older progress notes. They do
   not verify the current shared navbar, D1 state, Google flow, or deployment.
+
+## Website UI and accessibility pass
+
+Shared pixel controls, navigation and account actions now extend across the CMS, member tools, community, posts, announcements, events, Ace and Pixel Plaza. Tutorials reuse the resource library. Event listings use published records and Manila calendar dates through the end date. The officers page shows archived 21st team credits. Signed-in DLSU members can see featured alumni names, batches, roles, companies and bios.
+
+Production build, TypeScript, scoped ESLint, 19 tests and event query fixtures passed. Visual and interaction checks remain with the user. No commit or deployment.

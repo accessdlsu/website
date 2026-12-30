@@ -55,7 +55,7 @@ Desktop nav animation rework (`globals.css` + `header.tsx`), root causes found a
 - Code changes from the upgrades: `src/middleware.ts` → `src/proxy.ts` (`export { auth as proxy }`); `src/lib/db.ts` added (`getDB()` — generated `DB` binding type is optional); `res.json()` calls cast to typed shapes; `eslint.config.mjs` uses eslint-config-next 16 native flat configs (FlatCompat + `@eslint/eslintrc` removed); footer brand icons are inline SVGs (lucide v1 removed brand icons); dead deps removed (autoprefixer/comment-json/baseline-browser-mapping); `page-transition.tsx` deleted; `npm run typecheck` script added; `env.d.ts` untracked + regenerated in CI.
 - **Branches**: `test` → staging deploy, `public` → production deploy (GitHub Actions `.github/workflows/deploy.yml` on push). `old-test`/`old-public` are archives. CONTRIBUTING.md's `dev`/`main` story is stale.
 - **Lockfile**: `package-lock.json` is gitignored and was removed from git tracking on 2026-09-08. Builds run `npm install` (no `npm ci`). Pin versions in package.json to compensate; keep `allowScripts` entries unpinned.
-- Instruction files consolidated: `AGENTS.md` is the single source (merged in CLAUDE.md + .github/copilot-instructions.md). `CLAUDE.md` is a symlink → `AGENTS.md` (see note below).
+- Repository instructions are consolidated in `AGENTS.md`.
 
 ### Completed this session (2026-09-08)
 
@@ -92,7 +92,6 @@ Desktop nav animation rework (`globals.css` + `header.tsx`), root causes found a
 
 ### Open questions / decisions pending
 
-- Symlink note: repo had `core.symlinks=false`. If `CLAUDE.md` ended up as a real file containing the text `AGENTS.md` (or a copy), re-create as symlink/hardlink when the machine supports it (Windows Developer Mode or `mklink`).
 - Whether `/api/link-shortener/[slug]` route is still needed vs root `[slug]` route (see modularization P3).
 - Whether to wire the scheduled archive as a real cron or drop the concept (worker-scheduled.ts).
 
