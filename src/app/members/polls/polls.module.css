@@ -1,0 +1,80 @@
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 1rem;
+  overflow-wrap: anywhere;
+  font: 500 1rem/1.6 var(--font-manrope), sans-serif;
+}
+main > .stack { max-width: 50rem; gap: 1.375rem; }
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font: 800 clamp(1.625rem, 5vw, 2.5rem)/1.2 var(--font-manrope), sans-serif;
+  letter-spacing: -.04em;
+}
+.heading svg { flex: none; }
+.notice {
+  padding-left: 1rem;
+  border-left: 4px solid #ffda80;
+  color: #e1efde;
+}
+.card { padding: clamp(1rem, 3vw, 1.5rem); }
+details.card { padding-block: .5rem; }
+.card summary {
+  cursor: pointer;
+  padding-block: .625rem;
+  color: #b3ed79;
+  font-weight: 800;
+  min-height: 44px;
+}
+.card summary::marker { color: #ffda80; }
+.card form { margin-block: .5rem; }
+.stack fieldset { border: 0; padding: 0; margin: 0; }
+.stack button, .stack a { justify-self: start; }
+.stack a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: #b3ed79;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.stack :is(summary, a):is(:hover, :focus-visible) { color: #ffda80; }
+.stack :is(summary, a):focus-visible, .choice:focus-within {
+  outline: 3px solid #ffda80;
+  outline-offset: 3px;
+}
+.stack h2 { font-weight: 800; font-size: 1.3rem; line-height: 1.4; }
+.badge {
+  color: #ffda80;
+  font: 10px/1.8 var(--font-pixel), monospace;
+  text-transform: uppercase;
+}
+.stack label { font-weight: 700; }
+.stack label :is(textarea, input:not([type=radio])) { margin-top: .5rem; }
+.choice {
+  display: flex;
+  align-items: center;
+  gap: .875rem;
+  padding: .75rem 1rem;
+  background: #0b1915;
+  border: 2px solid #496c59;
+  cursor: pointer;
+  white-space: pre-wrap;
+}
+.choice input { accent-color: #b3ed79; width: 1.25rem; height: 1.25rem; flex: none; }
+.choice:hover { border-color: #91c9ad; }
+.choice:has(:checked) { background: #214731; border-color: #b3ed79; }
+.choice:has(:disabled) { opacity: .7; cursor: wait; }
+.options { list-style: square; padding-left: 1.25rem; }
+.options li::marker, .recorded { color: #a9ed91; }
+.result {
+  padding: 1rem;
+  white-space: pre-wrap;
+  border-left: 4px solid #75dcb0;
+  background: #162e25;
+}
+.stack form [role=status] { color: #ffda80; }
