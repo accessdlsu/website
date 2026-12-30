@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS place_pixels (
+  x INTEGER NOT NULL CHECK (x BETWEEN 0 AND 63),
+  y INTEGER NOT NULL CHECK (y BETWEEN 0 AND 63),
+  color INTEGER NOT NULL CHECK (color > 0),
+  PRIMARY KEY (x, y)
+);
+
+CREATE TABLE IF NOT EXISTS place_cooldowns (
+  email TEXT PRIMARY KEY NOT NULL,
+  expires_at INTEGER NOT NULL,
+  placement_id TEXT NOT NULL
+);
