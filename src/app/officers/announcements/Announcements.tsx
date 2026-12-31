@@ -1,18 +1,41 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { isAnnouncementUrl, type Announcement } from "@/lib/announcements";
-import pixel from "@/components/site/PixelControls.module.css";
-import { QuestIcon } from "@/components/site/QuestIcon";
-import cms from "../OfficerCms.module.css";
+import { DatePicker } from "@accessdlsu/ui";
+import Link from "next/link";
+import { RadioAce } from "./RadioAce";
+import { Attachment, Destination } from "./Destinations";
+import { Safety } from "./Safety";
 import s from "./Announcements.module.css";
 import { localTime, status, timestamp } from "./fields";
 
 const endpoint = "/api/officers/announcements";
 const eventLink = "/events";
 type Body = Omit<Announcement, "id" | "revision">;
-type Action = { label: string; title: string; id?: number; body?: Body };
+type Action = { label: string; title: string; id?: number; body?: Body; file?: File };
+
+function ScheduleField({ name, label, initial, placeholder }: {
+  name: string; label: string; initial?: number | null; placeholder: string;
+}) {
+  const [day, setDay] = useState(() => initial == null ? null : new Date(initial * 1000));
+  const [time, setTime] = useState(() => initial == null ? "" : localTime(initial).slice(11));
+  return (
+    <div className={s.schedule}>
+      <DatePicker className={s.calendar} label={label} placeholder={placeholder} value={day}
+        onChange={date => {
+          setDay(date);
+          if (!date) setTime("");
+          else if (!time) setTime(localTime(Math.floor(Date.now() / 1000)).slice(11, 16));
+        }} />
+      <label>Local time
+        <input type="time" step="1" aria-label={label + " local time"} disabled={!day} required={!!day}
+          value={time} onChange={event => setTime(event.target.value)} />
+      </label>
+      <input type="hidden" name={name} value={day ? localTime(day.getTime() / 1000).slice(0, 10) + "T" + time : ""} />
+    </div>
+  );
+}
 
 async function request(path: string, options?: RequestInit) {
   const response = await fetch(path, { cache: "no-store", ...options });
@@ -33,12 +56,26 @@ export default function Announcements() {
   const [items, setItems] = useState<Announcement[]>();
   const [editing, setEditing] = useState<Announcement>();
   const [action, setAction] = useState<Action>();
+  const uploaded = useRef<{ file: File; url: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [missing, setMissing] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [version, setVersion] = useState(0);
   const form = useRef<HTMLFormElement>(null);
-  const dialog = useRef<HTMLDivElement>(null);
+  const [filter, setFilter] = useState("All");
+  const [query, setQuery] = useState("");
+  const [preview, setPreview] = useState({ title:"", message:"", kind:"general" });
+  const visible = items?.filter(item => (filter === "All" || status(item, now) === filter)
+    && (item.title + " " + item.message).toLowerCase().includes(query.trim().toLowerCase())) ?? [];
+
+  function select(item?: Announcement) {
+    setMissing("");
+    setEditing(item);
+    setPreview({ title:item?.title ?? "", message:item?.message ?? "", kind:item?.kind ?? "general" });
+    setNotice("");
+    setError("");
+  }
   const trigger = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -56,8 +93,7 @@ export default function Announcements() {
   }, [version]);
 
   useEffect(() => {
-    if (action) dialog.current?.querySelector("button")?.focus();
-    else trigger.current?.focus();
+    if (!action) trigger.current?.focus();
   }, [action]);
 
   function confirm(next: Action) {
@@ -73,27 +109,46 @@ export default function Announcements() {
     const field = (name: string) => String(data.get(name) ?? "").trim();
     setNotice("");
     try {
+      for (const name of ["title", "message"]) {
+        if (!field(name)) {
+          setError("");
+          setMissing(name);
+          event.currentTarget.querySelector<HTMLElement>(`[name="${name}"]`)?.focus();
+          return;
+        }
+      }
+      const incomplete = event.currentTarget.querySelector<HTMLInputElement>('input[type="time"]:invalid');
+      if (incomplete) {
+        const section = incomplete.closest("details");
+        if (section) section.open = true;
+        incomplete.focus();
+        throw new Error("Enter a complete local time or clear the date.");
+      }
+      const selected = data.get("file");
+      const file = selected instanceof File && selected.name ? selected : undefined;
+      if (file && (!file.size || file.size > 10 * 1024 * 1024)) {
+        throw new Error("Select a non-empty attachment up to 10 MB.");
+      }
       const body: Body = {
         title: field("title"),
         message: field("message"),
         kind: field("kind") as Body["kind"],
         url: field("url"),
         popup: Number(data.has("popup")),
-        published: Number(data.has("published")),
+        published: Number((event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "publish"),
         starts_at: field("start") ? timestamp(field("start")) : Math.floor(Date.now() / 1000),
         ends_at: field("end") ? timestamp(field("end")) : null,
         priority: Number(data.has("priority")),
         featured: Number(data.has("featured")),
-        attachment: field("attachment"),
+        attachment: file ? "" : field("attachment"),
         event_at: field("event") ? timestamp(field("event")) : null,
       };
-      if (!body.title || !body.message) throw new Error("Enter a title and message.");
       if (!isAnnouncementUrl(body.url)) throw new Error("Use a /path or HTTPS link, or leave the URL blank.");
-      if (!isAnnouncementUrl(body.attachment)) throw new Error("Use a /path or HTTPS attachment link, or leave it blank.");
+      if (!isAnnouncementUrl(body.attachment)) throw new Error("Remove the invalid attachment or select a replacement.");
       if (body.ends_at !== null && body.ends_at <= body.starts_at) {
         throw new Error("End time must be after the start.");
       }
-      confirm({ label: editing ? "Save changes" : "Create", title: body.title, id: editing?.id, body });
+      confirm({ label: body.published ? (body.starts_at > now ? "Schedule" : "Broadcast") : editing?.published ? "Move to draft" : "Save draft", title: body.title, id: editing?.id, body, file });
     } catch (err) {
       setError((err as Error).message);
     }
@@ -103,17 +158,32 @@ export default function Announcements() {
     if (!action || busy) return;
     setBusy(true);
     try {
-      const { id, body } = action;
+      const { id, body, file } = action;
+      let attachment = body?.attachment;
+      if (body && file) {
+        if (uploaded.current?.file !== file) {
+          const payload = new FormData();
+          payload.set("file", file);
+          const response = await request(endpoint + "/upload", { method: "POST", body: payload });
+          const { url } = await response.json() as { url?: unknown };
+          if (typeof url !== "string" || !url || !isAnnouncementUrl(url)) throw new Error("Upload returned no valid attachment.");
+          uploaded.current = { file, url };
+        }
+        attachment = uploaded.current.url;
+      }
       await request(id == null ? endpoint : endpoint + "/" + id, body ? {
         method: id == null ? "POST" : "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ ...body, attachment }),
       } : { method: "DELETE" });
-      setNotice(body ? "Announcement saved." : "Announcement deleted.");
+      if (body) uploaded.current = null;
+      const result = body ? body.published ? "Transmission saved." : "Draft saved." : "Announcement deleted.";
       if (body || editing?.id === id) {
-        setEditing(undefined);
+        select();
+        setNotice(result);
         setItems(undefined);
       } else {
+        setNotice(result);
         setItems(items => items?.filter(item => item.id !== id));
         return;
       }
@@ -128,96 +198,122 @@ export default function Announcements() {
 
   return (
     <>
-      <div className={s.board} inert={!!action}>
-        <h1><QuestIcon href="/announcements" />Announcements</h1>
+      <div className={s.board} data-urgent={preview.kind === "urgent"} inert={!!action}>
+        <header className={s.head}>
+          <RadioAce success={notice === "Transmission saved."} />
+          <div><Link href="/cms">‹ Mission Control</Link><h1>Announcements</h1></div>
+          <strong>{preview.kind === "urgent" ? "Emergency channel" : "Comms • 01"}</strong>
+        </header>
         <p role="status">{busy ? "Saving changes…" : notice}</p>
-        {error && <p role="alert" className={cms.errorBanner}>{error}</p>}
+        {!items && error && <p role="alert" className={s.error}>{error}</p>}
         {!items ? error ? (
-          <button className={pixel.secondary} onClick={() => { setError(""); setVersion(v => v + 1); }}>Retry loading</button>
+          <button  onClick={() => { setError(""); setVersion(v => v + 1); }}>Retry loading</button>
         ) : <p role="status">Loading announcements…</p> : (
           <div className={s.columns}>
-            <form key={editing?.id ?? "new"} ref={form} className={[pixel.panel, s.panel].join(" ")} onSubmit={submit}>
+            <form noValidate id="transmitter" key={editing?.id ?? "new"} ref={form} className={s.panel} onSubmit={submit} onChange={e => {
+              const data = new FormData(e.currentTarget);
+              setMissing("");
+              setError("");
+              setPreview({ title:String(data.get("title")), message:String(data.get("message")), kind:String(data.get("kind")) });
+              setNotice("");
+            }}>
               <h2>{editing ? "Edit announcement" : "New announcement"}</h2>
-              <div className={[cms.formGrid, s.fields].join(" ")}>
-                <label className={cms.fullSpan}>Title
-                  <input className={pixel.input} name="title" required maxLength={100} defaultValue={editing?.title} />
+              <div className={s.fields}>
+                <label className={s.full}>Title
+                  <input name="title" required maxLength={100} defaultValue={editing?.title}
+                    aria-invalid={missing === "title"} aria-describedby={missing === "title" ? "missing-field" : undefined} />
+                  {missing === "title" && <span id="missing-field" role="alert" className={s.warning}>Enter a title before continuing.</span>}
                 </label>
-                <label className={cms.fullSpan}>Message
-                  <textarea className={pixel.input} name="message" rows={6} required maxLength={2000} defaultValue={editing?.message} />
+                <label className={s.full}>Message
+                  <textarea name="message" rows={3} required maxLength={2000} defaultValue={editing?.message}
+                    aria-invalid={missing === "message"} aria-describedby={missing === "message" ? "missing-field" : undefined} />
+                  {missing === "message" && <span id="missing-field" role="alert" className={s.warning}>Enter a message before continuing.</span>}
                 </label>
-                <label>Kind
-                  <select className={pixel.input} name="kind" defaultValue={editing?.kind} onChange={e => {
+                <fieldset className={s.full}><legend>Channel</legend>
+                  <div className={s.keys}>
+                  {["general","event","academic","recruitment","achievement","urgent"].map(kind => (
+                    <label key={kind}><input type="radio" name="kind" value={kind} defaultChecked={(editing?.kind ?? "general") === kind} onChange={e => {
                     const link = e.currentTarget.form!.elements.namedItem("url") as HTMLInputElement;
                     if (e.target.value === "event" && !link.value) link.value = eventLink;
                     else if (e.target.value === "general" && link.value === eventLink) link.value = "";
-                  }}>
-                    <option value="general">General</option>
-                    <option value="event">Event</option>
-                    <option value="urgent">Urgent</option>
-                    <option value="academic">Academic</option>
-                    <option value="recruitment">Recruitment</option>
-                    <option value="achievement">Achievement</option>
-                  </select>
-                </label>
-                <label>URL (optional)
-                  <input className={pixel.input} name="url" maxLength={2048} defaultValue={editing?.url} placeholder="/path or https://…" />
-                </label>
-                <label>Attachment (optional)
-                  <input className={pixel.input} name="attachment" maxLength={2048} defaultValue={editing?.attachment} placeholder="/path or https://…" />
-                </label>
-                <p className={cms.fullSpan}>Local time ({Intl.DateTimeFormat().resolvedOptions().timeZone}). Leave start blank for now and end blank for no expiry.</p>
-                <label>Start
-                  <input className={pixel.input} name="start" type="datetime-local" step="1" defaultValue={editing && localTime(editing.starts_at)} />
-                </label>
-                <label>End
-                  <input className={pixel.input} name="end" type="datetime-local" step="1" defaultValue={editing?.ends_at != null ? localTime(editing.ends_at) : ""} />
-                </label>
-                <label>Event time (optional)
-                  <input className={pixel.input} name="event" type="datetime-local" step="1" defaultValue={editing?.event_at != null ? localTime(editing.event_at) : ""} />
-                </label>
-                <label><input type="checkbox" name="popup" defaultChecked={!!editing?.popup} /> Show as popup</label>
-                <label><input type="checkbox" name="published" defaultChecked={!!editing?.published} /> Publish on schedule</label>
-                <label><input type="checkbox" name="priority" defaultChecked={!!editing?.priority} /> High priority</label>
-                <label><input type="checkbox" name="featured" defaultChecked={!!editing?.featured} /> Featured</label>
+                    }} />{kind}</label>
+                  ))}
+                  </div>
+                </fieldset>
+                <div className={s.flags}>
+                  <label><input type="checkbox" name="popup" defaultChecked={!!editing?.popup} /> Popup</label>
+                  <label><input type="checkbox" name="priority" defaultChecked={!!editing?.priority} /> High priority</label>
+                  <label><input type="checkbox" name="featured" defaultChecked={!!editing?.featured} /> Featured</label>
+                </div>
+                <details className={s.drawer}>
+                  <summary>Link &amp; attachment</summary>
+                  <Destination initial={editing?.url} />
+                  <Attachment initial={editing?.attachment && isAnnouncementUrl(editing.attachment) ? editing.attachment : ""} />
+                </details>
+                <details className={s.drawer}>
+                  <summary>Schedule &amp; event time</summary>
+                  <p>Local time · {Intl.DateTimeFormat().resolvedOptions().timeZone}</p>
+                  <ScheduleField name="start" label="Start" initial={editing?.starts_at} placeholder="Immediately" />
+                  <ScheduleField name="end" label="End" initial={editing?.ends_at} placeholder="No expiry" />
+                  <ScheduleField name="event" label="Event date" initial={editing?.event_at} placeholder="Optional" />
+                </details>
               </div>
-              <div className={cms.modalActions}>
-                {editing && <button type="button" className={pixel.secondary} onClick={() => { setEditing(undefined); setError(""); }}>Cancel</button>}
-                <button className={pixel.primary}>{editing ? "Save changes" : "Create"}</button>
+              <div className={s.actions}>
+                {editing && <button type="button" onClick={() => select()}>Cancel edit</button>}
+                <button type="submit" value="draft">{editing?.published ? "Move to draft" : "Save draft"}</button>
               </div>
-              <p>Leave publish unchecked to save a draft.</p>
+              {error && <p role="alert" className={s.error}>{error}</p>}
             </form>
-            <section className={s.list}>
-              <h2>All announcements ({items.length})</h2>
-              {!items.length && <p>No announcements yet.</p>}
-              {items.map(item => (
+            <aside className={s.rack}>
+              <div className={s.monitor}>
+                <strong>Preview / {preview.kind}</strong>
+                <h3 translate="no">{preview.title || "Awaiting signal…"}</h3>
+                <p translate="no" className={s.message}>{preview.message || "Your message will appear here."}</p>
+              </div>
+              <div className={s.launch}>
+                <div><h2>Site broadcast</h2><p>Review the schedule and audience before sending.</p></div>
+                <button className={s.red} form="transmitter" type="submit" value="publish" aria-label="Arm site broadcast">
+                  <span>Arm</span>
+                  <i className={s.cover} aria-hidden="true">
+                    <i className={s.glass} />
+                    <i className={s.leftWall} />
+                    <i className={s.rightWall} />
+                    <i className={s.frontWall} />
+                    <i className={s.backWall} />
+                  </i>
+                </button>
+              </div>
+            </aside>
+          </div>
+        )}
+        {items && <section className={s.list}>
+              <h2>Transmission log ({visible.length})</h2>
+              <input type="search" aria-label="Search announcements" placeholder="Search transmissions…" value={query} onChange={e => setQuery(e.target.value)} />
+              <div className={s.actions}>{["All","Live","Scheduled","Draft","Expired"].map(key =>
+                <button key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>{key}</button>)}</div>
+              {!visible.length && <p>{items.length ? "No matching transmissions." : "No announcements yet."}</p>}
+              {visible.map(item => (
                 <article className={s.panel} key={item.id}>
                   <strong data-status={status(item, now)}>{status(item, now)} · {item.kind}{!!item.popup && " · Popup"}{!!item.priority && " · High priority"}{!!item.featured && " · Featured"}</strong>
                   <h3 translate="no">{item.title}</h3>
                   <p translate="no" className={s.message}>{item.message}</p>
                   {item.url && <p>{item.url}</p>}
-                  {item.attachment && <p>Attachment: {item.attachment}</p>}
+                  {item.attachment && isAnnouncementUrl(item.attachment) && <p><a href={item.attachment} target="_blank" rel="noopener noreferrer">Open attachment ↗</a></p>}
                   <p>{new Date(item.starts_at * 1000).toLocaleString()} — {item.ends_at === null ? "No expiry" : new Date(item.ends_at * 1000).toLocaleString()}</p>
                   {item.event_at !== null && <p>Event: {new Date(item.event_at * 1000).toLocaleString()}</p>}
-                  <div className={cms.modalActions}>
-                    <button className={pixel.secondary} aria-label={"Edit " + item.title} onClick={() => {
-                      setEditing(item);
-                      setNotice("");
-                      setError("");
+                  <div className={s.actions}>
+                    <button aria-label={"Edit " + item.title} onClick={() => {
+                      select(item);
                       requestAnimationFrame(() => form.current?.querySelector("input")?.focus());
                     }}>Edit</button>
-                    <button className={pixel.danger} aria-label={"Delete " + item.title} onClick={() => confirm({ label: "Delete", title: item.title, id: item.id })}>Delete</button>
+                    <button className={s.danger} aria-label={"Delete " + item.title} onClick={() => confirm({ label: "Delete", title: item.title, id: item.id })}>Delete</button>
                   </div>
                 </article>
               ))}
-            </section>
-          </div>
-        )}
+        </section>}
       </div>
-      <div ref={dialog}>
-        <ConfirmDialog open={!!action} busy={busy} title={action?.label + "?"}
-          message={action?.body ? (action.body.published ? "Publish “" : "Save draft “") + action.title + "” on the selected schedule?" : "Permanently delete “" + action?.title + "”?"}
-          confirmLabel={action?.label} onCancel={() => setAction(undefined)} onConfirm={save} />
-      </div>
+      {action && <Safety label={action.label} title={action.title} body={action.body} filename={action.file?.name}
+        busy={busy} onCancel={() => setAction(undefined)} onConfirm={save} />}
     </>
   );
 }

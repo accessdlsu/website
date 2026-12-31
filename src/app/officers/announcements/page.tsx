@@ -1,5 +1,5 @@
 import { requireOfficerOrRedirect } from "@/lib/requireOfficer";
-import cms from "../OfficerCms.module.css";
+import cms from "../../cms/Bridge.module.css";
 import Announcements from "./Announcements";
 
 export default async function AnnouncementsPage() {
@@ -7,7 +7,7 @@ export default async function AnnouncementsPage() {
 
   return (
     <main className={cms.page}>
-      <div className={cms.inner}>
+      <div className={cms.bridge}>
         <Announcements />
       </div>
     </main>

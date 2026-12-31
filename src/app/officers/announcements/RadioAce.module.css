@@ -1,0 +1,151 @@
+.radioAce {
+  --ink: #101c26;
+  --deep: #07151d;
+  --green: #079665;
+  --mint: #b3ed79;
+  position: relative;
+  width: 88px;
+  height: 88px;
+  flex: 0 0 88px;
+  overflow: visible;
+  isolation: isolate;
+  image-rendering: pixelated;
+}
+
+.radioAce::before {
+  position: absolute;
+  inset: 8px 7px 4px 7px;
+  z-index: -2;
+  content: "";
+  background:
+    linear-gradient(90deg, transparent 0 8px, #1e3c4b 8px 10px, transparent 10px 100%),
+    linear-gradient(#123044 0 2px, transparent 2px 8px),
+    #0b202d;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--deep), inset 0 0 0 2px #315264;
+}
+
+.radioAce::after {
+  position: absolute;
+  right: 7px;
+  bottom: 5px;
+  left: 7px;
+  z-index: -1;
+  height: 7px;
+  content: "";
+  background: repeating-linear-gradient(90deg, #5b7b84 0 3px, transparent 3px 6px);
+  opacity: .65;
+}
+
+.ace {
+  position: absolute;
+  z-index: 1;
+  top: 3px;
+  left: 8px;
+  width: 72px;
+  height: 84px;
+}
+
+.ace svg {
+  display: block;
+  width: 72px;
+  height: 84px;
+}
+
+.ace svg + svg { position:absolute; inset:0; }
+
+.signal {
+  position: absolute;
+  right: 1px;
+  top: 3px;
+  z-index: 4;
+  display: flex;
+  align-items: end;
+  gap: 1px;
+  width: 20px;
+  height: 20px;
+  padding: 2px;
+  background: #07151d;
+  border: 2px solid #315264;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.signal i {
+  display: block;
+  width: 3px;
+  background: var(--mint);
+  box-shadow: 1px 0 #4e9c68;
+}
+
+.signal i:nth-child(1) { height: 3px; }
+.signal i:nth-child(2) { height: 6px; }
+.signal i:nth-child(3) { height: 9px; }
+.signal i:nth-child(4) { height: 12px; }
+
+.successBurst {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  color: #102019;
+  background: var(--mint);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 #315c45;
+  font: 700 7px/1 var(--font-pixel), monospace;
+  transform: rotate(7deg) scale(.8);
+  opacity: 0;
+}
+
+.successBurst b,
+.successBurst strong {
+  display: block;
+  font-size: 7px;
+  line-height: 7px;
+}
+
+.successBurst strong {
+  color: #145842;
+  font-size: 9px;
+}
+
+.success .successBurst {
+  opacity: 1;
+}
+
+.success .signal {
+  border-color: var(--mint);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .signal i { animation: pulse .72s steps(2) infinite alternate; }
+  .signal i:nth-child(2) { animation-delay: -.16s; }
+  .signal i:nth-child(3) { animation-delay: -.3s; }
+  .signal i:nth-child(4) { animation-delay: -.45s; }
+  .success .successBurst { animation: transmit .55s steps(4) both; }
+  .success .ace { animation: celebrate .7s steps(3) 1; }
+}
+
+@keyframes pulse {
+  from { opacity: .45; transform: scaleY(.65); transform-origin: bottom; }
+  to { opacity: 1; transform: scaleY(1); transform-origin: bottom; }
+}
+
+@keyframes transmit {
+  0% { opacity: 0; transform: translate(4px, 5px) rotate(7deg) scale(.35); }
+  65% { opacity: 1; transform: translate(0, 0) rotate(-5deg) scale(1.12); }
+  100% { opacity: 1; transform: translate(0, 0) rotate(7deg) scale(1); }
+}
+
+@keyframes celebrate {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-4px); }
+  70% { transform: translateY(1px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .successBurst { transition: opacity .15s linear; }
+}
