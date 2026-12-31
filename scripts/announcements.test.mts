@@ -30,6 +30,8 @@ registerHooks({
         url: "data:text/javascript,export const {auth,getDB}=globalThis.announcementMocks",
         shortCircuit: true,
       };
+    if (name === "@/lib/googleDrive")
+      return { url: "data:text/javascript,export const getGoogleDriveWriteToken=async()=>'mock'", shortCircuit: true };
     if (name.startsWith("@/lib/")) name = new URL("../src/" + name.slice(2) + ".ts", import.meta.url).href;
     if (name.endsWith("/handler")) name += ".ts";
     if (name === "next/server" || name === "next/navigation") name += ".js";
@@ -185,4 +187,47 @@ test("CRUD, revision and public visibility", async () => {
     event_at: now + 3600,
   });
   assert.equal((await list(active))[0].url, "");
+});
+
+test("attachments require officer uploads, a saved post and a tagged Drive file", async t => {
+  const { POST: upload } = await import("../src/app/api/officers/announcements/upload/route.ts");
+  const { GET: download } = await import("../src/app/api/announcements/attachments/[id]/route.ts");
+  const send = (content: string) => {
+    const data = new FormData();
+    data.set("file", new Blob([content], { type: "application/pdf" }), "test.pdf");
+    return upload(new Request("https://example.org", { method: "POST", body: data }));
+  };
+  const read = () => download(new Request("https://example.org"), context("sample"));
+  const folder = process.env.GOOGLE_DRIVE_FOLDER_ID;
+  process.env.GOOGLE_DRIVE_FOLDER_ID = "mock";
+  t.after(() => {
+    if (folder === undefined) Reflect.deleteProperty(process.env, "GOOGLE_DRIVE_FOLDER_ID");
+    else process.env.GOOGLE_DRIVE_FOLDER_ID = folder;
+  });
+  let tagged = false;
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    if (init.method === "POST") {
+      assert.match(await (init.body as Blob).text(), /access-announcement/);
+      return Response.json({ id: "sample" });
+    }
+    if (url.includes("alt=media")) return new Response("%PDF-test");
+    return Response.json({ mimeType: "application/pdf", appProperties: { purpose: tagged ? "access-announcement" : "other" } });
+  });
+  session = null;
+  assert.equal((await send("%PDF-test")).status, 401);
+  session = officer;
+  assert.equal((await send("<script>")).status, 400);
+  const response = await send("%PDF-test");
+  assert.equal(response.status, 201);
+  const attachment = "/api/announcements/attachments/sample";
+  assert.deepEqual(await response.json(), { url: attachment });
+  assert.equal((await read()).status, 404);
+  assert.equal((await POST(request({ attachment, published: 0 }))).status, 201);
+  assert.equal((await read()).status, 404);
+  tagged = true;
+  assert.equal((await read()).status, 200);
+  session = null;
+  assert.equal((await read()).status, 404);
+  sql.prepare("UPDATE announcements SET published=1 WHERE attachment=?").run(attachment);
+  assert.equal(await (await read()).text(), "%PDF-test");
 });
