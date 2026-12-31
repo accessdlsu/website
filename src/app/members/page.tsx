@@ -13,7 +13,7 @@ const links = [
   ["Open source", "/members/contributions", "/academics/projects"],
   ["Challenges & rewards", "/events/competitions"],
   ["Peer tutoring", "/academics/mentorship"],
-  ["Ace & mock exams", "/academics/ace", "/academics/tutorials"],
+  ["Tutorials", "/academics/tutorials"],
   ["Study resources", "/academics/resources"],
   ["Announcements", "/announcements"],
 ];

@@ -79,7 +79,6 @@ export const getSiteNav = (language: Language): NavItem[] => [
         title: language === "fil" ? "Matuto" : "Learn",
         items: [
           { label: language === "fil" ? "Mga Kagamitan" : "Resources", href: "/academics/resources", icon: Library },
-          { label: language === "fil" ? "Ace at mga pagsusulit" : "Ace & mock exams", href: "/academics/ace", icon: GraduationCap },
           { label: language === "fil" ? "Mga Gabay" : "Tutorials", href: "/academics/tutorials", icon: Video },
         ],
       },

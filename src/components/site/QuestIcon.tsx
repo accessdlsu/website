@@ -64,14 +64,6 @@ const glyphs = {
       <path fill="#8cf4b0" d="M7 11h2v2h2v-2h2V9h2V7h2v4h-2v2h-2v2h-2v2H9v-2H7z" />
     </>
   ),
-  "/academics/ace": (
-    <>
-      <path fill="#efbc51" d="M10 1h4v3h-1v3h-2V4h-1zM1 10h22v6H1z" />
-      <path fill="#9af5d4" d="M3 7h2V5h14v2h2v12h-2v2H5v-2H3z" />
-      <path fill="#193d55" d="M5 9h14v8H5z" />
-      <path fill="#f8f294" d="M8 11h2v4H8zm6 0h2v4h-2z" />
-    </>
-  ),
   "/about-us": (
     <>
       <rect x="8" y="1" width="8" height="2" fill="#56e0a0" />
