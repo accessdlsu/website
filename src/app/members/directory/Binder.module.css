@@ -247,10 +247,28 @@
   .spread .sleeve:nth-child(even) { margin-left:18px; }
 }
 @container (width <= 760px) {
-  .hero { min-height:540px; align-items:start; padding:calc(var(--sidebar-terminal-gap,5rem) + 1.5rem) 4% 245px; }
+  .hero {
+    --room-height: min(55cqi,235px);
+    min-height:0;
+    padding:calc(max(1rem,env(safe-area-inset-top)) + 4.5rem) 4% calc(var(--room-height) + 8px);
+  }
+  .intro h1 { font-size:clamp(1.35rem,5.8cqi,2rem); margin:8px 0 16px; }
+  .wrap { padding:1.75rem 0 calc(6rem + env(safe-area-inset-bottom)); }
+  .console { margin-bottom:1.4rem; }
+  .scan input { font-size:1rem; }
+  .room .pager button,.room .actions button,.intro nav > * { min-height:44px; }
+  .viewer { max-height:92dvh; overflow:auto; overscroll-behavior:contain; }
+  .stage { padding:12px; }
+  .actions {
+    position:sticky; bottom:0; z-index:2; margin-top:14px; padding:8px 4px 12px;
+    background:#15142f; border-radius:6px;
+  }
+  .room .actions button { padding-inline:8px; gap:5px; font-size:.875rem; min-width:44px; }
+  .reverse { padding:14px; font-size:.9375rem; }
+  .reverse h2 { font-size:1.25rem; margin-block:10px; }
   .intro { text-align:center; margin:0; }
   .intro nav { max-width:none; justify-content:center; gap:6px; }
-  .intro a,.intro nav button { font-size:.85rem; padding-inline:8px; }
+  .intro nav a,.room .intro nav button { font-size:.85rem; padding-inline:8px; }
   .console .picker,.console .picker + .picker { flex:1 1 10rem; }
   .pager { width:100%; }
   .scan { flex-basis:100%; }
@@ -260,7 +278,29 @@
   .strip h2,.pager span { font-size:.66rem; }
 }
 @container (width < 590px) {
-  .book { --columns: 1; }
+  .intro nav { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); max-width:25rem; margin:auto; }
+  .intro nav a,.room .intro nav button { padding-inline:2px; font-size:clamp(.75rem,3.45cqi,.875rem); }
+  .console { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:9px; padding:10px; }
+  .scan,.scan + .picker { grid-column:1/-1; }
+  .scan { padding:9px; gap:7px; }
+  .scan input::placeholder { font-size:.875rem; }
+  .console .picker button[role=combobox] { padding-inline:10px; }
+  .room .console > button { min-height:48px; padding-inline:9px; font-size:.875rem; }
+  .room .console > button svg { width:18px; }
+  .tabs { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .room .tabs button { font-size:clamp(.7rem,3.3cqi,.875rem); border-inline-width:2px; }
+  .tabs b { font-size:.75rem; }
+  .book { --columns:1; padding:10px; }
+  .book::before { inset:5px; }
+  .strip { padding:6px 6px 12px; gap:8px; font-size:.875rem; }
+  .pager { gap:4px; }
+  .pager span { font-size:clamp(.55rem,2.5cqi,.7rem); }
+  .room .pager button { width:44px; padding:5px; }
+  .spread .sleeve { padding:8px; }
+  .list { padding:6px; }
+  .list .sleeve { padding:10px; gap:3px; font-size:.9rem; }
+  .empty { padding:2rem .75rem; gap:12px; }
+  .note { margin-top:32px; font-size:.875rem; text-wrap:pretty; }
   .spread.spread { padding:12px 12px 14px 22px; }
   .spread .sleeve:nth-child(n) { margin:0; }
   .spread::before,.spread::after { left:7px; width:12px; }

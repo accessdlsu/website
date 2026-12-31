@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, BookOpen, Coffee, Flame, Gamepad2, Hammer, Mail, MessagesSquare, RefreshCw, Users, X } from "lucide-react";
+import { Rocker } from "@/components/ui/Rocker";
 import { PlazaMap } from "./PlazaMap";
 import { Passport } from "./Passport";
 import { Conversations } from "./Conversations";
@@ -18,6 +19,47 @@ const places = [
   ["post", "Post Office", "Replies & mentions", Mail],
 ] as const;
 
+function LanternSprite({ lit }: { lit: boolean }) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden>
+      <rect x="5" y="0" width="2" height="1" fill="#8fa8b2"/>
+      <rect x="3" y="1" width="6" height="1" fill="#5f7f8a"/>
+      <rect x="2" y="2" width="8" height="1" fill="#142634"/>
+      <rect x="2" y="3" width="1" height="6" fill="#5f7f8a"/>
+      <rect x="9" y="3" width="1" height="6" fill="#5f7f8a"/>
+      <rect x="3" y="3" width="6" height="6" fill={lit ? "#ffda7b" : "#223846"}/>
+      <rect x="4" y="4" width="4" height="4" fill={lit ? "#fff8c4" : "#385562"}/>
+      {lit && <rect x="5" y="5" width="2" height="2" fill="#ffffff"/>}
+      <rect x="2" y="9" width="8" height="1" fill="#8ff1bf"/>
+      <rect x="3" y="10" width="6" height="1" fill="#5f7f8a"/>
+      <rect x="4" y="11" width="4" height="1" fill="#142634"/>
+    </svg>
+  );
+}
+
+function QuietLampArt() {
+  return (
+    <svg width="56" height="36" viewBox="0 0 28 18" shapeRendering="crispEdges" aria-hidden>
+      <rect x="0" y="16" width="28" height="2" fill="#527e70"/>
+      <rect x="2" y="1" width="9" height="7" fill="#ffda7b" opacity=".28"/>
+      <rect x="3" y="2" width="7" height="5" fill="#ffda7b" opacity=".38"/>
+      <rect x="6" y="1" width="1" height="15" fill="#1a2b38"/>
+      <rect x="4" y="2" width="5" height="1" fill="#1a2b38"/>
+      <rect x="5" y="3" width="3" height="3" fill="#ffda7b"/>
+      <rect x="6" y="4" width="1" height="1" fill="#fff8c4"/>
+      <rect x="4" y="6" width="5" height="1" fill="#1a2b38"/>
+      <rect x="4" y="15" width="5" height="1" fill="#1a2b38"/>
+      <rect x="13" y="10" width="13" height="2" fill="#b5754b"/>
+      <rect x="13" y="10" width="13" height="1" fill="#edbb74"/>
+      <rect x="13" y="12" width="13" height="1" fill="#1a2b38"/>
+      <rect x="12" y="13" width="15" height="1" fill="#b5754b"/>
+      <rect x="14" y="14" width="1" height="2" fill="#1a2b38"/>
+      <rect x="24" y="14" width="1" height="2" fill="#1a2b38"/>
+      <rect x="19" y="15" width="2" height="1" fill="#527e70"/>
+    </svg>
+  );
+}
+
 export default function Plaza({ account, officer }: { account: string; officer: boolean }) {
   const [place, setPlace] = useState("");
   const [topic, setTopic] = useState(0);
@@ -28,6 +70,8 @@ export default function Plaza({ account, officer }: { account: string; officer: 
   const [emote, show] = useState("");
   const [expanded, expand] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [presenceOpen, setPresenceOpen] = useState(false);
+  const presenceRef = useRef<HTMLDetailsElement>(null);
   const panel = useRef<HTMLDialogElement>(null);
   const timer = useRef<number>(0);
   const live = usePlaza(topic, visible, place === "post");
@@ -39,6 +83,26 @@ export default function Plaza({ account, officer }: { account: string; officer: 
     });
     return () => { cancelAnimationFrame(id); clearTimeout(timer.current); };
   }, [key]);
+  useEffect(() => {
+    if (!presenceOpen) return;
+    function onPointerDown(event: PointerEvent) {
+      if (presenceRef.current && !presenceRef.current.contains(event.target as Node)) {
+        presenceRef.current.open = false;
+      }
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && presenceRef.current?.open) {
+        presenceRef.current.open = false;
+        presenceRef.current.querySelector("summary")?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [presenceOpen]);
   function celebrate(text: string) {
     show(text);
     window.clearTimeout(timer.current);
@@ -58,13 +122,72 @@ export default function Plaza({ account, officer }: { account: string; officer: 
     <div className={s.shell}>
       <header className={s.header}>
         <div><span className={s.eyebrow}>Community</span><h1><span translate="no">ACCESS</span> Plaza</h1></div>
-        <details className={s.presence}>
-          <summary><Users aria-hidden size={18}/>{live.online ? live.online.count + " visible" : "Connecting…"}</summary>
-          <div>
-            <label><input type="checkbox" checked={visible} onChange={e => setVisible(e.target.checked)}/>
-              Show my name and typing activity</label>
-            <p>Off by default. Your posts always show your name.</p>
-            {live.online?.names.map(name => <span translate="no" key={name}>{name}</span>)}
+        <details className={s.presence} ref={presenceRef} onToggle={e => setPresenceOpen(e.currentTarget.open)}>
+          <summary className={s.presenceTrigger}>
+            <span
+              className={s.presenceLed}
+              data-state={!live.online ? "connecting" : visible ? "visible" : live.online.count > 0 ? "active" : "idle"}
+              aria-hidden
+            />
+            <Users aria-hidden size={17}/>
+            <span>{live.online ? `${live.online.count} visible` : "Connecting…"}</span>
+            <span className={s.presenceCaret} aria-hidden/>
+          </summary>
+          <div className={s.presencePop}>
+            <div className={s.presenceHead}>
+              <span className={s.presenceEmblem} aria-hidden>
+                <LanternSprite lit={visible}/>
+              </span>
+              <div className={s.presenceHeadText}>
+                <span className={s.presenceTitle}>Town Register</span>
+                <span className={s.presenceSub}>
+                  {!live.online ? "Tuning in…" : visible ? "Lantern lit · visible" : "Browsing quietly"}
+                </span>
+              </div>
+            </div>
+            <div className={s.presenceBody}>
+              <Rocker
+                icon={<LanternSprite lit={visible}/>}
+                label="Show my name & typing"
+                stateLabels={["HIDDEN", "VISIBLE"]}
+                checked={visible}
+                onCheckedChange={setVisible}
+              />
+              <p className={s.presenceNote}>Off by default. Your posts always show your name.</p>
+              <div className={s.presenceLedger}>
+                <div className={s.presenceLedgerHead}>
+                  <span>Sign-in book</span>
+                  <span className={s.presenceStamp}>
+                    {live.online ? `${live.online.count} signed in` : "Syncing"}
+                  </span>
+                </div>
+                {!live.online ? (
+                  <div className={s.presenceQuiet}>
+                    <p>
+                      <strong>Tuning in to the plaza…</strong>
+                      <span>Checking who has their lantern lit.</span>
+                    </p>
+                  </div>
+                ) : live.online.names.length === 0 ? (
+                  <div className={s.presenceQuiet}>
+                    <QuietLampArt/>
+                    <p>
+                      <strong>The square is quiet</strong>
+                      <span>Others may still be browsing silently. Flip the switch above to sign in.</span>
+                    </p>
+                  </div>
+                ) : (
+                  <ul className={s.presenceList}>
+                    {live.online.names.map(name => (
+                      <li key={name} className={s.presenceMember}>
+                        <span className={s.presenceMemberDot} aria-hidden/>
+                        <span translate="no" className={s.presenceMemberName}>{name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
           </div>
         </details>
       </header>

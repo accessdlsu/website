@@ -81,3 +81,12 @@
 .pages button:enabled:hover { background: var(--gold); color: var(--ink); }
 .pages button:enabled:active { transform: translateY(2px); box-shadow: none; }
 .book :focus-visible { outline: 3px solid #1262c2; outline-offset: 2px; }
+
+@container (width < 560px) {
+  .book summary { min-height:48px; gap:8px; padding:8px 10px; }
+  .book strong { font-size:.875rem; }
+  .pages { padding:12px; gap:14px; }
+  .pages section { min-width:0; }
+  .pages button { min-height:44px; }
+  .stamps { grid-template-columns:repeat(7,minmax(0,1fr)); }
+}

@@ -14,7 +14,7 @@
     light-dark(#f3f7fb,#0d1117);
   color: light-dark(#1f2328,#f0f6fc);
   min-height: 100dvh;
-  padding: 9rem clamp(16px,5vw,64px) 8rem;
+  padding: var(--sidebar-terminal-gap, 6.5rem) clamp(16px,5vw,64px) 8rem;
   font: 500 1rem/1.55 var(--font-manrope),sans-serif;
   overflow-wrap: anywhere;
 }
@@ -141,15 +141,35 @@
 .plus, .page [data-state=open] { color: var(--green); }
 .minus, .page [data-state=closed] { color: var(--red); }
 .page [data-state=merged] { color: light-dark(#8250df,#bc8cff); }
+@media (width < 60rem) {
+  .page { padding-top: calc(max(1rem, env(safe-area-inset-top)) + 4.5rem); }
+}
+
 @media (width < 40rem) {
-  .hero { align-items: start; }
-  .hero svg { width: 40px; height: 40px; padding: 6px; }
-  .hero { gap: 14px; }
-  .tabs button { padding-inline: 6px; font-size: .875rem; }
-  .list li { flex-wrap: wrap; padding: 12px; gap: 8px; }
-  .list li > code:first-child { font-size: 10px; }
-  .avatar + .details { flex-basis: 45%; }
+  .page { padding-inline: 14px; }
+  .hero { align-items: start; gap: 12px; padding: 14px; margin-bottom: 16px; }
+  .hero svg { width: 38px; height: 38px; padding: 6px; }
+  .hero h1 { font-size: clamp(.7rem, 3.2vw, .875rem); }
+  .hero h1 strong { display: block; }
+  .hero h1::after { display: none; }
+  .hero p { font-size: .875rem; line-height: 1.45; }
+  .tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .tabs button { min-height: 46px; padding: 8px 4px 11px; gap: 5px; font-size: .8375rem; line-height: 1.25; }
+  .tabs button:first-child { grid-column: 1/-1; }
+  .tabs button svg { width: 17px; height: 17px; }
+  .heading { margin-top: 24px; justify-content: space-between; }
+  .heading h2 { font-size: clamp(.75rem, 3.5vw, .875rem); }
+  .grid,.list,.notice { margin-top: 14px; }
+  .grid { gap: 16px; }
+  .card,.notice { padding: 14px; }
+  .card { gap: 10px; }
+  .meta { gap: 6px 12px; }
+  .list li { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: start; padding: 14px 10px; gap: 8px; }
+  .list li:has(.avatar) { grid-template-columns: 2.6rem 36px minmax(0,1fr); }
+  .list li > code:first-child { margin: 0; font-size: .625rem; align-self: center; }
   .avatar { width: 36px; height: 36px; }
-  .details { flex-basis: 55%; }
-  .totals { margin-left: auto; }
+  .details { font-size: .9375rem; }
+  .details small { font-size: .8125rem; }
+  .totals { grid-column: 3; display: flex; flex-wrap: wrap; gap: 4px 12px; text-align: left; font-size: .8125rem; }
+  .hash { grid-column: 2; justify-self: start; }
 }
