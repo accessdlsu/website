@@ -9,10 +9,11 @@ type Props = {
   action: "create" | "open" | "close" | "respond";
   id?: number;
   label: string;
+  onSuccess?: () => void;
   children?: ReactNode;
 };
 
-export default function PollForm({ action, id, label, children }: Props) {
+export default function PollForm({ action, id, label, onSuccess, children }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState("");
@@ -45,6 +46,7 @@ export default function PollForm({ action, id, label, children }: Props) {
           }
           form.reset();
           if (action === "create") setMessage("Draft created.");
+          onSuccess?.();
           router.refresh();
         } catch {
           setMessage("Could not confirm the change. Refresh before retrying.");

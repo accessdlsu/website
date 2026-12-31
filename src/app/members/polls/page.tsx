@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { getDB } from "@/lib/db";
@@ -12,9 +13,10 @@ export default async function MemberPolls() {
   if (!email) redirect("/");
   const db = await getDB();
   const polls = await activeMember(db, email) ? await memberBallots(db, email) : null;
+  const account = createHash("sha256").update("polls:" + email).digest("hex").slice(0, 24);
   return (
     <main className={s.page}>
-      <Ballots polls={polls} initialTime={Math.floor(new Date().getTime() / 1000)} />
+      <Ballots polls={polls} account={account} initialTime={Math.floor(new Date().getTime() / 1000)} />
     </main>
   );
 }

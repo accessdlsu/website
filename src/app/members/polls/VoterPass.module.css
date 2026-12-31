@@ -1,0 +1,231 @@
+.pass {
+  --ink: #112235;
+  --mint: #8ff1bf;
+  --gold: #ffda7b;
+  box-sizing: border-box;
+  width: 100%;
+  border: 3px solid var(--ink);
+  background: #f9f3d9;
+  color: var(--ink);
+  box-shadow: 0 4px #071412;
+  font: 700 .875rem/1.3 var(--font-manrope), sans-serif;
+}
+
+.pass summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .65rem;
+  min-height: 48px;
+  padding: .6rem .85rem;
+  background: var(--ink);
+  color: var(--gold);
+  cursor: pointer;
+  list-style: none;
+}
+
+.pass summary::-webkit-details-marker { display: none; }
+.pass summary strong {
+  margin-right: auto;
+  color: var(--mint);
+  font: 400 .78rem/1.3 var(--font-pixel), monospace;
+  text-transform: uppercase;
+}
+
+.pass summary::after {
+  content: "+";
+  font: bold 1.35rem/1 ui-monospace, monospace;
+  color: var(--gold);
+}
+
+.pass[open] summary::after { content: "−"; }
+.pass summary:hover { filter: brightness(1.08); }
+
+.summaryMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  font: 700 .8rem/1.2 ui-monospace, monospace;
+  text-transform: uppercase;
+  color: #e9f6ee;
+}
+
+.stampCount {
+  padding: 3px 7px;
+  background: #1b3648;
+  border: 2px solid var(--mint);
+  color: var(--gold);
+}
+
+.pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+  gap: 1rem;
+  padding: 1rem;
+  background: radial-gradient(#162d2514 1px, transparent 1px) 0 0 / 8px 8px, #edfff4;
+}
+
+.pages section {
+  display: grid;
+  align-content: start;
+  gap: .6rem;
+}
+
+.pages h3 {
+  margin: 0;
+  font: 700 .78rem/1.2 ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  border-bottom: 2px dashed #719884;
+  padding-bottom: .4rem;
+}
+
+.rankCard {
+  display: grid;
+  gap: .45rem;
+  padding: .75rem;
+  background: #ffffff;
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px var(--ink);
+}
+
+.rankTitle {
+  font: 400 .82rem/1.4 var(--font-pixel), monospace;
+  color: #14543c;
+}
+
+.rankSub {
+  font-size: .78rem;
+  color: #36524b;
+}
+
+.meter {
+  height: 12px;
+  background: #cfe3d8;
+  border: 2px solid var(--ink);
+  mask: repeating-linear-gradient(90deg, black 0 9px, transparent 9px 11px);
+}
+
+.meter div {
+  height: 100%;
+  background: #1f8a5b;
+}
+
+.stamps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .4rem;
+}
+
+.stamps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: .4rem;
+  align-items: center;
+  padding: .4rem .45rem;
+  border: 2px dashed #719884;
+  background: #f8fffb;
+  color: #466057;
+}
+
+.stamps li[data-earned="true"] {
+  border-style: solid;
+  border-color: var(--ink);
+  background: var(--gold);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px #fff2c2, 0 2px var(--ink);
+}
+
+.seal {
+  grid-row: span 2;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.stamps strong {
+  font-size: .74rem;
+  line-height: 1.2;
+}
+
+.stamps small {
+  font-size: .68rem;
+  font-weight: 650;
+}
+
+.inks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .4rem;
+}
+
+.inks button {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  padding: .35rem .5rem;
+  border: 2px solid var(--ink);
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: 0 2px var(--ink);
+  text-align: left;
+  font: inherit;
+  font-size: .76rem;
+  cursor: pointer;
+}
+
+.inks button span {
+  display: grid;
+  line-height: 1.2;
+}
+
+.inks small {
+  font-size: .68rem;
+  color: #466057;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 2px solid var(--ink);
+}
+
+.inks button:disabled {
+  background: #dbe9df;
+  color: #43594e;
+  box-shadow: none;
+  cursor: default;
+}
+
+.inks button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--gold);
+}
+
+.inks button[aria-pressed="true"] small {
+  color: var(--mint);
+}
+
+.inks button:enabled:hover {
+  background: var(--mint);
+  color: var(--ink);
+}
+
+.inks button:enabled:hover small {
+  color: var(--ink);
+}
+
+.inks button:enabled:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.pass :focus-visible {
+  outline: 3px solid #1262c2;
+  outline-offset: 2px;
+}
