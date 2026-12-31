@@ -4,7 +4,7 @@ The official website of ACCESS DLSU (Association of Computer Engineering Student
 
 **Stack**: Next.js 16 + React 19, TypeScript 6 (7-ready, see `docs/upgrades/`), TailwindCSS v4, Cloudflare Workers (D1 + opennextjs-cloudflare), NextAuth v5 (Google OAuth).
 
-Use this file for repository instructions. Read `HANDOFF.md` for current work and `docs/PROGRESS.md` for history. Verify older notes against the working tree.
+Use this file for repository instructions. Read `docs/HANDOFF.md` for current work and `docs/PROGRESS.md` for history. Verify older notes against the working tree.
 
 - Use FastSH for local commands. Preserve unrelated work in both the website and sibling UI repository.
 - Use parallel agents for independent implementation tasks when available.
