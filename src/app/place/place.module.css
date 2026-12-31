@@ -203,16 +203,28 @@
   .hint { left: auto; right: var(--gap); transform: none; }
 }
 @media (max-width: 660px) {
-  .hint { top: max(84px, calc(env(safe-area-inset-top) + 70px)); left: var(--gap); right: auto; max-width: calc(100% - 24px); }
-  .palette { grid-template-columns: repeat(8, 1fr); }
-  .palette button { aspect-ratio: auto; height: 34px; }
+  .top { right: max(var(--gap), env(safe-area-inset-right)); }
+  .brand { flex: 1; min-width: 0; gap: 8px; padding: 2px 6px 2px 0; }
+  .brand h1 { font-size: clamp(11px, 3.2vw, 13px); }
+  .brand span { font-size: 11px; }
+  .toggle { height: 48px; }
+  .hint { display: none; }
+  .navigation {
+    display: flex; transform: none; padding: 2px;
+    top: calc(max(var(--gap), env(safe-area-inset-top)) + 62px);
+  }
+  .navigation button:nth-child(2) { border-block: none; border-inline: 1px solid #39735e; }
+  .navigation svg, .position svg { width: 20px; height: 20px; }
+  .dock { padding: 10px; }
+  .palette { grid-template-columns: repeat(8, minmax(0,1fr)); gap: 6px; margin-bottom: 8px; }
+  .palette button { aspect-ratio: auto; height: clamp(32px, 9vw, 44px); }
+  .palette button[aria-pressed="true"] { outline-width: 2px; transform: none; }
+  .controls { gap: 8px; }
   .color { display: none; }
-  .page .action { font-size: 15px; padding-inline: 8px; }
-  .position { gap: 4px; padding-inline: 5px; font-size: 13px; }
-  .tools { max-height: calc(100dvh - 215px - env(safe-area-inset-bottom)); }
-}
-@media (max-width: 510px) {
-  .tools, .notice { left: auto; right: 0; transform: none; width: calc(100% - 60px); }
+  .page .action { flex: 1; font-size: 14px; padding-inline: 6px; }
+  .position { gap: 4px; padding-inline: 6px; font-size: 13px; }
+  .tools, .notice { width: 100%; }
+  .tools { max-height: calc(100dvh - 218px - env(safe-area-inset-bottom) - env(safe-area-inset-top)); }
   .page:has(.tools) .navigation { display: none; }
 }
 @media (max-height: 600px) {
@@ -223,8 +235,8 @@
   .palette { margin-bottom: 6px; }
   .palette button { height: 26px; aspect-ratio: auto; }
 }
-@media (max-height: 600px) and (max-width: 460px) {
-  .navigation { top: 84px; }
+@media (max-height: 600px) and (max-width: 660px) {
+  .navigation { top: calc(max(var(--gap), env(safe-area-inset-top)) + 62px); }
 }
 @media (max-height: 320px) {
   .dock { width: calc(100% - 96px); left: auto; right: var(--gap); transform: none; }

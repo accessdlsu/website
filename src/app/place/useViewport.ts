@@ -13,12 +13,14 @@ export function useViewport(hidden: boolean) {
   const ref = useRef<HTMLElement>(null);
   const [bounds, setBounds] = useState({ width: 1, height: 1 });
   const [center, setCenter] = useState(middle);
-  const [scale, setScale] = useState(0);
+  const [scale, setScale] = useState<number | null>(null);
   const { width, height } = bounds;
   // Leave room above and below the overview for the floating title and palette.
   const inset = hidden ? 0 : Math.min(110, height * 0.19);
   const fit = Math.min(width / WIDTH, (height - 2 * inset) / HEIGHT);
-  const size = Math.max(fit, scale);
+  // Start phones on a full-height crop. An explicit fit still shows all 3000 columns.
+  const initial = width <= 660 && height > width ? height / HEIGHT : fit;
+  const size = Math.max(fit, scale ?? initial);
   const left = Math.round(width / 2 - center.x * size);
   const top = Math.round(height / 2 - center.y * size - (size === fit ? inset * 0.36 : 0));
   const pointers = useRef(new Map<number, Point>());
@@ -37,7 +39,7 @@ export function useViewport(hidden: boolean) {
 
   function focus(x: number, y: number) {
     setCenter({ x: x + 0.5, y: y + 0.5 });
-    setScale((current) => Math.max(current, 12));
+    setScale((current) => Math.max(current ?? 0, 12));
   }
 
   function zoom(next: number, x = width / 2, y = height / 2) {
@@ -78,6 +80,7 @@ export function useViewport(hidden: boolean) {
       if (distance)
         zoom((size * Math.hypot(x - other.x, y - other.y)) / distance, (x + other.x) / 2, (y + other.y) / 2);
     } else if (size > fit) {
+      if (scale === null) setScale(size);
       setCenter((current) =>
         bounded(current.x + (previous.x - x) / size, current.y + (previous.y - y) / size),
       );
