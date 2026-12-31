@@ -21,9 +21,10 @@ export function ScrollRail() {
     const observer = new ResizeObserver(update);
     observer.observe(document.body);
     const footer = document.querySelector(`.${navbar.footer}`);
+    // A footer touching the viewport edge can intersect without any visible pixels.
     const visibility = new IntersectionObserver(([entry]) => {
       rail.current?.toggleAttribute("data-footer-visible", entry.isIntersecting);
-    });
+    }, { rootMargin: "0px 0px -1px" });
     if (footer) visibility.observe(footer);
     return () => {
       window.removeEventListener("scroll", update);

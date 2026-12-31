@@ -20,9 +20,10 @@ export function SiteFooter() {
   const footer = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    // A footer touching the viewport edge can intersect without any visible pixels.
     const observer = new IntersectionObserver(([entry]) => {
       document.body.toggleAttribute("data-site-footer-visible", entry.isIntersecting);
-    });
+    }, { rootMargin: "0px 0px -1px" });
     if (footer.current) observer.observe(footer.current);
     return () => {
       observer.disconnect();
