@@ -1,0 +1,900 @@
+.page {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 60% 420px at 20% 10%, rgba(78, 242, 255, 0.14), transparent 72%),
+    radial-gradient(ellipse 55% 380px at 84% 20%, rgba(255, 92, 200, 0.14), transparent 72%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.024) 0 1px, transparent 1px 4px),
+    url("./tape-wall.svg") top center / 192px 192px repeat,
+    #0b0915;
+  color: #f3f7ff;
+  font-family: var(--font-manrope), sans-serif;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 60;
+  padding: 10px 14px;
+  background: #4ef2ff;
+  color: #090814;
+  font-weight: 800;
+}
+.skip:focus { left: 12px; top: 12px; }
+
+/* Asymmetric Split-Screen Console Shell */
+.studio {
+  max-width: 85rem;
+  margin-inline: auto;
+  padding: 8.5rem 1.25rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .studio { padding-top: 6.6rem; }
+}
+
+/* Left Column: Sticky CRT Television */
+.tvColumn {
+  position: sticky;
+  top: 5.75rem;
+  display: grid;
+  gap: 12px;
+}
+
+.studioBar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.eyebrow {
+  display: block;
+  font: 700 .68rem/1.2 var(--font-pixel), monospace;
+  letter-spacing: .12em;
+  color: #4ef2ff;
+}
+
+.studioBar h1 {
+  margin: 4px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: clamp(1.1rem, 2.4vw, 1.55rem)/1.35 var(--font-pixel), monospace;
+  color: #ffda7b;
+  text-shadow: 0 3px #5c1952;
+}
+
+.wingLinks { display: flex; flex-wrap: wrap; gap: 8px; }
+.wingLinks a {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  background: #17142b;
+  border: 2px solid #06050d;
+  box-shadow: inset 0 3px #ffffff1f, inset 0 -4px #0006, 0 3px #040308;
+  color: #d6e4ff;
+  font-size: .8rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+.wingLinks a:hover { border-color: #4ef2ff; color: #4ef2ff; filter: brightness(1.12); }
+.wingLinks a:active { translate: 0 2px; box-shadow: inset 0 2px #0006, 0 1px #040308; }
+
+.tvAssembly {
+  display: grid;
+  justify-items: stretch;
+}
+
+.antennas {
+  justify-self: center;
+  display: block;
+  margin-bottom: -2px;
+  image-rendering: pixelated;
+}
+
+/* Chunky 8-bit CRT Television Set */
+.tvSet {
+  background: #1c1d2c;
+  border: 4px solid #06050d;
+  box-shadow: inset 0 4px #3f4364, inset 0 -6px #0d0e17, 0 10px #040308;
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+}
+
+.tvBezel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 54px;
+  gap: 12px;
+  align-items: stretch;
+}
+
+/* Right Side TV Hardware Panel */
+.tvSidePanel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 6px;
+  background: #11121d;
+  border: 2px solid #06050d;
+  box-shadow: inset 0 2px #2b2e47;
+}
+
+.dialBtn, .dialStatic {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  background: #23263a;
+  border: 3px solid #07070e;
+  box-shadow: inset 0 2px #4d5378, 0 2px #05050a;
+}
+.dialBtn { cursor: pointer; }
+.dialBtn:hover { border-color: #4ef2ff; }
+.dialBtn i, .dialStatic i {
+  display: block;
+  width: 4px;
+  height: 12px;
+  background: #4ef2ff;
+  translate: 0 -4px;
+}
+.dialStatic i { background: #8e9ab5; rotate: 45deg; translate: 2px -2px; }
+
+.speakerGrille {
+  width: 100%;
+  display: grid;
+  gap: 5px;
+  padding-block: 4px;
+}
+.speakerGrille span {
+  display: block;
+  height: 5px;
+  background: #07070e;
+  border-bottom: 1px solid #2c3048;
+}
+
+.powerBtn {
+  width: 38px;
+  min-height: 44px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  background: #23263a;
+  border: 2px solid #07070e;
+  color: #dbe6ff;
+  box-shadow: inset 0 2px #494e70, 0 2px #05050a;
+  cursor: pointer;
+}
+.powerBtn:hover { border-color: #ff5c6c; }
+.powerLed {
+  width: 8px;
+  height: 4px;
+  background: #ff5c6c;
+  box-shadow: 0 0 6px #ff5c6c;
+}
+.powerLed[data-on="true"] {
+  background: #6ef7a5;
+  box-shadow: 0 0 8px #6ef7a5;
+}
+
+/* Phosphor CRT Glass with 3 Tint Modes */
+.crtScreen {
+  --crt-bg: #0b1622;
+  --crt-fg: #eef7ff;
+  --crt-accent: #4ef2ff;
+  --crt-accent-2: #ff5cc8;
+  --crt-line: #1f3c52;
+  position: relative;
+  min-height: 21.5rem;
+  padding: 16px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--crt-accent) 14%, transparent), transparent 72%),
+    var(--crt-bg);
+  color: var(--crt-fg);
+  border: 4px solid #07070e;
+  box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.8), 0 0 0 2px #2c2f48;
+  overflow: hidden;
+}
+
+/* Subtle diagonal glass reflection */
+.crtScreen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.06) 0 18%, transparent 18.5% 100%);
+}
+
+/* Brief CRT static flash overlay on channel change */
+.crtScreen[data-static="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.25) 0 3px, rgba(0, 0, 0, 0.35) 3px 6px);
+  opacity: .55;
+}
+
+.crtScreen[data-off="true"] {
+  background: #07080d;
+  justify-content: center;
+  align-items: center;
+}
+
+.crtOff {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  color: #8c96b2;
+  font: 700 .78rem/1 var(--font-pixel), monospace;
+}
+.collapseLine {
+  width: 72%;
+  height: 2px;
+  background: #6ef7a5;
+  box-shadow: 0 0 12px #6ef7a5;
+  opacity: .65;
+}
+
+.crtScreen[data-tint="phosphor"] {
+  --crt-bg: #061b12;
+  --crt-fg: #e2ffe9;
+  --crt-accent: #6ef7a5;
+  --crt-accent-2: #ffda7b;
+  --crt-line: #184a31;
+}
+
+.crtScreen[data-tint="amber"] {
+  --crt-bg: #1c1206;
+  --crt-fg: #fff1d4;
+  --crt-accent: #ffbe55;
+  --crt-accent-2: #ff8c66;
+  --crt-line: #543716;
+}
+
+.osdRow {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed var(--crt-line);
+  font: 700 .72rem/1 var(--font-pixel), monospace;
+}
+
+.osdChannel { color: var(--crt-accent); }
+.osdStatus {
+  padding: 4px 8px;
+  border: 2px solid var(--crt-accent-2);
+  color: var(--crt-accent-2);
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.crtStage {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+}
+
+.crtInfo { display: grid; gap: 11px; align-content: center; }
+.crtBadges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.crtCourse {
+  padding: 3px 8px;
+  background: var(--crt-accent);
+  color: #081016;
+  font: 800 .74rem/1.2 ui-monospace, monospace;
+}
+.crtYear { font: 700 .78rem/1.2 ui-monospace, monospace; color: var(--crt-accent-2); }
+.crtInfo h2 {
+  margin: 0;
+  font-size: clamp(1.18rem, 2.2vw, 1.6rem);
+  font-weight: 850;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.crtMeta { margin: 0; font-size: .86rem; color: color-mix(in srgb, var(--crt-fg) 76%, transparent); }
+.crtActions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+
+.crtPrimaryBtn, .crtSecondaryBtn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  font-size: .82rem;
+  font-weight: 850;
+  text-decoration: none;
+  cursor: pointer;
+  border: 2px solid #06050d;
+}
+.crtPrimaryBtn {
+  background: var(--crt-accent);
+  color: #081016;
+  box-shadow: inset 0 3px rgba(255, 255, 255, 0.45), inset 0 -4px rgba(0, 0, 0, 0.3), 0 4px #040308;
+}
+.crtPrimaryBtn:disabled { opacity: .55; cursor: not-allowed; }
+.crtSecondaryBtn {
+  background: #121826;
+  color: var(--crt-fg);
+  box-shadow: inset 0 3px rgba(255, 255, 255, 0.16), inset 0 -4px rgba(0, 0, 0, 0.48), 0 4px #040308;
+}
+.crtSecondaryBtn[aria-pressed="true"] {
+  background: var(--crt-accent-2);
+  color: #140814;
+  box-shadow: inset 0 3px rgba(255, 255, 255, 0.42), inset 0 -4px rgba(0, 0, 0, 0.3), 0 4px #040308;
+}
+.crtPrimaryBtn:not(:disabled):hover, .crtSecondaryBtn:hover { filter: brightness(1.12); }
+.crtPrimaryBtn:not(:disabled):active, .crtSecondaryBtn:active {
+  translate: 0 2px;
+  box-shadow: inset 0 2px rgba(0, 0, 0, 0.4), 0 1px #040308;
+}
+
+/* Ace Broadcast Studio Corner */
+.aceStudio {
+  display: grid;
+  justify-items: center;
+  padding: 10px 12px 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.18));
+  border: 2px solid var(--crt-line);
+  overflow: hidden;
+}
+.aceStudio svg { width: 64px; height: auto; display: block; }
+.studioDesk {
+  position: relative;
+  width: calc(100% + 24px);
+  height: 12px;
+  background: #4f3122;
+  border-top: 3px solid #9c643b;
+  margin-top: -2px;
+}
+.mug {
+  position: absolute;
+  right: 12px;
+  top: -10px;
+  width: 8px;
+  height: 8px;
+  background: #f9f3d9;
+  border: 1.5px solid #140b07;
+}
+
+/* Closed-Caption Subtitle Bar */
+.crtSubtitle {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.62);
+  border: 1.5px solid var(--crt-line);
+  font: 700 .74rem/1.3 ui-monospace, monospace;
+  color: #f9f3d9;
+}
+.ccBadge {
+  flex: none;
+  padding: 2px 4px;
+  background: var(--crt-fg);
+  color: #08080e;
+  font-size: .64rem;
+  font-weight: 900;
+}
+
+/* Secret Broadcast #00 Color Bars */
+.secretBroadcast { position: relative; z-index: 1; flex: 1; display: grid; gap: 12px; }
+.colorBars { height: 22px; display: grid; grid-template-columns: repeat(7, 1fr); border: 2px solid #06050d; }
+.colorBars span:nth-child(1) { background: #e8e8e8; }
+.colorBars span:nth-child(2) { background: #ffda7b; }
+.colorBars span:nth-child(3) { background: #4ef2ff; }
+.colorBars span:nth-child(4) { background: #6ef7a5; }
+.colorBars span:nth-child(5) { background: #ff5cc8; }
+.colorBars span:nth-child(6) { background: #ff5c6c; }
+.colorBars span:nth-child(7) { background: #3b5bff; }
+.secretContent { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.secretCopy { flex: 1 1 14rem; display: grid; gap: 8px; }
+.secretTag { font: 700 .72rem/1 ui-monospace, monospace; color: #ffda7b; }
+.secretCopy h2 { margin: 0; font-size: 1.25rem; font-weight: 850; }
+.secretCopy p { margin: 0; font-size: .86rem; opacity: .9; }
+
+.crtCenter {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  text-align: center;
+  gap: 12px;
+  padding: 18px 10px;
+}
+.crtCenter h2 { margin: 0; font: 400 .95rem/1.4 var(--font-pixel), monospace; color: var(--crt-accent); }
+.crtCenter p { margin: 0; max-width: 38ch; font-size: .86rem; opacity: .86; }
+.staticBar { width: 68px; height: 10px; background: repeating-linear-gradient(90deg, var(--crt-accent) 0 6px, transparent 6px 10px); }
+
+/* Physical Hi-Fi VCR Deck Chassis */
+.vcrDeck {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  background: #11121c;
+  border: 3px solid #06050d;
+  box-shadow: inset 0 2px #2f334f;
+}
+
+.vcrTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.vcrBrand {
+  font: 700 .66rem/1 var(--font-pixel), monospace;
+  color: #9ba8c7;
+  letter-spacing: .06em;
+}
+.vcrProgressWrap { display: inline-flex; align-items: center; gap: 8px; }
+.vcrMeter {
+  width: 84px;
+  height: 10px;
+  background: #06060b;
+  border: 1.5px solid #353a57;
+  mask: repeating-linear-gradient(90deg, black 0 6px, transparent 6px 8px);
+}
+.vcrMeter div { height: 100%; background: #6ef7a5; }
+.vcrReadout { font: 700 .72rem/1 ui-monospace, monospace; color: #6ef7a5; }
+
+.vcrBay {
+  --bay-tone: #4ef2ff;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #06060b;
+  border: 2px solid #2b2e45;
+  box-shadow: inset 0 3px #000;
+}
+.vcrBay[data-tone="magenta"] { --bay-tone: #ff5cc8; }
+.vcrBay[data-tone="amber"] { --bay-tone: #ffda7b; }
+.vcrBay[data-tone="mint"] { --bay-tone: #6ef7a5; }
+.vcrBay[data-tone="violet"] { --bay-tone: #b983ff; }
+
+.tapeDoor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #141522;
+  border: 2px solid #2a2d42;
+}
+.doorStrip { flex: 1; height: 4px; background: var(--bay-tone); opacity: .75; }
+.tapeDoor small { font: 700 .68rem/1 ui-monospace, monospace; color: var(--bay-tone); }
+
+.reelIcon, .reelSpin { display: block; flex: none; }
+
+.vcrControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.transportBtns, .tintSwitch { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.transportBtns button, .tintSwitch button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  background: #22253a;
+  border: 2px solid #06050d;
+  box-shadow: inset 0 3px rgba(255, 255, 255, 0.18), inset 0 -4px rgba(0, 0, 0, 0.45), 0 3px #040308;
+  color: #e6f0ff;
+  font: 700 .72rem/1 ui-monospace, monospace;
+  cursor: pointer;
+}
+.transportBtns button:disabled { opacity: .45; cursor: not-allowed; }
+.transportBtns button:not(:disabled):hover, .tintSwitch button:hover { filter: brightness(1.14); }
+.transportBtns button:not(:disabled):active, .tintSwitch button:active {
+  translate: 0 2px;
+  box-shadow: inset 0 2px rgba(0, 0, 0, 0.45), 0 1px #040308;
+}
+.tintSwitch button[data-mode="neon"][aria-pressed="true"] { background: #4ef2ff; color: #061218; box-shadow: inset 0 3px #ffffff66, inset 0 -4px #0004, 0 3px #040308; }
+.tintSwitch button[data-mode="phosphor"][aria-pressed="true"] { background: #6ef7a5; color: #06180f; box-shadow: inset 0 3px #ffffff66, inset 0 -4px #0004, 0 3px #040308; }
+.tintSwitch button[data-mode="amber"][aria-pressed="true"] { background: #ffbe55; color: #180e04; box-shadow: inset 0 3px #ffffff66, inset 0 -4px #0004, 0 3px #040308; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .idle { animation: aceBob 2.8s steps(2) infinite; }
+  .cheer { animation: aceCheer .6s steps(3) infinite; }
+  .reelSpin { animation: reelRotate 1.8s steps(4) infinite; }
+  .signalSpark { animation: sparkBlink 1.6s steps(2) infinite; }
+}
+@keyframes aceBob { 50% { transform: translateY(-2px); } }
+@keyframes aceCheer { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes reelRotate { to { transform: rotate(360deg); } }
+@keyframes sparkBlink { 50% { opacity: .25; } }
+
+/* Right Column: Vertical VHS Rental Rack */
+.rackColumn { display: grid; gap: 14px; min-width: 0; }
+.rackControls {
+  position: relative;
+  z-index: 15;
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  background: #151326;
+  border: 3px solid #06050d;
+  border-top: 4px solid #ff5cc8;
+  box-shadow: 0 5px #05040a;
+}
+
+.rackTop { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.rackTop > div:first-child { flex: 2 1 13rem; min-width: 0; max-width: none; margin: 0; }
+.rackTop > div:last-child { flex: 1 1 9.5rem; min-width: 0; }
+
+/* Unique VCR Charcoal & Phosphor-Green CRT OSD Select Dropdown */
+.rackControls label,
+.rackControls [id$="-label"] { color: #9df7ff; font-weight: 700; }
+.rackControls [id$="-label"] > span { background: #4ef2ff; }
+.rackControls [role="combobox"] {
+  position: relative;
+  min-height: 46px;
+  border-radius: 0;
+  border: 2px solid #3c4266;
+  border-left: 4px solid #4ef2ff;
+  background: #11131d;
+  color: #e8f8ff;
+  font: 750 .86rem/1.3 var(--font-manrope), sans-serif;
+  padding: 8px 44px 8px 10px;
+  box-shadow: inset 0 2px #05060b, 0 3px #05040a;
+}
+.rackControls [role="combobox"] > [aria-hidden] { display: none; }
+.rackControls [role="combobox"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 32px;
+  background: #6ef7a5;
+  border-left: 2px solid #06080f;
+}
+.rackControls [role="combobox"]::after {
+  content: "";
+  position: absolute;
+  right: 9px;
+  top: calc(50% - 4px);
+  width: 14px;
+  height: 8px;
+  background: #08120d;
+  clip-path: polygon(0 0, 100% 0, 100% 30%, 80% 30%, 80% 60%, 60% 60%, 60% 100%, 40% 100%, 40% 60%, 20% 60%, 20% 30%, 0 30%);
+}
+.rackControls [role="combobox"][aria-expanded="true"]::after { rotate: 180deg; }
+.rackControls [role="listbox"] {
+  z-index: 30;
+  border-radius: 0;
+  border: 2px solid #4ef2ff;
+  background: #090c14;
+  box-shadow: 0 0 0 2px #05060b, 6px 6px 0 #04040a;
+  padding: 5px;
+}
+.rackControls [role="option"] {
+  position: relative;
+  min-height: 40px;
+  border-radius: 0;
+  color: #d8f8ff;
+  background: #111524;
+  font: 700 .86rem/1.35 var(--font-manrope), sans-serif;
+  padding: 8px 10px 8px 26px;
+}
+.rackControls [role="option"] + [role="option"] { border-top: 2px solid #090c14; }
+.rackControls [role="option"][aria-selected="true"] { color: #6ef7a5; font-weight: 850; }
+.rackControls [role="option"]:is(:hover, [data-active="true"]) { background: #3a1c52; color: #ffda7b; }
+.rackControls [role="option"]:is(:hover, [data-active="true"])::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: calc(50% - 5px);
+  width: 8px;
+  height: 10px;
+  background: #ff5cc8;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.watchTabs, .channels { display: flex; flex-wrap: wrap; gap: 7px; }
+.watchTabs button, .channels button {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 2px solid #06050d;
+  background: #19162e;
+  box-shadow: inset 0 3px rgba(255, 255, 255, 0.14), inset 0 -3px rgba(0, 0, 0, 0.45), 0 3px #040308;
+  color: #d8e5ff;
+  font: 700 .74rem/1 ui-monospace, monospace;
+  cursor: pointer;
+}
+.watchTabs button:hover, .channels button:hover { filter: brightness(1.14); }
+.watchTabs button:active, .channels button:active {
+  translate: 0 2px;
+  box-shadow: inset 0 2px rgba(0, 0, 0, 0.45), 0 1px #040308;
+}
+.watchTabs button[aria-pressed="true"] {
+  background: #ff5cc8;
+  color: #140814;
+  box-shadow: inset 0 3px rgba(255, 255, 255, 0.45), inset 0 -3px rgba(0, 0, 0, 0.3), 0 3px #040308;
+}
+.watchTabs button[aria-pressed="true"]::before,
+.channels button[aria-pressed="true"]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  flex: none;
+}
+.channels { padding-top: 8px; border-top: 2px dashed #2e294e; }
+.channels button[aria-pressed="true"] {
+  background: #4ef2ff;
+  color: #07131a;
+  box-shadow: inset 0 3px rgba(255, 255, 255, 0.45), inset 0 -3px rgba(0, 0, 0, 0.3), 0 3px #040308;
+}
+
+/* Vertical Rack of Horizontal VHS Tape Spines */
+.rackShelf {
+  background: #100e1c;
+  border: 3px solid #06050d;
+  box-shadow: 0 6px #05040a;
+  overflow: hidden;
+}
+
+.rackHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #1a1730;
+  border-bottom: 3px solid #4ef2ff;
+  box-shadow: inset 0 2px #ff5cc855;
+  font: 700 .7rem/1 var(--font-pixel), monospace;
+  color: #ffda7b;
+}
+
+.tapeRack { list-style: none; margin: 0; padding: 12px; display: grid; gap: 8px; }
+.spine {
+  --tape: #4ef2ff;
+  width: 100%;
+  min-height: 58px;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: stretch;
+  padding: 0;
+  background: #161624;
+  border: 2px solid #06050d;
+  border-left: 8px solid var(--tape);
+  box-shadow: 0 3px #05040a;
+  text-align: left;
+  cursor: pointer;
+}
+.spine[data-tone="magenta"] { --tape: #ff5cc8; }
+.spine[data-tone="amber"] { --tape: #ffda7b; }
+.spine[data-tone="mint"] { --tape: #6ef7a5; }
+.spine[data-tone="violet"] { --tape: #b983ff; }
+
+.mysterySpine {
+  --tape: #ffda7b;
+  border-style: dashed;
+  border-color: #6b5a2b;
+  border-left-style: solid;
+  border-left-width: 8px;
+}
+
+.spineNum {
+  display: grid;
+  place-items: center;
+  background: #0d0d16;
+  color: var(--tape);
+  font: 700 .74rem/1 ui-monospace, monospace;
+  border-right: 2px solid #06050d;
+}
+
+.spineLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  min-width: 0;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 18px, #d9cfb8 18px 19px),
+    #f9f3e0;
+  color: #161322;
+}
+.spineCourse {
+  flex: none;
+  padding: 2px 5px;
+  background: #161322;
+  color: var(--tape);
+  font: 700 .66rem/1.1 ui-monospace, monospace;
+}
+.spineTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: .84rem;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.spineType { flex: none; font: 800 .66rem/1 ui-monospace, monospace; color: #4b435e; }
+
+.spineMarks {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-inline: 8px;
+  background: #0d0d16;
+  color: #6ef7a5;
+  font: 800 .66rem/1 ui-monospace, monospace;
+}
+.inDeck {
+  padding: 2px 4px;
+  background: var(--tape);
+  color: #08080e;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spine { transition: translate 100ms steps(2); }
+}
+
+.spine:hover,
+.spine[data-active="true"] {
+  translate: -8px 0;
+  box-shadow: 0 0 0 2px var(--tape), 0 4px #05040a;
+}
+
+.page :is(button, a):focus-visible {
+  outline: 3px solid #ffda7b;
+  outline-offset: 2px;
+}
+
+/* Custom CRT OSD Toast */
+.osdToast {
+  --toast-accent: #6ef7a5;
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  z-index: 90;
+  max-width: min(24rem, calc(100vw - 2rem));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 14px;
+  background: #0c0d18;
+  border: 3px solid var(--toast-accent);
+  box-shadow: 0 0 0 2px #05040a, 6px 6px 0 #040308;
+  color: #f3f7ff;
+}
+.osdToast[data-tone="info"] { --toast-accent: #4ef2ff; }
+.osdToast[data-tone="error"] { --toast-accent: #ff5c6c; }
+.toastLed {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  background: var(--toast-accent);
+  box-shadow: 0 0 8px var(--toast-accent);
+}
+.toastBody { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.toastKicker {
+  font: 700 .64rem/1 var(--font-pixel), monospace;
+  color: var(--toast-accent);
+}
+.toastBody p { margin: 0; font-size: .84rem; font-weight: 700; line-height: 1.3; }
+.toastClose {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: #171929;
+  border: 2px solid #06050d;
+  color: #dbe6ff;
+  box-shadow: inset 0 2px #ffffff20, inset 0 -3px #0006;
+  cursor: pointer;
+}
+.toastClose:hover { border-color: var(--toast-accent); color: var(--toast-accent); }
+
+/* Custom CRT Tracking Loader */
+.loaderLabel {
+  font: 700 .72rem/1 var(--font-pixel), monospace;
+  color: var(--crt-accent);
+  letter-spacing: .06em;
+}
+.crtLoader {
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 2px solid var(--crt-line);
+}
+.crtLoader span {
+  width: 10px;
+  height: 16px;
+  background: var(--crt-accent);
+  opacity: .22;
+}
+
+/* Custom Video-Store Member Rental Pass Lock */
+.rentalLock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: linear-gradient(120deg, #16112b, #101628);
+  border: 3px solid #06050d;
+  border-left: 5px solid #ff5cc8;
+  box-shadow: inset 0 3px #4ef2ff22, 0 5px #040308;
+}
+.rentalLock svg { flex: none; image-rendering: pixelated; }
+.lockCopy { flex: 1 1 14rem; display: grid; gap: 4px; }
+.lockKicker {
+  font: 700 .66rem/1.2 var(--font-pixel), monospace;
+  color: #ff5cc8;
+}
+.lockCopy strong { font-size: 1rem; font-weight: 850; color: #ffda7b; }
+.lockCopy p { margin: 0; font-size: .84rem; color: #cfe2ff; line-height: 1.35; }
+.lockBtn {
+  min-height: 44px;
+  padding: 10px 16px;
+  background: #4ef2ff;
+  color: #071018;
+  border: 2px solid #06050d;
+  box-shadow: inset 0 3px #ffffff66, inset 0 -4px #0004, 0 4px #040308;
+  font: 700 .72rem/1 var(--font-pixel), monospace;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.lockBtn:hover { filter: brightness(1.1); }
+.lockBtn:active { translate: 0 2px; box-shadow: inset 0 2px #0004, 0 1px #040308; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .osdToast { animation: toastIn .16s steps(3); }
+  .crtLoader span { animation: trackPulse 1.1s steps(2) infinite; }
+}
+@keyframes toastIn { from { transform: translateY(10px); opacity: .5; } }
+@keyframes trackPulse {
+  0%, 100% { opacity: .22; }
+  40% { opacity: 1; }
+}
+
+@media (width < 62rem) {
+  .studio { grid-template-columns: minmax(0, 1fr); }
+  .tvColumn { position: static; }
+  .tvBezel { grid-template-columns: minmax(0, 1fr); }
+  .tvSidePanel { flex-direction: row; justify-content: space-between; }
+  .speakerGrille { display: none; }
+  .crtStage { grid-template-columns: minmax(0, 1fr); }
+  .aceStudio { justify-self: start; }
+}
