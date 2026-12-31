@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" shape-rendering="crispEdges">
+  <!-- Recessed dark walnut backing -->
+  <rect width="128" height="128" fill="#18100c"/>
+
+  <!-- Subtle inner alcove shadows -->
+  <rect x="6" y="0" width="52" height="128" fill="#1c120d"/>
+  <rect x="70" y="0" width="52" height="128" fill="#1c120d"/>
+
+  <!-- Row 1 Left: embossed upright books + leaning book + horizontal stack w/ candle stub -->
+  <rect x="8" y="10" width="6" height="26" fill="#1b464a"/>
+  <rect x="8" y="14" width="6" height="2" fill="#6b5125"/>
+  <rect x="8" y="29" width="6" height="2" fill="#6b5125"/>
+  <rect x="15" y="14" width="5" height="22" fill="#4a2228"/>
+  <rect x="15" y="18" width="5" height="1" fill="#6e3d35"/>
+  <rect x="21" y="9" width="7" height="27" fill="#1e334a"/>
+  <rect x="21" y="13" width="7" height="2" fill="#6b5125"/>
+  <rect x="22" y="24" width="5" height="5" fill="#2c4966"/>
+  <!-- Leaning volume -->
+  <path fill="#372342" d="M29 14h5v5h1v5h1v5h1v7h-5v-7h-1v-5h-1v-5h-1z"/>
+  <path fill="#6b5125" d="M29 16h5v2h-5z"/>
+  <!-- Horizontal 2-book stack + tiny candle stub -->
+  <rect x="39" y="31" width="17" height="5" fill="#5c4620"/>
+  <rect x="39" y="32" width="15" height="1" fill="#3a2a12"/>
+  <rect x="41" y="26" width="14" height="5" fill="#234a3a"/>
+  <rect x="42" y="27" width="11" height="2" fill="#4f4634"/>
+  <rect x="46" y="20" width="4" height="6" fill="#5e543e"/>
+  <rect x="47" y="17" width="2" height="3" fill="#8f6d31"/>
+  <rect x="47" y="15" width="1" height="2" fill="#b88b3b"/>
+
+  <!-- Row 1 Right: tall leather volumes + brass globe curio -->
+  <rect x="73" y="11" width="6" height="25" fill="#372342"/>
+  <rect x="73" y="15" width="6" height="2" fill="#6b5125"/>
+  <rect x="80" y="8" width="7" height="28" fill="#1f4536"/>
+  <rect x="80" y="12" width="7" height="2" fill="#6b5125"/>
+  <rect x="80" y="28" width="7" height="2" fill="#6b5125"/>
+  <rect x="88" y="15" width="5" height="21" fill="#5c4620"/>
+  <rect x="94" y="12" width="6" height="24" fill="#1e334a"/>
+  <rect x="94" y="16" width="6" height="1" fill="#6b5125"/>
+  <!-- Brass armillary/globe curio -->
+  <rect x="106" y="33" width="10" height="3" fill="#5c4620"/>
+  <rect x="110" y="28" width="2" height="5" fill="#4a3818"/>
+  <rect x="105" y="16" width="12" height="12" fill="#234a3a"/>
+  <rect x="107" y="14" width="8" height="2" fill="#234a3a"/>
+  <rect x="107" y="28" width="8" height="2" fill="#234a3a"/>
+  <rect x="108" y="18" width="3" height="3" fill="#346652"/>
+  <rect x="112" y="21" width="3" height="4" fill="#346652"/>
+  <rect x="104" y="15" width="2" height="14" fill="#6b5125"/>
+  <rect x="116" y="15" width="2" height="14" fill="#6b5125"/>
+  <rect x="106" y="13" width="10" height="2" fill="#6b5125"/>
+
+  <!-- Row 2 Left: parchment scrolls + multi-banded manuals -->
+  <!-- Rolled scrolls -->
+  <rect x="8" y="69" width="16" height="9" fill="#2e2418"/>
+  <rect x="9" y="70" width="14" height="3" fill="#5e543e"/>
+  <rect x="9" y="74" width="14" height="3" fill="#4f4634"/>
+  <rect x="14" y="70" width="2" height="7" fill="#4a2228"/>
+  <rect x="10" y="64" width="12" height="5" fill="#5e543e"/>
+  <rect x="15" y="64" width="2" height="5" fill="#5c4620"/>
+  <!-- Chunky reference manuals -->
+  <rect x="27" y="51" width="7" height="27" fill="#4a2228"/>
+  <rect x="27" y="55" width="7" height="2" fill="#6b5125"/>
+  <rect x="27" y="62" width="7" height="4" fill="#5e543e"/>
+  <rect x="27" y="72" width="7" height="2" fill="#6b5125"/>
+  <rect x="35" y="54" width="6" height="24" fill="#5e3222"/>
+  <rect x="35" y="58" width="6" height="2" fill="#6b5125"/>
+  <rect x="42" y="50" width="7" height="28" fill="#1f4536"/>
+  <rect x="42" y="54" width="7" height="2" fill="#6b5125"/>
+  <rect x="50" y="57" width="6" height="21" fill="#5c4620"/>
+
+  <!-- Row 2 Right: L-shaped brass bookend + short stack + leaning burgundy book -->
+  <rect x="72" y="52" width="7" height="26" fill="#1e334a"/>
+  <rect x="72" y="57" width="7" height="2" fill="#6b5125"/>
+  <rect x="80" y="56" width="6" height="22" fill="#4a2228"/>
+  <rect x="87" y="51" width="6" height="27" fill="#234a3a"/>
+  <rect x="87" y="56" width="6" height="2" fill="#6b5125"/>
+  <!-- L-shaped brass bookend -->
+  <rect x="94" y="62" width="2" height="16" fill="#6b5125"/>
+  <rect x="94" y="76" width="7" height="2" fill="#6b5125"/>
+  <!-- Leaning burgundy volume -->
+  <path fill="#4a2228" d="M106 54h5v6h-1v6h-1v6h-1v6h-5v-6h1v-6h1v-6h1z"/>
+  <path fill="#6b5125" d="M105 58h5v2h-5z"/>
+  <rect x="114" y="53" width="6" height="25" fill="#372342"/>
+  <rect x="114" y="57" width="6" height="2" fill="#5e543e"/>
+
+  <!-- Row 3 Left: archival ledgers + horizontal 3-book stack -->
+  <rect x="8" y="94" width="7" height="26" fill="#1e334a"/>
+  <rect x="9" y="102" width="5" height="6" fill="#4f4634"/>
+  <rect x="16" y="92" width="6" height="28" fill="#5c4620"/>
+  <rect x="16" y="96" width="6" height="2" fill="#362413"/>
+  <rect x="23" y="98" width="6" height="22" fill="#1f4536"/>
+  <!-- Horizontal 3-book stack -->
+  <rect x="32" y="114" width="22" height="6" fill="#4a2228"/>
+  <rect x="33" y="116" width="19" height="2" fill="#6e3d35"/>
+  <rect x="34" y="108" width="19" height="6" fill="#1e334a"/>
+  <rect x="35" y="110" width="16" height="2" fill="#4f4634"/>
+  <rect x="36" y="102" width="15" height="6" fill="#372342"/>
+  <rect x="37" y="104" width="12" height="2" fill="#6b5125"/>
+
+  <!-- Row 3 Right: emerald hourglass/bottle silhouette + varied volumes -->
+  <!-- Tiny hourglass -->
+  <rect x="74" y="117" width="10" height="3" fill="#6b5125"/>
+  <rect x="75" y="112" width="8" height="5" fill="#234a3a"/>
+  <rect x="77" y="109" width="4" height="3" fill="#5c4620"/>
+  <rect x="75" y="104" width="8" height="5" fill="#234a3a"/>
+  <rect x="74" y="101" width="10" height="3" fill="#6b5125"/>
+  <rect x="77" y="114" width="4" height="3" fill="#8f6d31"/>
+  <!-- Volumes -->
+  <rect x="88" y="92" width="6" height="28" fill="#4a2228"/>
+  <rect x="88" y="97" width="6" height="2" fill="#6b5125"/>
+  <rect x="89" y="109" width="4" height="5" fill="#5e543e"/>
+  <rect x="95" y="96" width="6" height="24" fill="#1e334a"/>
+  <rect x="102" y="93" width="6" height="27" fill="#5c4620"/>
+  <rect x="109" y="98" width="5" height="22" fill="#3c4b23"/>
+  <rect x="115" y="95" width="6" height="25" fill="#234a3a"/>
+  <rect x="115" y="99" width="6" height="2" fill="#6b5125"/>
+
+  <!-- Horizontal mahogany shelf planks -->
+  <rect x="0" y="36" width="128" height="8" fill="#4f2e1f"/>
+  <rect x="0" y="36" width="128" height="2" fill="#6e442f"/>
+  <rect x="0" y="42" width="128" height="2" fill="#110a07"/>
+
+  <rect x="0" y="78" width="128" height="8" fill="#4f2e1f"/>
+  <rect x="0" y="78" width="128" height="2" fill="#6e442f"/>
+  <rect x="0" y="84" width="128" height="2" fill="#110a07"/>
+
+  <rect x="0" y="120" width="128" height="8" fill="#4f2e1f"/>
+  <rect x="0" y="120" width="128" height="2" fill="#6e442f"/>
+  <rect x="0" y="126" width="128" height="2" fill="#110a07"/>
+
+  <!-- Vertical mahogany pillar dividers -->
+  <rect x="0" y="0" width="6" height="128" fill="#382117"/>
+  <rect x="1" y="0" width="2" height="128" fill="#4e3022"/>
+  <rect x="5" y="0" width="1" height="128" fill="#0f0907"/>
+
+  <rect x="58" y="0" width="12" height="128" fill="#382117"/>
+  <rect x="60" y="0" width="3" height="128" fill="#4e3022"/>
+  <rect x="68" y="0" width="2" height="128" fill="#0f0907"/>
+
+  <rect x="122" y="0" width="6" height="128" fill="#382117"/>
+  <rect x="123" y="0" width="2" height="128" fill="#4e3022"/>
+  <rect x="127" y="0" width="1" height="128" fill="#0f0907"/>
+</svg>
