@@ -211,8 +211,9 @@
   .sky nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); max-width:24rem; }
   .sky nav a:first-child { grid-column:1 / -1; }
   .sky a { padding-inline:.25rem; font-size:.87rem; gap:.45rem; }
-  .list li { grid-template-columns:2rem 2.6rem minmax(0,1fr); padding:.7rem .5rem; gap:.5rem; }
-  .score { grid-column:3; }
+  .list li { grid-template-columns:2rem 2.6rem minmax(0,1fr); min-width:0; padding:.7rem .5rem; gap:.5rem; }
+  .list li > * { min-width:0; }
+  .score { grid-column:3; justify-self:end; text-align:right; }
   .rules { font-size:.83rem; }
   .tabs [role=tablist] { padding:3px; gap:3px; }
   .label { letter-spacing:.06em; font-size:.85rem; }
@@ -266,4 +267,21 @@
 @container (min-width: 64rem) {
   .sky { padding-right: calc(1rem + var(--sidebar-inset, 0px)); }
   .sky h1 { font-size: min(5rem, 5.55cqw, (100cqw - var(--sidebar-inset, 0px) - 2rem) / 16); }
+}
+
+@container (width < 30rem) {
+  .sky .crest { width:clamp(6rem,28cqi,8rem); }
+  .sky h1 { font-size:5.6cqi; margin:.6rem 0 .9rem; }
+  .sky p,.forest .wrap > p,.vacant p,.empty { font-size:.9375rem; line-height:1.5; }
+  .sky nav { gap:.7rem; margin:1.25rem auto; }
+  .sky nav a { min-width:0; font-size:.8125rem; }
+  .wrap { width:calc(100% - 2rem); padding-block:2.25rem; }
+  .wrap h2 { font-size:clamp(1rem,4.8cqi,1.3rem); }
+  .console { padding:.5rem; }
+  .tabs [role=tab] { min-width:0; min-height:46px; padding:.4rem .15rem; }
+  .tabs [role=tab] > span:not([aria-hidden]) { font-size:.8125rem; }
+  .list li { gap:.35rem .5rem; font-size:.9375rem; }
+  .empty { gap:.85rem; padding:1.2rem .5rem; }
+  .hall article { width:min(100%,18rem); }
+  .forest .wrap { padding-bottom:5rem; }
 }

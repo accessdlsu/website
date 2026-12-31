@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Select } from "@accessdlsu/ui";
-import { CalendarDays, ChevronLeft, ChevronRight, MapPin, PlaneLanding, PlaneTakeoff, Search, RotateCcw } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, MapPin, PlaneLanding, PlaneTakeoff, Search, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { defaults, eventMonths, filterEvents, flightNumber, flightStatus, formatEventDate } from "../filters";
 import { useSession, signIn } from "next-auth/react";
 import ui from "./Upcoming.module.css";
@@ -70,6 +70,8 @@ export default function UpcomingEventsClient({
 }) {
   const { data: session, status } = useSession();
   const [filters, setFilters] = useState({ ...defaults, category: initialCategory });
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activeFilters = [filters.category, filters.month, filters.registration, filters.sort].filter(Boolean).length;
   const [events, setEvents] = useState<PublicEvent[]>(initialEvents);
   const [registeredIds, setRegisteredIds] = useState<number[]>(initialRegisteredIds);
   const [activeEvent, setActiveEvent] = useState<PublicEvent | null>(null);
@@ -237,11 +239,20 @@ export default function UpcomingEventsClient({
             onChange={(e) => update("query")(e.target.value)}
           />
         </label>
+        <button
+          className={`${ui.secondary} ${ui.filterToggle}`}
+          aria-expanded={filtersOpen}
+          aria-controls="event-filters"
+          onClick={() => setFiltersOpen(!filtersOpen)}
+        >
+          <SlidersHorizontal size={16} aria-hidden />
+          Filters{activeFilters > 0 && ` (${activeFilters})`}
+        </button>
         <button className={ui.secondary} onClick={reset}>
           <RotateCcw size={16} aria-hidden />
           Reset
         </button>
-        <div className={ui.filters}>
+        <div id="event-filters" className={ui.filters} data-open={filtersOpen}>
           <Select
             label="Category"
             value={filters.category}
@@ -308,7 +319,7 @@ export default function UpcomingEventsClient({
         </div>
       )}
       {sections.map(({ id, label, items }) => (
-          <section id={id} key={id} className={ui.section}>
+          <section id={id} key={id} className={ui.section} data-gate={id}>
             <div className={ui.heading}>
               <h2>
                 {id === "upcoming" ? <PlaneTakeoff aria-hidden /> : <PlaneLanding aria-hidden />}
@@ -328,13 +339,27 @@ export default function UpcomingEventsClient({
                 ))}
               </div>}
             </div>
-            {id === "upcoming" ? (
+            {!items.length ? (
+              <div className={ui.idleGate}>
+                <svg aria-hidden viewBox="0 0 64 24" shapeRendering="crispEdges">
+                  <path fill="#638196" d="M1 21h62v2H1zM6 19h4v2H6zm48 0h4v2h-4z"/>
+                  <path fill="currentColor" d="M6 17h4v2H6zm48 0h4v2h-4z"/>
+                  <g transform={id === "past" ? "translate(64 0) scale(-1 1)" : undefined}>
+                    <path fill="#081522" d="M14 3h6l6 7h18l7 4v4H14z"/>
+                    <path fill="#ecf6ff" d="M15 4h4l6 7h19v2h3v2h3v2H19v-2h-4z"/>
+                    <path fill="currentColor" d="M15 4h4l5 6h-9zM28 13l-6-9h5l11 9zM19 16h31v2H19z"/>
+                    <path fill="#112638" d="M40 12h5v2h-5zm-13 6h3v3h-3zm14 0h3v3h-3z"/>
+                  </g>
+                </svg>
+                <p>{events.some(ev => Boolean(ev.past) === (id === "past"))
+                  ? "No matches in this section."
+                  : id === "past" ? "No past events listed yet." : "No upcoming events listed yet."}</p>
+              </div>
+            ) : id === "upcoming" && (
               <div className={ui.board} key={JSON.stringify(filters)}>
                 <div className={ui.columns}>
                   <span>Flight</span><span>Event</span><span>Departure</span><span>Gate</span><span>Status</span>
                 </div>
-                {!items.length && <p>{events.some(ev => !ev.past)
-                  ? "No matches in this section." : "No upcoming events listed yet."}</p>}
                 {items.map(ev => (
                   <a key={ev.id} href={`#flight-${ev.id}`}>
                     <b translate="no" aria-label={flightNumber(ev.id)}>
@@ -349,8 +374,6 @@ export default function UpcomingEventsClient({
                   </a>
                 ))}
               </div>
-            ) : !items.length && (
-              <p>{events.some(ev => ev.past) ? "No matches in this section." : "No past events listed yet."}</p>
             )}
             <div id={id === "past" ? "baggage" : undefined} className={id === "past" ? ui.belt : ui.tickets}>
               {items.map((ev) => {

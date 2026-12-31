@@ -446,6 +446,48 @@
 @keyframes hint { 50% { translate: 0 4px; } }
 
 
+@container (max-width: 36rem) {
+  :is(.identity, .mission, .vision, .history) p {
+    font-size: clamp(.9375rem, 4cqi, 1rem);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .history .inner { padding-block: 2.5rem; gap: 1.5rem; }
+  .history .label { font-size: clamp(.625rem, 2.75cqi, .74rem); margin-bottom: .75rem; }
+  .history h2 { font-size: clamp(1.125rem, 5.5cqi, 1.5rem); line-height: 1.35; }
+  .history p { margin-block: .875rem; }
+  .history a { max-width: 100%; padding-inline: .75rem; text-align: center; white-space: normal; }
+  .history figure { margin-block: .5rem; }
+  .history figcaption { font-size: .6875rem; line-height: 1.5; padding-block: .75rem .25rem; }
+  .life .inner { width: 92%; padding-block: 2.5rem 3rem; }
+  .life .label { gap: .5rem; margin-bottom: .75rem; font-size: clamp(.625rem, 3cqi, .74rem); }
+  .life h2 { font-size: min(8cqi, 2.4rem); }
+  .paths { max-width: 30rem; margin-top: 1.75rem; gap: 2rem; }
+  .paths a {
+    display: grid; grid-template-columns: 36% minmax(0, 1fr);
+    align-items: center; overflow-wrap: anywhere;
+  }
+  .paths h3 {
+    grid-column: 1 / -1; min-height: 3.25rem;
+    font-size: clamp(.75rem, 4cqi, 1rem); line-height: 1.45;
+  }
+  .monitor { grid-column: 1 / -1; padding: 1rem .75rem .5rem; }
+  .display { flex-direction: row; gap: .75rem; padding: .875rem .625rem; }
+  .display svg { flex: none; width: 32%; }
+  .display p { text-align: start; text-wrap: pretty; font-size: .9375rem; line-height: 1.45; }
+  .deck { margin-left: .75rem; }
+  .deck svg { width: 94%; }
+  .paths strong {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+    gap: .4rem; min-height: 44px; margin: 0 .75rem .35rem auto; font-size: .9375rem;
+  }
+  .paths strong::before { margin: 0; }
+}
+@container (max-width: 23rem) {
+  .display { flex-direction: column; gap: .5rem; }
+  .display svg { width: 6rem; }
+  .display p { text-align: center; }
+}
 @container (36rem < width <= 54rem) {
   .paths { max-width: 42rem; gap: 2rem; }
   .paths a { display: grid; grid-template-columns: 38% minmax(0, 1fr); align-items: center; }

@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
-import { Pause, Play } from "lucide-react";
+import { useSyncExternalStore } from "react";
 import { Ace } from "@/components/site/Ace";
 import { getLocalMinutes, getLocalSky, subscribeTime } from "@/components/site/localSky";
 import { Aircraft, Airfield, GroundCrew } from "./Airfield";
@@ -9,7 +8,6 @@ import ui from "./upcoming/Upcoming.module.css";
 
 export function Terminal() {
   const minutes = useSyncExternalStore(subscribeTime, getLocalMinutes, () => 18 * 60);
-  const [paused, setPaused] = useState(false);
   const { colors: [top, middle, low, horizon] } = getLocalSky(minutes);
   const hour = minutes / 60;
   const night = hour < 6 || hour >= 19;
@@ -18,7 +16,6 @@ export function Terminal() {
   return (
     <header
       className={ui.terminal}
-      data-paused={paused}
       style={{ backgroundImage: `linear-gradient(${top}, ${middle} 28%, ${low} 56%, ${horizon} 84%)` }}
     >
       <div className={ui.sign}>
@@ -66,9 +63,6 @@ export function Terminal() {
         <use href="#jet" className={ui.touchdown}/>
         <GroundCrew />
       </svg>
-      <button className={ui.pause} onClick={() => setPaused(!paused)} aria-label={paused ? "Resume animation" : "Pause animation"}>
-        {paused ? <Play size={18}/> : <Pause size={18}/>}
-      </button>
     </header>
   );
 }

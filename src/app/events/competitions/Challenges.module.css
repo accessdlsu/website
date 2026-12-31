@@ -72,3 +72,12 @@
   .printPage .board { margin: 0; }
   .certificate { break-inside: avoid; }
 }
+
+@container (width < 40rem) {
+  .form > button { width:100%; }
+  .reward { align-items:flex-start; flex-wrap:wrap; }
+  .board { gap:1rem; margin-top:1.25rem; font-size:.9375rem; }
+  .form :is(input,select,textarea) { min-width:0; max-width:100%; font-size:1rem; }
+  .buttons { gap:.75rem; width:100%; }
+  .buttons .form { flex:1 1 9rem; }
+}
