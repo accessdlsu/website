@@ -67,7 +67,20 @@
   box-shadow: inset 0 0 0 3px #211619, 0 -3px #ffbf6e, 0 0 0 4px var(--ink), 0 9px #241619;
   color: #fff3d9;
 }
-.empty { padding: 3rem 1rem; text-align: center; }
+.empty { padding: 1rem; }
+.shelf {
+  grid-column: 1 / -1; display: grid; justify-items: center; align-content: center;
+  gap: .5rem; padding: .75rem; text-align: center; color: #ffe6b2;
+  background: radial-gradient(ellipse at top, #75432e66, transparent 80%), #25191b;
+  border: 2px dashed #845739;
+}
+.shelf svg { width: clamp(5rem, 22vw, 7rem); height: auto; }
+.workshop .frames .shelf button {
+  min-height: 44px; justify-content: center; padding: 6px 16px;
+  background: #17483e; border: 2px solid #e4ab60;
+  box-shadow: inset 0 -4px #102d27, 0 3px #140e10;
+}
+.workshop .frames .shelf button:hover { background: #246451; }
 .workshop .box:first-child {
   background: linear-gradient(#a3ebc00d 1px, transparent 1px) 0 0 / 20px 20px,
     linear-gradient(90deg, #a3ebc00d 1px, transparent 1px) 0 0 / 20px 20px, #143832;
@@ -146,7 +159,7 @@
   .workshop .frames { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 8px; gap: 8px; }
 }
 
-.box .upload, .filters button {
+.box .upload {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   color: #fff1ca; background: #65402a; cursor: pointer;
   border: 2px solid #b87d47; box-shadow: inset 0 -4px #38251c, 0 3px #170f10;
@@ -156,13 +169,33 @@
 .upload small { color: #bce2c9; font: .8rem monospace; }
 .upload input { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; }
 .upload:focus-within { outline: 3px solid #ffda78; outline-offset: 3px; }
-.filters { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
-.filters button { flex-wrap: wrap; font-size: .9rem; }
-.filters button[aria-pressed=true] {
-  background: #ffcf80; color: #392114; border-color: #ffeaac;
-  box-shadow: inset 0 -4px #bc7535, 0 3px #170f10;
+.filters {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px;
+  padding: 6px; background: #1e1316; box-shadow: inset 0 3px #100b0c, 0 2px #865032;
+  container-type: inline-size;
 }
+.filters button {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 48px; padding: 7px 3px 11px; cursor: pointer;
+  color: #ffedcc; font: 800 .875rem/1.2 var(--font-manrope),sans-serif;
+  background: linear-gradient(#71452e,#503022); border: 2px solid #99613d;
+  box-shadow: inset 0 3px #885438, inset 0 -4px #371d18;
+}
+.filters svg { width: 18px; height: 18px; flex: none; color: var(--brass); filter: drop-shadow(0 2px #211616); }
+.filters button[aria-pressed=true] {
+  color: #fffbe4; border-color: #ffdb87; background: #135446;
+  box-shadow: inset 0 3px #092f2a, inset 0 -3px #28765c;
+}
+.filters button[aria-pressed=true]::after {
+  content: ""; position: absolute; bottom: -2px; width: 22px; height: 5px;
+  background: #ffdc79; box-shadow: 0 -2px #a35a29, 0 0 8px #ffbd5380;
+}
+.filters button[aria-pressed=true] svg { color: #aaffcf; }
 .filters button:hover, .upload:hover { filter: brightness(1.15); }
+.filters button:active { translate: 0 2px; }
+@container (width < 23rem) {
+  .filters button { flex-direction: column; gap: 5px; font-size: .8125rem; }
+}
 .gauge {
   display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px;
   background: #102822; padding: 10px 14px; border: 2px solid #59836a;
@@ -190,7 +223,27 @@
 .workshop .frames { scrollbar-color: #e7aa60 #241616; }
 .workshop .paper textarea { scrollbar-color: #986035 #eedbad; }
 @media (width < 30rem) {
-  .filters button { flex-direction: column; font-size: .8125rem; padding-inline: 2px; }
+  .workshop { padding-inline: 12px; }
+  .workshop .sign { padding: 8px 8px 0; margin-bottom: 18px; }
+  .workshop h1 { font-size: clamp(1rem,5.4vw,1.4rem); }
+  .sign > div { padding: 0; }
+  .sign img { width: 7rem; }
+  .workshop .box { gap: 12px; padding: 12px 10px; border-width: 4px; }
+  .workshop h2 { font-size: 1.05rem; }
+  .workshop .box p { font-size: .875rem; line-height: 1.45; }
+  .workshop .preview label { padding: 10px; font-size: .9rem; }
+  .workshop .gauge { padding: 6px 10px; gap: 2px; }
+  .gauge output { font-size: .75rem; }
+  .workshop .row { gap: 8px; }
+  .workshop .row > button { min-height: 44px; padding-inline: 8px; white-space: normal; }
+  .workshop .panel { gap: 12px; }
+  .workshop .tabs [role=tab] { min-width: 0; padding-inline: 3px; }
+  .workshop .tabs [role=tab]::before { width: 30px; height: 30px; }
+  .workshop .tabs [role=tab] > span:not([aria-hidden]) { font-size: .875rem; }
+  .workshop .frames { max-height: min(42svh,20rem); }
+  .workshop .frames button { padding: 5px; gap: 4px; min-width: 0; }
+  .workshop .paper, .workshop .slots { padding: 10px; }
+  .workshop .box :is(input,textarea) { font-size: 1rem; }
 }
 .slots { padding: 14px; background: #241817; border: 2px solid #945937; }
 .slots legend { color: var(--brass); padding-inline: 6px; font-weight: 800; }

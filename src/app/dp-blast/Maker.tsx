@@ -1,7 +1,7 @@
 "use client";
 
 import { Tabs } from "@accessdlsu/ui";
-import { Archive, ImagePlus, Layers, Sparkles, ZoomIn } from "lucide-react";
+import { ImagePlus, ZoomIn } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { fillCaption, frameUrl, type Frame } from "@/lib/dpBlast";
@@ -9,12 +9,30 @@ import pixel from "@/components/site/PixelControls.module.css";
 import s from "./studio.module.css";
 
 const filters = [
-  { key: "all", label: "All", Icon: Layers },
-  { key: "live", label: "Current", Icon: Sparkles },
-  { key: "archive", label: "Archive", Icon: Archive },
+  { key: "all", label: "All", art: "M1 2h6v5H1zM9 2h6v5H9zM1 9h6v5H1zM9 9h6v5H9z" },
+  { key: "live", label: "Current", art: "M7 0h2v4h2v2h4v2h-4v2H9v5H7v-5H5V8H1V6h4V4h2zM1 12h2v2H1zM13 1h2v2h-2z" },
+  { key: "archive", label: "Archive", art: "M0 2h16v4H0zM2 7h12v8H2zM6 9v2h4V9z" },
 ];
 const center = { x: 0, y: 0, zoom: 1 };
 const clamp = (zoom: number) => Math.min(4, Math.max(0.25, zoom));
+
+function EmptyShelf({ message, onReset }: { message: string; onReset?: () => void }) {
+  return (
+    <div className={s.shelf}>
+      <svg viewBox="0 0 64 36" aria-hidden shapeRendering="crispEdges">
+        <path fill="#130f14" d="M5 29h54v6H5zM15 8h34v22H15z"/>
+        <path fill="#ad6034" d="M6 29h52v4H6zM17 9h30v20H17z"/>
+        <path fill="#ffcf79" d="M6 29h52v2H6zM17 9h30v2H19v16h-2zM21 13h22v12H21z"/>
+        <path fill="#113331" d="M22 14h20v10H22z"/>
+        <path fill="#68ad8e" d="M30 18h4v2h-4zM25 18h3v2h-3zM36 18h3v2h-3z"/>
+        <path fill="#de9851" d="M23 9V7h4V5h3V3h4v2h3v2h4v2h-4V7h-4V5h-2v2h-4v2z"/>
+        <path fill="#fff1ac" d="M31 2h2v2h-2zM10 13h2v3h2v2h-2v3h-2v-3H8v-2h2zM52 6h2v2h2v2h-2v2h-2v-2h-2V8h2z"/>
+      </svg>
+      <strong role="status">{message}</strong>
+      {onReset && <button type="button" onClick={onReset}>Show all frames</button>}
+    </div>
+  );
+}
 
 export default function Maker({ frames }: { frames: Frame[] }) {
   const [frame, choose] = useState(frames[0]);
@@ -98,7 +116,7 @@ export default function Maker({ frames }: { frames: Frame[] }) {
           </div>
           <Image src="/dp-workbench.svg" alt="" width={304} height={128} unoptimized />
         </header>
-        {!frame ? <p className={s.empty}>No frames are published yet.</p> : <div className={s.studio}>
+        {!frame ? <div className={s.empty}><EmptyShelf message="No frames published yet" /></div> : <div className={s.studio}>
           <section className={s.box}>
             <div className={s.plaque}>
               <h2 translate="no">{frame.title}</h2>
@@ -107,7 +125,7 @@ export default function Maker({ frames }: { frames: Frame[] }) {
             <div className={s.preview} onDragOver={e => e.preventDefault()} onDrop={e => {
               e.preventDefault(); void load(e.dataTransfer.files[0]);
             }}>
-              <canvas ref={canvas} width={1080} height={1080} tabIndex={0} aria-label="Drag or use the arrow keys to position your photo"
+              <canvas style={{ touchAction: photo ? "none" : "pan-y" }} ref={canvas} width={1080} height={1080} tabIndex={0} aria-label="Drag or use the arrow keys to position your photo"
                 onKeyDown={e => {
                   const step = e.shiftKey ? 30 : 6;
                   const dx = e.key === "ArrowRight" ? step : e.key === "ArrowLeft" ? -step : 0;
@@ -165,10 +183,13 @@ export default function Maker({ frames }: { frames: Frame[] }) {
             ]} />
             <div className={s.panel} role="tabpanel" aria-label={tab === "frames" ? "Choose a frame" : "Caption"}>
               {tab === "frames" ? <>
-                <div className={s.filters}>
-                  {filters.map(({ key, label, Icon }) => (
+                <div className={s.filters} role="group" aria-label="Filter frames">
+                  {filters.map(({ key, label, art }) => (
                     <button key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>
-                      <Icon size={18} aria-hidden /><span>{label}</span>
+                      <svg aria-hidden viewBox="0 0 16 16" shapeRendering="crispEdges">
+                        <path fill="currentColor" fillRule="evenodd" d={art} />
+                      </svg>
+                      <span>{label}</span>
                     </button>
                   ))}
                 </div>
@@ -181,7 +202,10 @@ export default function Maker({ frames }: { frames: Frame[] }) {
                     <span translate="no">{item.title}</span>
                     <small>{item.academic_year ? "AY " + item.academic_year : "Archive"}</small>
                   </button>)}
-                  {!visible.length && <p>No frames in this category.</p>}
+                  {!visible.length && <EmptyShelf
+                    message={filter === "live" ? "No current frames" : "No archived frames yet"}
+                    onReset={() => setFilter("all")}
+                  />}
                 </div>
               </> : <>
                 {fields.size > 0 && <fieldset className={s.slots}>

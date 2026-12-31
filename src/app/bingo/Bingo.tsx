@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { AuthLockNotice } from "@/components/ui/feedback";
 import { signIn, useSession } from "next-auth/react";
 import { exportBingo } from "./export";
 import Link from "next/link";
@@ -18,8 +17,74 @@ export default function Bingo({ caller }: { caller: boolean }) {
   if (status !== "authenticated" || !account) {
     return (
       <main className={s.page}>
-        <AuthLockNotice title="Sign in to play Bingo" description="Use your DLSU Google account."
-          actionLabel="Sign in with Google" reason="@dlsu.edu.ph" code="401" onAction={() => void signIn("google")} />
+        <section className={s.ticketBooth} aria-label="Bingo Hall Admission Booth">
+          <div className={s.boothMarquee}>
+            <div className={s.miniTiles} aria-hidden translate="no">
+              {Array.from(letters, (letter) => (
+                <span key={letter}>{letter}</span>
+              ))}
+            </div>
+            <span className={s.boothEyebrow}>ADMISSION BOOTH · HALL 75</span>
+          </div>
+
+          <div className={s.boothBody}>
+            <div className={s.boothArt} aria-hidden>
+              <svg width="104" height="76" viewBox="0 0 52 38" shapeRendering="crispEdges">
+                {/* Golden Bingo Cage stand */}
+                <rect x="4" y="31" width="22" height="3" fill="#0b091c" />
+                <rect x="6" y="29" width="18" height="3" fill="#9162c8" />
+                <rect x="9" y="18" width="2" height="11" fill="#ffda70" />
+                <rect x="19" y="18" width="2" height="11" fill="#ffda70" />
+                {/* Cage drum */}
+                <rect x="7" y="6" width="16" height="14" fill="#17132c" />
+                <rect x="6" y="8" width="18" height="10" fill="#ffda70" />
+                <rect x="8" y="6" width="14" height="14" fill="#ffda70" />
+                <rect x="9" y="8" width="12" height="10" fill="#211b38" />
+                <rect x="11" y="8" width="1" height="10" fill="#ffda70" />
+                <rect x="15" y="8" width="1" height="10" fill="#ffda70" />
+                <rect x="19" y="8" width="1" height="10" fill="#ffda70" />
+                {/* Bingo balls inside & rolling out */}
+                <rect x="10" y="13" width="3" height="3" fill="#fc92b4" />
+                <rect x="14" y="14" width="3" height="3" fill="#a7ee78" />
+                <rect x="17" y="12" width="3" height="3" fill="#70e1fc" />
+                <rect x="24" y="25" width="4" height="4" fill="#ffcc68" />
+                <rect x="25" y="26" width="2" height="2" fill="#fff7e7" />
+                {/* Crank handle */}
+                <rect x="24" y="12" width="3" height="2" fill="#c6a0ff" />
+                <rect x="26" y="9" width="2" height="5" fill="#c6a0ff" />
+                {/* Admission Ticket */}
+                <rect x="30" y="8" width="20" height="24" fill="#0b091c" />
+                <rect x="31" y="9" width="18" height="22" fill="#fff4d6" />
+                <rect x="31" y="9" width="18" height="6" fill="#fc92b4" />
+                <rect x="34" y="11" width="12" height="2" fill="#211b38" />
+                <rect x="34" y="18" width="12" height="2" fill="#211b38" />
+                <rect x="34" y="22" width="8" height="2" fill="#9162c8" />
+                <rect x="31" y="26" width="18" height="1" fill="#9162c8" />
+                <rect x="34" y="28" width="12" height="1" fill="#573a84" />
+                {/* Ticket notches */}
+                <rect x="30" y="19" width="2" height="2" fill="#17132c" />
+                <rect x="48" y="19" width="2" height="2" fill="#17132c" />
+              </svg>
+            </div>
+
+            <div className={s.boothCopy}>
+              <h2>Claim Your Bingo Card</h2>
+              <p>Sign in with your @dlsu.edu.ph Google account to play or host a caller board.</p>
+              <button
+                type="button"
+                className={pixel.primary}
+                onClick={() => void signIn("google")}
+              >
+                Sign in with Google
+              </button>
+            </div>
+          </div>
+
+          <footer className={s.boothFoot}>
+            <span>ADMIT ONE</span>
+            <span>@DLSU.EDU.PH</span>
+          </footer>
+        </section>
       </main>
     );
   }
